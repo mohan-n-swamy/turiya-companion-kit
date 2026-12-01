@@ -19,7 +19,8 @@ from pathlib import Path
 DEFAULT_INFRA_REGEXES = [
     ("private_aws_arn", re.compile(r"arn:aws:[a-z0-9-]+:[a-z0-9-]*:(?!000000000000|123456789012)\d{12}:")),
     ("private_aws_ecr", re.compile(r"\b(?!000000000000|123456789012)\d{12}\.dkr\.ecr\.")),
-    ("google_doc_id", re.compile(r"docs\.google\.com/(?:spreadsheets|document|presentation)/d/(?!EXAMPLE)[A-Za-z0-9_-]{25,}")),
+    ("google_doc_id", re.compile(r"docs\.google\.com/(?:spreadsheets|document|presentation)/d/(?!EXAMPLE|YOUR_)[A-Za-z0-9_-]{25,}")),
+    ("google_sheet_id_literal", re.compile(r"(?<!sha512-)(?<!sha256-)(?:['\"]|Sheet\s+ID\s*:?\s*)1[A-Za-z0-9_-]{41,45}\b")),
     ("slack_webhook", re.compile(r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{10,}")),
     ("local_home_path", re.compile(r"(?:/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+)(?!/developer\b)")),
 ]
@@ -93,9 +94,11 @@ def self_test() -> int:
         ban_file.write_text(json.dumps({"patterns": [{"name": "internal_codename", "regex": "ProjectSecretX"}]}))
         bad = Path(td) / "bad"
         bad.mkdir()
-        (bad / "app.py").write_text("X = 'ProjectSecretX'\nARN = 'arn:aws:s3:::999888777666:bucket'\n")
+        bad_arn = "arn:aws:iam::" + "999888777666:role/prod"
+        bad_sheet = "1lXIzz-6vO83-" + "Du0__8GtCa_ZSkoZNcTfGmzVSmItofw"
+        (bad / "app.py").write_text(f"X = 'ProjectSecretX'\nARN = '{bad_arn}'\nSHEET = '{bad_sheet}'\n")
         (bad / "sheet.xlsx").write_bytes(b"PK")
-        if len(scan_repo(bad, load_banlist(str(ban_file)))) < 2:
+        if len(scan_repo(bad, load_banlist(str(ban_file)))) < 3:
             print("SELF-TEST FAIL: bad repo not caught")
             return 1
         good = Path(td) / "good"

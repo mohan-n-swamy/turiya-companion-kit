@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path("/opt/app/work/oss-public")
+ROOT = Path(os.environ.get("OSS_PUBLISH_ROOT", str(Path.cwd())))
 MANIFEST_PATH = ROOT / "meta" / "manifest.json"
 REPOS_DIR = ROOT / "repos"
 UPGRADES_DIR = ROOT / "upgrades"
@@ -122,36 +122,36 @@ def check_repo_contract(repo: Path, is_upgrade: bool = False) -> list[str]:
 
 def smoke_check_repo(repo: Path) -> list[str]:
     errs = []
-    for root, dirs, files in os.walk(repo):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", ".venv", "__pycache__", "vendor")]
-        for fn in files:
-            p = Path(root) / fn
-            rel = str(p.relative_to(repo))
-            if p.suffix == ".py":
-                try:
-                    py_compile.compile(str(p), doraise=True)
-                except Exception as e:
-                    errs.append(f"{repo.name}:{rel}: py_compile error: {e}")
-            elif p.suffix == ".sh":
-                first_line = ""
-                try:
-                    first_line = p.read_text(encoding="utf-8", errors="ignore").splitlines()[0]
-                except Exception:
-                    pass
-                shell_bin = "zsh" if "zsh" in first_line else "bash"
-                proc = subprocess.run([shell_bin, "-n", str(p)], stderr=subprocess.PIPE, text=True)
-                if proc.returncode != 0:
-                    errs.append(f"{repo.name}:{rel}: {shell_bin} -n error: {proc.stderr.strip()[:140]}")
-            elif p.suffix == ".json" and p.name not in ("tsconfig.json", "devcontainer.json"):
-                try:
-                    txt = p.read_text(encoding="utf-8")
-                    # Skip jsonc files with comments if tsconfig.*
-                    if not p.name.startswith("tsconfig"):
-                        json.loads(txt)
-                except Exception as e:
-                    errs.append(f"{repo.name}:{rel}: invalid JSON: {e}")
-            if len(errs) >= 20:
-                return errs
+    with tempfile.NamedTemporaryFile(suffix=".pyc") as tf_pyc:
+        for root, dirs, files in os.walk(repo):
+            dirs[:] = [d for d in dirs if d not in (".git", "node_modules", ".venv", "__pycache__", "vendor")]
+            for fn in files:
+                p = Path(root) / fn
+                rel = str(p.relative_to(repo))
+                if p.suffix == ".py":
+                    try:
+                        py_compile.compile(str(p), cfile=tf_pyc.name, doraise=True)
+                    except Exception as e:
+                        errs.append(f"{repo.name}:{rel}: py_compile error: {e}")
+                elif p.suffix == ".sh":
+                    first_line = ""
+                    try:
+                        first_line = p.read_text(encoding="utf-8", errors="ignore").splitlines()[0]
+                    except Exception:
+                        pass
+                    shell_bin = "zsh" if "zsh" in first_line else "bash"
+                    proc = subprocess.run([shell_bin, "-n", str(p)], stderr=subprocess.PIPE, text=True)
+                    if proc.returncode != 0:
+                        errs.append(f"{repo.name}:{rel}: {shell_bin} -n error: {proc.stderr.strip()[:140]}")
+                elif p.suffix == ".json" and p.name not in ("tsconfig.json", "devcontainer.json"):
+                    try:
+                        txt = p.read_text(encoding="utf-8")
+                        if not p.name.startswith("tsconfig"):
+                            json.loads(txt)
+                    except Exception as e:
+                        errs.append(f"{repo.name}:{rel}: invalid JSON: {e}")
+                if len(errs) >= 20:
+                    return errs
     return errs
 
 

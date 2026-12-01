@@ -5,7 +5,7 @@
   "name": "turiya-companion-kit",
   "headline": "Turiya Companion Kit \u2014 Production AI Skills & Harness Gates",
   "description": "Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.",
-  "abstract": "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).",
+  "abstract": "Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.",
   "problemSolved": "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification.",
   "license": "https://opensource.org/licenses/MIT",
   "codeRepository": "https://github.com/mohan-n-swamy/turiya-companion-kit",
@@ -45,8 +45,7 @@
   "configurableInputs": [
     {
       "name": "CLAUDE_CONFIG_DIR",
-      "default": "~/.claude",
-      "description": "Target harness directory where `./install.sh` links skills and hooks"
+      "default": "~/.claude"
     }
   ],
   "quickstart": [

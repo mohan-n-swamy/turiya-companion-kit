@@ -24,7 +24,7 @@ finding the key NAME referenced in code/config this run. Never proven by reading
 ## Section 3 — Keys / env vars (key = env var NAME)
 **Names only. NEVER values. No exceptions.**
 
-`| Key name | Stored at (.env path / ~/secret keys / launchd plist / VPS) | Service it unlocks | Personal or OH | Used in |`
+`| Key name | Stored at (.env path / ~/secret keys / launchd plist / VPS) | Service it unlocks | Personal or ORG | Used in |`
 
-- Personal-vs-OH per the `_oh` naming rule; a personal key wired into an OH project → FLAG it.
+- Personal-vs-OH per the `_oh` naming rule; a personal key wired into an ORG project → FLAG it.
 - One key name used by many projects = shared-secret blast radius → FLAG it.

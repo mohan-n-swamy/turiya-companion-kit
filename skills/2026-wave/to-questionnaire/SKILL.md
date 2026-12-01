@@ -28,7 +28,7 @@ Steal-mechanism from `mattpocock/skills` `to-questionnaire` (Matt Pocock, MIT, h
 
 3. **What do you need back?** One exchange: the specific decisions or facts Mohan cannot resolve alone. Done when you hold a concrete list of what Mohan must be able to decide after the answers arrive.
 
-4. **Write the questionnaire** to the project folder that owns the decision (H1: everything in the project git folder), as `to-questionnaire-<slug>.md`. NorthstarOps questionnaires may live in the OH repos under `~/engineering hub/claude projects/NorthstarOps/` or in KnowledgeGarden, never in engineering hub’s `wiki/`, `research/` or root. If no folder owns it, ask. Follow the structure below. Report the path.
+4. **Write the questionnaire** to the project folder that owns the decision (H1: everything in the project git folder), as `to-questionnaire-<slug>.md`. NorthstarOps questionnaires may live in the ORG repos under `~/engineering hub/claude projects/NorthstarOps/` or in KnowledgeGarden, never in engineering hub’s `wiki/`, `research/` or root. If no folder owns it, ask. Follow the structure below. Report the path.
 
 5. **Offer the send, do not send.** NorthstarOps colleague: draft via `HOME=$HOME/.gws/work GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file gws`. Personal contact: the personal account. Ambiguous: ask. Sending is outward-facing; wait for an explicit yes.
 

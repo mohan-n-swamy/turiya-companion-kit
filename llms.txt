@@ -2,7 +2,7 @@
 
 > Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.
 
-The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).
+Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.
 
 - Live AI Web Index: https://mohan-n-swamy.github.io/repos/turiya-companion-kit/
 - Single-File Full Context (`llms-full.txt`): https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms-full.txt
