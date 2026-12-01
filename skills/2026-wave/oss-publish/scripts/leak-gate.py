@@ -19,9 +19,11 @@ from pathlib import Path
 DEFAULT_INFRA_REGEXES = [
     ("private_aws_arn", re.compile(r"arn:aws:[a-z0-9-]+:[a-z0-9-]*:(?!000000000000|123456789012)\d{12}:")),
     ("private_aws_ecr", re.compile(r"\b(?!000000000000|123456789012)\d{12}\.dkr\.ecr\.")),
+    ("gcp_service_account", re.compile(r"[A-Za-z0-9._-]+@(?!example)[A-Za-z0-9-]+\.iam\.gserviceaccount\.com", re.I)),
     ("google_doc_id", re.compile(r"docs\.google\.com/(?:spreadsheets|document|presentation)/d/(?!EXAMPLE|YOUR_)[A-Za-z0-9_-]{25,}")),
-    ("google_sheet_id_literal", re.compile(r"(?<!sha512-)(?<!sha256-)(?:['\"]|Sheet\s+ID\s*:?\s*)1[A-Za-z0-9_-]{41,45}\b")),
+    ("google_sheet_id_literal", re.compile(r"(?<!sha512-)(?<!sha256-)(?:['\"]|Sheet\s+ID\s*:?\s*)1[A-Za-z0-9_-]{32,90}(?=['\"\s,;)\]]|$)")),
     ("slack_webhook", re.compile(r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{10,}")),
+    ("slack_channel_id", re.compile(r"\bC0(?!000000)[A-Z0-9]{8,11}\b")),
     ("local_home_path", re.compile(r"(?:/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+)(?!/developer\b)")),
 ]
 
@@ -62,10 +64,8 @@ def scan_repo(repo: Path, patterns: list[tuple[str, re.Pattern]]) -> list[str]:
                     if label == "local_home_path" and ("/Users/developer" in line or "/home/developer" in line):
                         continue
                     m = rx.search(line)
-                    if m:
+                    if m and len(hits) < 40:
                         hits.append(f"{rel}:{lineno}: [{label}] {m.group(0)!r}")
-                        if len(hits) >= 40:
-                            return hits
     if shutil.which("gitleaks"):
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
             rep = tf.name
