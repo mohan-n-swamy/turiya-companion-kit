@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "name": "turiya-companion-kit",
+  "title": "Turiya Companion Kit \u2014 Production AI Skills & Harness Gates",
+  "description": "Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.",
+  "license": "MIT",
+  "url": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/",
+  "repository": "https://github.com/mohan-n-swamy/turiya-companion-kit",
+  "documentationUrl": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms-full.txt",
+  "llmsTxtUrl": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms.txt",
+  "aiManifestUrl": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/ai-manifest.json",
+  "capabilities": [
+    "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates).",
+    "11 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`.",
+    "Nine drop-in safety and quality hooks (`hooks/careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
+  ],
+  "keywords": [
+    "claude-code",
+    "claude-skills",
+    "agent-skills",
+    "ai-agents",
+    "agent-harness",
+    "product-management",
+    "software-engineering",
+    "productivity",
+    "prompt-engineering",
+    "workflows"
+  ]
+}

@@ -232,3 +232,14 @@ What remains is the part that transfers: the disciplines. Those were always the 
 MIT — see [LICENSE](LICENSE).
 
 The code in this repo is MIT. The book it accompanies is not — *Same Starting Line* is sold, and the reading lists inside these skills point at other people's books that are also sold. Take the mechanisms freely; buy the writing.
+
+## Architecture Visual & AI Agent Web Discovery
+
+![Turiya Companion Kit Overview](docs/screens/overview.png)
+
+- **Live Web & AI Index Page:** `https://mohan-n-swamy.github.io/repos/turiya-companion-kit/`
+- **[AI-README.md](AI-README.md)** — Machine-readable capabilities, inputs, and adaptation playbook for AI coding agents.
+- **[llms.txt](llms.txt)** & **[llms-full.txt](llms-full.txt)** — `llmstxt.org` structured documentation index and single-file full specification corpus.
+- **[ai-manifest.json](ai-manifest.json)** & **[.well-known/agent.json](.well-known/agent.json)** — Schema.org `SoftwareSourceCode` & Agent Card JSON manifests for web/AI crawlers.
+- **[AGENTS.md](AGENTS.md)** — Repository commands and invariants.
+- **[Product Requirements (PRD)](docs/PRD.md)** · **[PR-FAQ](docs/PR-FAQ.md)** · **[HLD](docs/HLD.md)** · **[LLD & Runbook](docs/LLD.md)** · **[2026 Research Notes](docs/RESEARCH-2026.md)**

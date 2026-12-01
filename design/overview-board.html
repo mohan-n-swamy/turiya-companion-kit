@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turiya Companion Kit — Production Skills & Hooks from Same Starting Line — Architecture & Operations Surface</title>
+<style>
+  :root {
+    --bg: #111110;
+    --panel: #191816;
+    --line: #2E2C28;
+    --ink: #F2EFE9;
+    --muted: #A39E93;
+    --accent: #D97757;
+    --ok: #5CA37C;
+    --warn: #E0A84B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 36px 44px;
+    width: 1440px;
+    min-height: 900px;
+    font-variant-numeric: tabular-nums;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 960px; line-height: 1.45; }
+  .meta-right {
+    text-align: right;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-val { font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .kpi-note { font-size: 12px; color: var(--ok); }
+  .flow-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    background: var(--bg);
+  }
+  .step-idx {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .arrow { color: var(--muted); font-size: 14px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+  .panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  .env-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--warn);
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="badge">CLAUDE CODE SKILLS · HARNESS HOOKS · MANUFACTURING PIPELINE</div>
+      <h1>Turiya Companion Kit — Production Skills & Hooks from Same Starting Line</h1>
+      <div class="sub">Core Book Skills + Late-2026 Wave (product-walk · five-step · harness-stripping · wayfinder · wizard · oss-publish)</div>
+    </div>
+    <div class="meta-right">
+      <div>LICENSE · MIT OPEN SOURCE</div>
+      <div>DATA · SYNTHETIC DEMO SEED</div>
+      <div>CONFIG · .env + ADAPTERS</div>
+    </div>
+  </div>
+  <div class="kpis"><div class="kpi"><div class="kpi-label">Bundled Skills</div><div class="kpi-val">30+ Skills</div><div class="kpi-note">Core book skills + 11 late-2026 operational & OSS skills</div></div><div class="kpi"><div class="kpi-label">Safety Hooks</div><div class="kpi-val">9 Gates</div><div class="kpi-note">careful · freeze · claim-vgate · dep-gate · manuf-pack</div></div><div class="kpi"><div class="kpi-label">Product Rigor</div><div class="kpi-val">product-walk</div><div class="kpi-note">Element-by-element backward & forward PRD walk before UI</div></div><div class="kpi"><div class="kpi-label">OSS Pipeline</div><div class="kpi-val">oss-publish</div><div class="kpi-note">Turn any private repo into a zero-leak gold public twin</div></div></div>
+  <div class="flow-bar"><div class="step"><span class="step-idx">01</span><span>/product-walk</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">02</span><span>/council & /stress-test</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">03</span><span>/manufacture</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">04</span><span>/ship-verify</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">05</span><span>/oss-publish</span></div></div>
+  <div class="panel">
+    <div class="panel-title">Live Synthetic Control Surface · Configurable Invariants</div>
+    <table>
+      <thead><tr><th>2026 Skill Addition</th><th>Path</th><th>What It Automates</th></tr></thead>
+      <tbody><tr><td>`product-walk`</td><td>`skills/2026-wave/product-walk/`</td><td>Maps every stage, box, element, actor & 7 questions before drawing screens</td></tr><tr><td>`five-step` & `harness-stripping`</td><td>`skills/2026-wave/`</td><td>Deletes bloated process steps and retires low-signal agent scaffolding with evals</td></tr><tr><td>`wayfinder` & `wizard`</td><td>`skills/2026-wave/`</td><td>Multi-session investigation graph tracker & idempotent interactive bash runbooks</td></tr><tr><td>`oss-publish`</td><td>`skills/2026-wave/oss-publish/`</td><td>Sanitizes, generalizes, tests, renders screens, and publishes `-public` OSS twins</td></tr></tbody>
+    </table>
+  </div>
+  <div class="env-strip">
+    <span>Configurable Inputs (.env.example):</span>
+    <code>./install.sh</code><code>skills/core/</code><code>skills/2026-wave/</code><code>hooks/</code>
+  </div>
+</body>
+</html>
