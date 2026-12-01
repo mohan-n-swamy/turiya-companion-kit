@@ -45,12 +45,14 @@ Run web search on open-source alternatives, current protocol standards (`MCP`, `
 2. Refactor hardcoded internal namespaces and endpoints behind `.env` variables and clean adapter interfaces.
 3. Add a zero-credential local quickstart command (`bin/*-demo`, local DuckDB/SQLite seed, or mock server) and automated unit tests.
 
-### Step 4 — Human + Machine Discovery Pack & Rendered Screens
+### Step 4 — Human + Machine Web Discovery Pack & Rendered Screens
 1. Render at least two `1440x900` sanitized PNG screens (`docs/screens/overview.png` and `docs/screens/workflow.png`) using `python3 ~/.agents/skills/oss-publish/scripts/render-board.py`.
 2. Author plain-English documentation passing `anti-slop-lint.sh --prose`:
-   - `README.md` (BLUF opener, embedded screens, 5-minute quickstart, `.env` table, adaptation steps)
+   - `README.md` (BLUF opener, embedded screens, 5-minute quickstart, `.env` table, adaptation steps, web index links)
    - `AI-README.md` (YAML frontmatter with `capabilities`, `when_to_use`, `inputs_required`, `quickstart` + XML `<adaptation_playbook>`)
-   - `llms.txt` (`llmstxt.org` root index) and `AGENTS.md` (repo build/test/invariant manual)
+   - `llms.txt` (`llmstxt.org` root index) and `llms-full.txt` (single-file concatenated corpus of `AI-README.md`, `.env.example`, `PRD`, `PR-FAQ`, `HLD`, `LLD`, `RESEARCH-2026` for 1-fetch LLM ingestion)
+   - `ai-manifest.json` (Schema.org `SoftwareSourceCode` + natural-language `searchQueries`) and `.well-known/agent.json` (Agent Card JSON descriptor)
+   - `AGENTS.md` (repo build/test/invariant manual)
    - `docs/PRD.md`, `docs/PR-FAQ.md`, `docs/HLD.md` (Mermaid diagram + rejected alternatives), `docs/LLD.md` (module map + `.env` contract + runbook), and `docs/RESEARCH-2026.md`
    - `LICENSE` (MIT unless upstream requires attribution notice in `ATTRIBUTIONS.md`).
 
@@ -64,4 +66,11 @@ Run web search on open-source alternatives, current protocol standards (`MCP`, `
    ```
 3. Initialize orphan git history (`git init -b main`) using GitHub noreply email (`<handle>@users.noreply.github.com`) and commit cleanly.
 4. Run cross-provider adversarial review (`mcp-brain-router delegate --role adversary`) on the staged public repo; fix every finding before publishing.
-5. Publish via `gh repo create <owner>/<slug>-public --public --source "$PUBLIC_DIR" --push` and set GitHub description and topics.
+5. Publish via `gh repo create <owner>/<slug>-public --public --homepage "https://<owner>.github.io/repos/<slug>-public/" --source "$PUBLIC_DIR" --push` and set GitHub description and topics.
+
+### Step 6 — Push Web & AI Crawler Index (GitHub Pages + IndexNow)
+Publish and index the machine-readable files on the open web so `GPTBot`, `ClaudeBot`, `PerplexityBot`, `OAI-SearchBot`, `Google-Extended`, and Bing/IndexNow discover the repository immediately:
+```bash
+python3 ~/.agents/skills/oss-publish/scripts/publish-web-ai-index.py --owner "<owner>" --repo-dir "$PUBLIC_DIR"
+```
+This updates `<owner>.github.io` (`robots.txt` welcoming AI bots, `.nojekyll`, `sitemap.xml`, root `llms.txt` & `llms-full.txt`, `catalog.json`, `/.well-known/ai-catalog.json`, and `/repos/<slug>/index.html` with Schema.org JSON-LD) and submits the live URLs to IndexNow (`api.indexnow.org` & `www.bing.com/indexnow`).

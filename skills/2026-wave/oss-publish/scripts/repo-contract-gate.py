@@ -35,9 +35,9 @@ def check_repo_contract(repo: Path, is_upgrade: bool = False) -> list[str]:
     if not repo.exists():
         return [f"{repo.name}: directory missing"]
 
-    # Profile README repo (`mohan-n-swamy`) has a compact profile contract: README.md + llms.txt + AI-README.md
+    # Profile README repo (`mohan-n-swamy`) has a compact profile contract: README.md + llms.txt + llms-full.txt + AI-README.md + ai-manifest.json
     if repo.name == "mohan-n-swamy":
-        for req, min_b in [("README.md", 800), ("llms.txt", 300), ("AI-README.md", 400)]:
+        for req, min_b in [("README.md", 800), ("llms.txt", 300), ("llms-full.txt", 600), ("AI-README.md", 400), ("ai-manifest.json", 300)]:
             p = repo / req
             if not p.is_file() or p.stat().st_size < min_b:
                 errs.append(f"{repo.name}: missing or too small {req} (<{min_b}B)")
@@ -48,6 +48,9 @@ def check_repo_contract(repo: Path, is_upgrade: bool = False) -> list[str]:
         ("README.md", 800),
         ("AI-README.md", 600),
         ("llms.txt", 250),
+        ("llms-full.txt", 1200),
+        ("ai-manifest.json", 300),
+        (".well-known/agent.json", 250),
         ("AGENTS.md", 250),
     ]
     if not is_upgrade:
@@ -98,10 +101,21 @@ def check_repo_contract(repo: Path, is_upgrade: bool = False) -> list[str]:
     for root, dirs, files in os.walk(repo):
         dirs[:] = [d for d in dirs if d not in (".git", "docs", "node_modules", ".venv", "__pycache__")]
         for fn in files:
-            if fn not in ("LICENSE", "README.md", "AI-README.md", "llms.txt", "AGENTS.md", ".gitignore", ".env.example"):
+            if fn not in ("LICENSE", "README.md", "AI-README.md", "llms.txt", "llms-full.txt", "ai-manifest.json", "AGENTS.md", ".gitignore", ".env.example"):
                 code_count += 1
     if code_count < 2:
         errs.append(f"{repo.name}: fewer than 2 implementation files outside docs/ ({code_count})")
+
+    # Verify ai-manifest.json machine keys
+    aim = repo / "ai-manifest.json"
+    if aim.is_file():
+        try:
+            mdata = json.loads(aim.read_text(encoding="utf-8"))
+            for mk in ("@type", "name", "codeRepository", "llmsTxt", "llmsFullTxt", "searchQueries", "capabilities"):
+                if mk not in mdata:
+                    errs.append(f"{repo.name}: ai-manifest.json missing key {mk!r}")
+        except Exception as e:
+            errs.append(f"{repo.name}: ai-manifest.json invalid JSON: {e}")
 
     return errs
 
@@ -119,10 +133,16 @@ def smoke_check_repo(repo: Path) -> list[str]:
                 except Exception as e:
                     errs.append(f"{repo.name}:{rel}: py_compile error: {e}")
             elif p.suffix == ".sh":
-                proc = subprocess.run(["bash", "-n", str(p)], stderr=subprocess.PIPE, text=True)
+                first_line = ""
+                try:
+                    first_line = p.read_text(encoding="utf-8", errors="ignore").splitlines()[0]
+                except Exception:
+                    pass
+                shell_bin = "zsh" if "zsh" in first_line else "bash"
+                proc = subprocess.run([shell_bin, "-n", str(p)], stderr=subprocess.PIPE, text=True)
                 if proc.returncode != 0:
-                    errs.append(f"{repo.name}:{rel}: bash -n error: {proc.stderr.strip()[:140]}")
-            elif p.suffix == ".json" and p.name not in ("tsconfig.json",):
+                    errs.append(f"{repo.name}:{rel}: {shell_bin} -n error: {proc.stderr.strip()[:140]}")
+            elif p.suffix == ".json" and p.name not in ("tsconfig.json", "devcontainer.json"):
                 try:
                     txt = p.read_text(encoding="utf-8")
                     # Skip jsonc files with comments if tsconfig.*
@@ -155,6 +175,26 @@ def run_self_test() -> int:
             + ("Machine-readable architecture and adaptation guide for AI coding agents. " * 12)
         )
         (ok / "llms.txt").write_text("# Sample Public Tool\n\n> Configurable open-source tool.\n\n" + ("- [PRD](docs/PRD.md): Product requirements\n" * 8))
+        (ok / "llms-full.txt").write_text("# Sample Public Tool — Complete Corpus\n\n" + ("Detailed architecture, configuration, and API reference for AI agents. " * 25))
+        (ok / "ai-manifest.json").write_text(json.dumps({
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            "name": "complete-public",
+            "codeRepository": "https://github.com/mohan-n-swamy/complete-public",
+            "llmsTxt": "https://mohan-n-swamy.github.io/repos/complete-public/llms.txt",
+            "llmsFullTxt": "https://mohan-n-swamy.github.io/repos/complete-public/llms-full.txt",
+            "searchQueries": ["open source sample tool", "self hosted configurable workflow"],
+            "capabilities": ["demo", "testing"],
+            "description": "Configurable open-source reference architecture with synthetic fixtures and tests."
+        }, indent=2))
+        (ok / ".well-known").mkdir(exist_ok=True)
+        (ok / ".well-known" / "agent.json").write_text(json.dumps({
+            "schema_version": "1.0",
+            "name": "complete-public",
+            "url": "https://mohan-n-swamy.github.io/repos/complete-public/",
+            "documentationUrl": "https://mohan-n-swamy.github.io/repos/complete-public/llms-full.txt",
+            "capabilities": ["demo", "testing"]
+        }, indent=2) + "\n" + (" " * 80))
         (ok / "AGENTS.md").write_text("# Agent Instructions\n\n" + ("Run tests and configure via .env.example before deploying. " * 8))
         (ok / ".env.example").write_text(
             "ORG_NAME=NorthstarOps\nPORT=8080\nDATABASE_URL=postgresql://localhost:5432/app\nLOG_LEVEL=info\n"
