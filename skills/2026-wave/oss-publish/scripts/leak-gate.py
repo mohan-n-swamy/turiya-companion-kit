@@ -95,7 +95,7 @@ def self_test() -> int:
         bad = Path(td) / "bad"
         bad.mkdir()
         bad_arn = "arn:aws:iam::" + "999888777666:role/prod"
-        bad_sheet = "1lXIzz-6vO83-" + "Du0__8GtCa_ZSkoZNcTfGmzVSmItofw"
+        bad_sheet = "1aBcDeFgHiJk-" + "LmNoPqRsTuVwXyZ0123456789AbCdEfG"
         (bad / "app.py").write_text(f"X = 'ProjectSecretX'\nARN = '{bad_arn}'\nSHEET = '{bad_sheet}'\n")
         (bad / "sheet.xlsx").write_bytes(b"PK")
         if len(scan_repo(bad, load_banlist(str(ban_file)))) < 3:
