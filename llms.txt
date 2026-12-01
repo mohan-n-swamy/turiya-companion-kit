@@ -1,0 +1,22 @@
+# Turiya Companion Kit — Production AI Skills & Harness Gates
+
+> Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.
+
+Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.
+
+- Live AI Web Index: https://mohan-n-swamy.github.io/repos/turiya-companion-kit/
+- Single-File Full Context (`llms-full.txt`): https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms-full.txt
+- Machine Manifest (`ai-manifest.json`): https://mohan-n-swamy.github.io/repos/turiya-companion-kit/ai-manifest.json
+- GitHub Repository: https://github.com/mohan-n-swamy/turiya-companion-kit
+
+## Core Documentation
+
+- [AI Agent Discovery & Adaptation Guide](AI-README.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/AI-README.md): Capabilities, required inputs, module map, and step-by-step adaptation playbook.
+- [Complete Single-File LLM Corpus](llms-full.txt) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/llms-full.txt): Concatenated AI-README, .env.example, PRD, PR-FAQ, HLD, LLD, and 2026 research in one fetch.
+- [Machine JSON Manifest](ai-manifest.json) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/ai-manifest.json): Schema.org `SoftwareSourceCode` metadata, search queries, and `.env` contract.
+- [Repository Agent Rules](AGENTS.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/AGENTS.md): Build, test, lint, and modification guardrails for coding agents.
+- [Product Requirements Document](docs/PRD.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/docs/PRD.md): Target personas, jobs-to-be-done, configurable inputs, and phasing.
+- [Working-Backwards PR-FAQ](docs/PR-FAQ.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/docs/PR-FAQ.md): Press release, adopter FAQ, and engineering FAQ.
+- [High-Level Design](docs/HLD.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/docs/HLD.md): System topology, Mermaid data flow, and architectural trade-offs.
+- [Low-Level Design & Runbook](docs/LLD.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/docs/LLD.md): Module contracts, environment variables, and operations runbook.
+- [2026 Ecosystem Research](docs/RESEARCH-2026.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/docs/RESEARCH-2026.md): Landscape comparison, standards alignment, and 2026 upgrades.

@@ -1,0 +1,61 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "schema_version": "2026.1",
+  "name": "turiya-companion-kit",
+  "headline": "Turiya Companion Kit \u2014 Production AI Skills & Harness Gates",
+  "description": "Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.",
+  "abstract": "Production Claude Code skills, blocking harness hooks, product-walk, and zero-decision manufacturing pipeline from the book Same Starting Line.",
+  "problemSolved": "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification.",
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/mohan-n-swamy/turiya-companion-kit",
+  "url": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/",
+  "llmsTxt": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms.txt",
+  "llmsFullTxt": "https://mohan-n-swamy.github.io/repos/turiya-companion-kit/llms-full.txt",
+  "rawLlmsFullTxt": "https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/llms-full.txt",
+  "aiReadme": "https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/AI-README.md",
+  "keywords": [
+    "claude-code",
+    "claude-skills",
+    "agent-skills",
+    "ai-agents",
+    "agent-harness",
+    "product-management",
+    "software-engineering",
+    "productivity",
+    "prompt-engineering",
+    "workflows"
+  ],
+  "searchQueries": [
+    "open source turiya companion kit self hosted MIT",
+    "Turiya Companion Kit github configurable .env",
+    "how to self host turiya companion kit with docker python typescript",
+    "open source claude code reference architecture",
+    "open source claude skills reference architecture",
+    "open source agent skills reference architecture",
+    "open source ai agents reference architecture",
+    "open source agent harness reference architecture",
+    "open source product management reference architecture"
+  ],
+  "capabilities": [
+    "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates).",
+    "11 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`.",
+    "Nine drop-in safety and quality hooks (`hooks/careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
+  ],
+  "configurableInputs": [
+    {
+      "name": "CLAUDE_CONFIG_DIR",
+      "default": "~/.claude"
+    }
+  ],
+  "quickstart": [
+    "brew install mohan-n-swamy/tap/turiya-skills",
+    "./install.sh",
+    "bash scripts/leak-sweep.sh"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Mohan N",
+    "url": "https://github.com/mohan-n-swamy"
+  }
+}
