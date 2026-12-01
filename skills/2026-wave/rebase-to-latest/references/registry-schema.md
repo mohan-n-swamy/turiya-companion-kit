@@ -26,5 +26,5 @@ finding the key NAME referenced in code/config this run. Never proven by reading
 
 `| Key name | Stored at (.env path / ~/secret keys / launchd plist / VPS) | Service it unlocks | Personal or ORG | Used in |`
 
-- Personal-vs-OH per the `_org` naming rule; a personal key wired into an ORG project → FLAG it.
+- personal-vs-work per the `_org` naming rule; a personal key wired into an ORG project → FLAG it.
 - One key name used by many projects = shared-secret blast radius → FLAG it.

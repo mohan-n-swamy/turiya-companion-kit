@@ -66,7 +66,7 @@ the orchestrator verifies citations before writing to disk.
   (create if absent). **Schema + merge rules: `references/registry-schema.md` — read it before merging.**
   Three dedup-keyed sections, each with a *Used in* column: **Capabilities** (by slug; same slug elsewhere →
   append project + mark one impl canonical), **External services** (with *Key held?* yes/no — proven by key
-  NAME in code, never by value), **Keys/env vars** (names only, NEVER values; personal-vs-OH `_org` flag;
+  NAME in code, never by value), **Keys/env vars** (names only, NEVER values; personal-vs-work `_org` flag;
   shared-key blast-radius flag). Upsert this project's rows only; never touch other projects' rows.
 - **Memory:** update `feedback_*`/`project_*` files citing dead HEADs/versions; refresh their MEMORY.md lines;
   quarantine-list flat-wrong ones for the user rather than deleting.

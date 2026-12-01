@@ -35,8 +35,8 @@ def check_repo_contract(repo: Path, is_upgrade: bool = False) -> list[str]:
     if not repo.exists():
         return [f"{repo.name}: directory missing"]
 
-    # Profile README repo (`mohan-n-swamy`) has a compact profile contract: README.md + llms.txt + llms-full.txt + AI-README.md + ai-manifest.json
-    if repo.name == "mohan-n-swamy":
+    # Optional GitHub profile README repo (`OSS_PROFILE_REPO`) has a compact profile contract: README.md + llms.txt + llms-full.txt + AI-README.md + ai-manifest.json
+    if repo.name == os.environ.get("OSS_PROFILE_REPO", "__profile_readme__"):
         for req, min_b in [("README.md", 800), ("llms.txt", 300), ("llms-full.txt", 600), ("AI-README.md", 400), ("ai-manifest.json", 300)]:
             p = repo / req
             if not p.is_file() or p.stat().st_size < min_b:
@@ -180,9 +180,9 @@ def run_self_test() -> int:
             "@context": "https://schema.org",
             "@type": "SoftwareSourceCode",
             "name": "complete-public",
-            "codeRepository": "https://github.com/mohan-n-swamy/complete-public",
-            "llmsTxt": "https://mohan-n-swamy.github.io/repos/complete-public/llms.txt",
-            "llmsFullTxt": "https://mohan-n-swamy.github.io/repos/complete-public/llms-full.txt",
+            "codeRepository": "https://github.com/example-owner/complete-public",
+            "llmsTxt": "https://example-owner.github.io/repos/complete-public/llms.txt",
+            "llmsFullTxt": "https://example-owner.github.io/repos/complete-public/llms-full.txt",
             "searchQueries": ["open source sample tool", "self hosted configurable workflow"],
             "capabilities": ["demo", "testing"],
             "description": "Configurable open-source reference architecture with synthetic fixtures and tests."
@@ -191,8 +191,8 @@ def run_self_test() -> int:
         (ok / ".well-known" / "agent.json").write_text(json.dumps({
             "schema_version": "1.0",
             "name": "complete-public",
-            "url": "https://mohan-n-swamy.github.io/repos/complete-public/",
-            "documentationUrl": "https://mohan-n-swamy.github.io/repos/complete-public/llms-full.txt",
+            "url": "https://example-owner.github.io/repos/complete-public/",
+            "documentationUrl": "https://example-owner.github.io/repos/complete-public/llms-full.txt",
             "capabilities": ["demo", "testing"]
         }, indent=2) + "\n" + (" " * 80))
         (ok / "AGENTS.md").write_text("# Agent Instructions\n\n" + ("Run tests and configure via .env.example before deploying. " * 8))

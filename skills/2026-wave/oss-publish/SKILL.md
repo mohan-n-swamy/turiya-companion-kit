@@ -11,12 +11,11 @@ description: |
   "generalize and open-source this project".
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`. Read it before applying anything below.**
-> **P** give this reader the answer first, then the depth · **C1** one idea, then a period · **C2** simple words when they are exact; do not decorate · **C3** literal first, parallel only if exact · **C4** pieces and order, do not build the picture · **C5** end on the last thing they need · **C6** write, then pass through the canons, then produce.
+> **Plain-English & Rigor Standard:** Read bundled `references/prose-and-rigor-guide.md` before authoring any document or editing files. Lead every document with the direct answer, use plain words, one idea per sentence, and verify every claim with an executable check.
 
 # /oss-publish — Zero-Leak Open-Source Generalization & Twin-Repo Publisher
 
-Turn a private, single-company build into a gold-grade, fork-ready `-public` open-source repository without touching the private repository or leaking confidential context.
+Turn a private, single-company build into a gold-grade, fork-ready `-public` open-source repository without touching the private repository or leaking confidential context. Set `SKILL_DIR` to the directory containing this `SKILL.md`.
 
 ## Non-Negotiable Boundaries
 
@@ -28,7 +27,7 @@ Turn a private, single-company build into a gold-grade, fork-ready `-public` ope
 ## Procedure (Run in Strict Order)
 
 ### Step 0 — Rigor Card & Private Backup Check
-1. Open `~/.agents/RIGOR-ALGORITHM.md` and write `.rigor.md` beside the workspace before editing files.
+1. Read `references/prose-and-rigor-guide.md` and write `.rigor.md` beside the workspace (objective, flawless checks, must-not table with executable commands) before editing files.
 2. Check `git remote -v` on the private source repo. If it has no remote, create a **private** GitHub backup first before building the `-public` twin.
 
 ### Step 1 — First-Hand Recon & Adapter Seam Map
@@ -41,13 +40,13 @@ Read actual source files (`routes`, `schema`, `env` reads, `Dockerfile`) and lis
 Run web search on open-source alternatives, current protocol standards (`MCP`, `llms.txt`, `AGENTS.md`), and developer search terms. Synthesize findings and concrete upgrades applied into `docs/RESEARCH-2026.md`, plus 10–15 GitHub topics.
 
 ### Step 3 — Clean Orphan Materialization & Generalization
-1. Materialize text and source files into an empty staging folder, excluding `.git`, `.env*`, `.gitleaks.toml`,caches, and binary dumps (`.png`, `.pdf`, `.xlsx`, `.sqlite`, `.m4a`).
+1. Materialize text and source files into an empty staging folder, excluding `.git`, `.env*`, `.gitleaks.toml`, caches, and binary dumps (`.png`, `.pdf`, `.xlsx`, `.sqlite`, `.m4a`).
 2. Refactor hardcoded internal namespaces and endpoints behind `.env` variables and clean adapter interfaces.
 3. Add a zero-credential local quickstart command (`bin/*-demo`, local DuckDB/SQLite seed, or mock server) and automated unit tests.
 
 ### Step 4 — Human + Machine Web Discovery Pack & Rendered Screens
-1. Render at least two `1440x900` sanitized PNG screens (`docs/screens/overview.png` and `docs/screens/workflow.png`) using `python3 ~/.agents/skills/oss-publish/scripts/render-board.py`.
-2. Author plain-English documentation passing `anti-slop-lint.sh --prose`:
+1. Render at least two `1440x900` sanitized PNG screens (`docs/screens/overview.png` and `docs/screens/workflow.png`) using `python3 "$SKILL_DIR/scripts/render-board.py"`.
+2. Author plain-English documentation passing `prose-lint.py`:
    - `README.md` (BLUF opener, embedded screens, 5-minute quickstart, `.env` table, adaptation steps, web index links)
    - `AI-README.md` (YAML frontmatter with `capabilities`, `when_to_use`, `inputs_required`, `quickstart` + XML `<adaptation_playbook>`)
    - `llms.txt` (`llmstxt.org` root index) and `llms-full.txt` (single-file concatenated corpus of `AI-README.md`, `.env.example`, `PRD`, `PR-FAQ`, `HLD`, `LLD`, `RESEARCH-2026` for 1-fetch LLM ingestion)
@@ -58,19 +57,19 @@ Run web search on open-source alternatives, current protocol standards (`MCP`, `
 
 ### Step 5 — Mechanical Gates, Cross-Provider Adversary Audit & Publish
 1. Run tests with `PYTHONDONTWRITEBYTECODE=1` and purge `__pycache__` so bytecode constant-folding never trips secret scanners.
-2. Run both bundled gates (must exit 0):
+2. Run all three bundled gates (must exit 0):
    ```bash
-   python3 ~/.agents/skills/oss-publish/scripts/leak-gate.py --repo "$PUBLIC_DIR" --banlist "$BANLIST_JSON"
-   python3 ~/.agents/skills/oss-publish/scripts/repo-contract-gate.py --repo "$PUBLIC_DIR"
-   bash ~/.agents/skills/auteur/scripts/anti-slop-lint.sh --prose "$PUBLIC_DIR/README.md" "$PUBLIC_DIR/docs/PRD.md" "$PUBLIC_DIR/docs/PR-FAQ.md"
+   python3 "$SKILL_DIR/scripts/leak-gate.py" --repo "$PUBLIC_DIR" --banlist "$BANLIST_JSON"
+   python3 "$SKILL_DIR/scripts/repo-contract-gate.py" --repo "$PUBLIC_DIR"
+   python3 "$SKILL_DIR/scripts/prose-lint.py" "$PUBLIC_DIR/README.md" "$PUBLIC_DIR/docs/PRD.md" "$PUBLIC_DIR/docs/PR-FAQ.md" "$PUBLIC_DIR/docs/RESEARCH-2026.md"
    ```
 3. Initialize orphan git history (`git init -b main`) using GitHub noreply email (`<handle>@users.noreply.github.com`) and commit cleanly.
-4. Run cross-provider adversarial review (`mcp-brain-router delegate --role adversary`) on the staged public repo; fix every finding before publishing.
+4. Run cross-provider adversarial review (via an independent second model or `mcp-brain-router delegate --role adversary`) on the staged public repo; fix every finding before publishing.
 5. Publish via `gh repo create <owner>/<slug>-public --public --homepage "https://<owner>.github.io/repos/<slug>-public/" --source "$PUBLIC_DIR" --push` and set GitHub description and topics.
 
 ### Step 6 — Push Web & AI Crawler Index (GitHub Pages + IndexNow)
 Publish and index the machine-readable files on the open web so `GPTBot`, `ClaudeBot`, `PerplexityBot`, `OAI-SearchBot`, `Google-Extended`, and Bing/IndexNow discover the repository immediately:
 ```bash
-python3 ~/.agents/skills/oss-publish/scripts/publish-web-ai-index.py --owner "<owner>" --repo-dir "$PUBLIC_DIR"
+python3 "$SKILL_DIR/scripts/publish-web-ai-index.py" --owner "<owner>" --repo-dir "$PUBLIC_DIR"
 ```
 This updates `<owner>.github.io` (`robots.txt` welcoming AI bots, `.nojekyll`, `sitemap.xml`, root `llms.txt` & `llms-full.txt`, `catalog.json`, `/.well-known/ai-catalog.json`, and `/repos/<slug>/index.html` with Schema.org JSON-LD) and submits the live URLs to IndexNow (`api.indexnow.org` & `www.bing.com/indexnow`).
