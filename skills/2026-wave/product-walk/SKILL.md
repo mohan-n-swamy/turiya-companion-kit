@@ -8,7 +8,7 @@ description: |
 
 # /product-walk — think the product through, then design it
 
-Source: worked out on a real product on 2026-11-23 and stated by the user that day. His words: "the idea is to do a comprehensive think-through of each element in the PRD", and "feed the needs, answer questions, tell the flow and the users and their context, and then it goes back and forth and has every answer".
+Source: worked out on a real product and stated by the user. His words: "the idea is to do a comprehensive think-through of each element in the PRD", and "feed the needs, answer questions, tell the flow and the users and their context, and then it goes back and forth and has every answer".
 
 ## The answer
 
@@ -130,4 +130,4 @@ The method is the same at every size. What changes is who reads.
 
 - `manuf-product-design` (the whole path; calls this at step 3d and locks at 3e) · `five-step` (step 2 here)
 - `references/walk.md` (the method) · `references/map.md` (the map and the tools) · `references/outputs.md` · `references/principles.md` · `references/cases.md` (test cases, A21)
-- `tools/walkmap.py` · `tools/walkrun.py` · `~/.claude/skills/product-walk/tools/walk-check.py` · `~/.claude/hooks/manuf-pack-validate.sh` (runs the check on every pack)
+- `tools/walkmap.py` · `tools/walkrun.py` · `~/.claude/skills/product-walk/tools/walk-check.py` (run `python3 ~/.claude/skills/product-walk/tools/walk-check.py <spec>` yourself before the lock; no hook runs it for you)

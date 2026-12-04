@@ -3,11 +3,13 @@
 
 Run alongside `layers.md` before stamping `manuf-qa` grade **A** or **A+++**.
 
-## 1. Automated Hardening Sweep (MANDATORY)
+## 1. Automated Hardening Sweep (required when the tool is available)
 
 ```bash
 qa-hardening-audit <repo-root>
 ```
+
+`qa-hardening-audit` is an optional tool, not shipped in this kit. Without it, run the checks in the table below by hand (SAST, dependency audit, secret scan, perf budget) and record the results.
 
 Zero `CRIT` findings required for **A**; zero `WARN` (or explicitly documented exceptions) for **A+++**.
 
@@ -34,4 +36,4 @@ Zero `CRIT` findings required for **A**; zero `WARN` (or explicitly documented e
 
 - **Mutation / Edge-Case Testing:** Line coverage alone is an AI illusion. On core state machines, commercial/money math, and auth/RLS guards, verify tests fail when a guard condition is inverted (mutation check) + test boundary/malformed/double-submit (idempotency) payloads.
 - **Interactive Playwright + A11y:** Replay core user journeys per role (create → edit → reload → verify persistence); assert **0 console errors**, **0 uncaught pageerrors**, **0 failed 4xx/5xx requests**, **0 horizontal overflow at 375px**, and **0 critical/serious `@axe-core/playwright` violations**.
-- **Visual Board Parity:** `ui-board-diff` (animations frozen) side-by-side + diff PNGs saved in `<pack>/.qa/visual/*.png` and visually inspected.
+- **Visual Board Parity:** `ui-board-diff` (optional tool, not shipped in this kit; otherwise hand-made screenshots with animations frozen) side-by-side + diff PNGs saved in `<pack>/.qa/visual/*.png` and visually inspected.

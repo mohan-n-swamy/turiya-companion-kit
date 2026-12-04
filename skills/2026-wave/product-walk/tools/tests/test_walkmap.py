@@ -970,7 +970,7 @@ class WalkMap(unittest.TestCase):
         self.assertEqual(len(ls), 1, ls)
 
     def test_v2_Y_5_prose_that_names_a_key_word_shows_the_input(self):
-        # a real product's sheets say "Shows Part A, the 58 items" for inputs named "TDD Part A responses": a key word is enough; a missing one still fails
+        # real sheets say "Shows the first list, all its items" for an input named "First list responses": a key word is enough; a missing one still fails
         m = copy.deepcopy(CLEAN)
         m["boxes"][0]["sheet"]["lines"]["shows"]["text"] = "Shows the receipt the employee photographed."
         out = self.run_tool("check", m)[1]

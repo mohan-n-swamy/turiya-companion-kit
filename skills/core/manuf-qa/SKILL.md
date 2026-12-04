@@ -48,7 +48,7 @@ PACK=specs/NNN-feature/
 
 ### 1–7. Score layers
 
-**Read** [`references/layers.md`](references/layers.md) + [`references/hardening-and-perf.md`](references/hardening-and-perf.md) and run layers **1–7** plus `qa-hardening-audit` (Security/Perf/Hygiene). Do not invent checks from memory.
+**Read** [`references/layers.md`](references/layers.md) + [`references/hardening-and-perf.md`](references/hardening-and-perf.md) and run layers **1–7** plus `qa-hardening-audit` when you have it (optional tool, not shipped in this kit; without it, do the Security/Perf/Hygiene checks in `hardening-and-perf.md` by hand). Do not invent checks from memory.
 
 ### Output + stamp
 
@@ -77,5 +77,5 @@ Typed human bypasses: `manuf-qa-ok` (merge) · `manuf-prod-qa-ok` (prod; merge b
 ## Related
 
 - `manuf-design-qa` · `manuf-product-design` · `manufacture`  
-- `frontend-taste` · `auteur` · `ship-verify` · claim-vgate · `stress-test`  
+- `frontend-taste` (optional, not shipped) · `auteur` · `ship-verify` · claim-vgate · `stress-test`  
 - `hooks/manuf-pack-validate.sh` · `manuf-qa-stamp.sh` · your own merge gate (optional; not shipped) · your own deploy gate (optional; not shipped)

@@ -20,11 +20,11 @@ For each PRD impact / user journey:
 
 ### 2. Design fidelity (auteur pack ↔ built UI — pixel & token exact)
 
-Compare **rendered** built UI against each locked board in `design/` using `ui-board-diff <board> <built-url> <pack>/.qa/visual/<screen>-compare.png`.
+Compare **rendered** built UI against each locked board in `design/` using `ui-board-diff <board> <built-url> <pack>/.qa/visual/<screen>-compare.png` (optional tool, not shipped in this kit; without it, screenshot the built UI and compare it against the locked board by hand, saving side-by-side PNGs to the same path).
 
 | Axis | How to check | Pass |
 |---|---|---|
-| Rendered parity | `ui-board-diff` side-by-side + pixel-diff overlay PNG at desktop (1440×900) and 375×812 mobile | Visual match to board; layout geometry, alignment, and proportions identical |
+| Rendered parity | `ui-board-diff` (or hand-made) side-by-side + pixel-diff overlay PNG at desktop (1440×900) and 375×812 mobile | Visual match to board; layout geometry, alignment, and proportions identical |
 | Hierarchy | Primary headline / CTA / nav structure | Exact order, size, and weight as board |
 | Layout geometry | Grid/flex structure, column widths, gutters, card proportions | Exact match (no "same family" approximation) |
 | Tokens | Hex colors, CSS vars, font family/sizes/weights/line-height, padding/margins, border-radius, shadows | Exact values from `design/` tokens (zero invented Tailwind/default substitutions) |
@@ -33,7 +33,7 @@ Compare **rendered** built UI against each locked board in `design/` using `ui-b
 | Anti-two-decker | Single live UI deck (never a dead `.dc.html` picture stacked above a bottom `live-panel-*` form) | Zero static mockup boards mounted above real controls; `ui-board-diff` compares the actual interactive surface |
 | Anti-slop | `anti-slop-lint.sh` on built files | Exit 0 or justified exceptions |
 
-**Method (MANDATORY):** Run `ui-board-diff` for every screen in `ui_screens`, save PNGs to `<pack>/.qa/visual/`, and **open/inspect every comparison PNG** with the Read tool. Reading TSX/HTML source alone is NEVER sufficient.  
+**Method (required; use `ui-board-diff` when available, otherwise compare screenshots by hand):** For every screen in `ui_screens`, produce the comparison, save PNGs to `<pack>/.qa/visual/`, and **open/inspect every comparison PNG** with the Read tool. Reading TSX/HTML source alone is NEVER sufficient.  
 **Grade per screen:** MATCH | DRIFT | MISSING  
 
 Missing `<pack>/.qa/visual/*.png` evidence, any MISSING screen, or any visible DRIFT → cap overall grade at **C** (blocks merge; `manuf-qa-stamp.sh` enforces `.qa/visual/*.png` presence for `A`/`A+++`).
@@ -83,7 +83,7 @@ Beyond fidelity:
 - Empty/error states exist for live data failures
 - Mobile: no horizontal scroll on primary screens (`document.documentElement.scrollWidth <= window.innerWidth` at 375px)
 - Browser runtime health: 0 console errors, 0 uncaught pageerrors, 0 failed 4xx/5xx API requests across primary flows
-- frontend-taste dials from TASTE-BRIEF still respected
+- frontend-taste dials from TASTE-BRIEF still respected (if you use that optional, unshipped skill)
 
 ### 7. Troubleshoot (only on FAILs)
 

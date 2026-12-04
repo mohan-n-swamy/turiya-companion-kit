@@ -32,6 +32,8 @@ DEST_DIR="$HOME/.claude/skills"
 HOOK_DEST="$HOME/.claude/hooks"
 WF_SRC="$KIT_DIR/workflows"
 WF_DEST="$HOME/.claude/workflows"
+# --update moves replaced skills here, outside ~/.claude/skills, so they never load twice.
+BAK_DIR="$HOME/.claude/skills-backup/$(date +%Y%m%d%H%M%S)"
 
 DO_SKILLS=1
 DO_HOOKS=0
@@ -69,9 +71,11 @@ if [ "$DO_SKILLS" -eq 1 ]; then
         name=$(basename "$skill_path")
         target="$DEST_DIR/$name"
         if [ -e "$target" ] && [ "$UPDATE" -eq 1 ]; then
-            rm -rf "$target"
+            bak="$BAK_DIR/$name"
+            mkdir -p "$BAK_DIR"
+            mv "$target" "$bak"
             cp -R "$skill_path" "$target"
-            echo "UPD   $name -> $target"
+            echo "UPD   $name -> $target (old copy: $bak)"
             installed=$((installed + 1))
         elif [ -e "$target" ]; then
             echo "SKIP  $name — $target already exists (re-run with --update to take the kit's version)"

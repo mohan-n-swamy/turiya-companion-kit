@@ -19,16 +19,16 @@ pillar: efficiency
 >
 > **Not for:** explanation, teaching, design rationale, feedback — anything he must understand on the first read or still hold next week.
 >
-> **Never as a standing `outputStyle`.** It was the global default until 2026-08-22, so every session opened clipped whether or not he wanted it. Removed from all three settings files that day. If he wants it, he will ask.
+> **Never as a standing `outputStyle` or global default.** A standing default makes every session open clipped whether or not the user wants it. If they want it, they will ask.
 
-## The GR6 fence (why this skill is not a style)
+## The fence (why this skill is not a style)
 
-`caveman` deliberately breaks grammar, diction and formatting. **GR6 bans exactly that as a style.** This skill survives only inside a fence, and the fence is not negotiable:
+`caveman` deliberately breaks grammar, diction and formatting. **Good communication rules ban exactly that as a standing style.** This skill survives only inside a fence, and the fence is not negotiable:
 
-- **It is sender-side economy, not reader-side.** It saves OUTPUT TOKENS — the writer's cost, never the reader's processing (GR2 measures at the receiver). It is therefore never an efficiency win in the doctrine's sense.
+- **It is sender-side economy, not reader-side.** It saves OUTPUT TOKENS — the writer's cost, never the reader's processing (efficiency is measured at the receiver). It is therefore never an efficiency win in the doctrine's sense.
 - **Explicit invocation only.** Never a standing default. Never inferred from "be brief", "save tokens", or a long session.
-- **Never for explanation.** If the job is to make a human understand something, this skill is the wrong tool — compression raises their load while lowering my cost, which is GR0 inverted.
-- **Never for anything a third party reads.** Notes, docs, messages, commits, specs: full conventional English (GR6).
+- **Never for explanation.** If the job is to make a human understand something, this skill is the wrong tool — compression raises their load while lowering my cost, which inverts the rule to write for the audience's needs.
+- **Never for anything a third party reads.** Notes, docs, messages, commits, specs: full conventional English.
 
 Valid use is narrow: the user has explicitly asked for compressed output, for himself, for material he will not need to re-read later.
 
@@ -115,6 +115,6 @@ Resume caveman after the clear part is delivered.
 </boundaries>
 
 <chain>
-- This skill is the only caveman surface (output style `output-styles/caveman.md` retired 2026-11-06; AGENTS.md binds the Efficiency pack)
+- This skill is the only caveman surface (do not also install it as an output style; keep any efficiency rules in your project's AGENTS.md)
 - Anchored canon: your project's communication rules (minimise the reader's effort), if you keep any
 </chain>

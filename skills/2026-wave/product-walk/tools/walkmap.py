@@ -925,7 +925,7 @@ def gaps(m):
     for mid, md in m.master.items():
         if shaped(md.get("capture")) == "upload" and md.get("screen"):
             ups[md["screen"]].append(mid)
-    on = defaultdict(list)                               # and one screen does not hold every list: a real product kept 54 on one
+    on = defaultdict(list)                               # and one screen does not hold every list: one product kept dozens on one
     for mid, md in m.master.items():
         if md.get("screen") and not (shaped(md.get("capture")) or "").startswith("system:") and not str(md.get("keeper", "")).startswith("system:"):
             on[md["screen"]].append(mid)

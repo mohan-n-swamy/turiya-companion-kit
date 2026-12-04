@@ -112,7 +112,7 @@ Every id is a string. Every list may be empty. A name used in two places must be
 - `{"held": "not needed", "reason": "..."}` is an answer. "Not needed" with no reason is open.
 - A plain string is taken as the text of an answer with no source.
 
-**New since 2026-11-25.** Each is a gap, counted in W2, when it is missing. Each takes `{"held": "not needed", "reason": "..."}` where it is an answer, so a small feature pays one line. Gap numbers are those of the 2026-11-24 list from a real product.
+**Newer checks.** Each is a gap, counted in W2, when it is missing. Each takes `{"held": "not needed", "reason": "..."}` where it is an answer, so a small feature pays one line. Gap numbers are those of the list from a large product.
 
 | Field | What it needs | Gap |
 |---|---|---|
@@ -208,8 +208,8 @@ An event's response has an effect: its box has an `out`, or `keeps` a master ent
 - A single box longer than about 80,000 characters cannot be attacked by the second provider whole or in parts. Cut the box smaller in the map.
 - Code cannot tell whether an answer is true. It can tell that an answer is missing, has no source, or quotes words the PRD does not hold.
 - The readers judge the map's words, not the product in use. The checks against the world in `walk.md` section 8 are for that.
-- First run on real models on 2026-11-23, on one small map of two boxes: one provider walked, Claude attacked, one made-up quote was caught. It has not yet run on a product-sized map.
+- First run on real models was on one small map of two boxes: one provider walked, Claude attacked, one made-up quote was caught. It has not yet run on a product-sized map.
 - Two of four dry runs of the skill's text that day were stopped by the author's own tooling and tested nothing. The other two walked a case each, by hand, before the map was the default.
-- Not known: all 14 gaps behind the 2026-11-25 changes come from one large product (a real product). Whether a small one-sitting walk has them is not known.
+- Not known: all 14 gaps behind these changes come from one large product. Whether a small one-sitting walk has them is not known.
 - Not known: none of the new checks has run on a real product map.
-- Tested on a second product on 2026-11-25 (`walk.md` section 12): one stage of an IT asset tool, 179 gaps, about 70 true. The false alarms are closed by the system keeper, the measure with no threshold, the shared sheet and the slice. Still not known: how the tools do on a product that is not a record-and-workflow tool run by a small staff.
+- Tested on a second, small internal product (`walk.md` section 12): one stage of it, 179 gaps, about 70 true. The false alarms are closed by the system keeper, the measure with no threshold, the shared sheet and the slice. Still not known: how the tools do on a product that is not a record-and-workflow tool run by a small staff.

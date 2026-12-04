@@ -12,7 +12,7 @@ You do not need the book to use this repo; the skills stand on their own. The bo
 
 ## What this is
 
-The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **46 skills, 9 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
+The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **45 skills, 9 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
 
 These are not demos. Every skill here ran (and runs) in the author's setup daily. What you get is the generic version — the machinery without the author's vault paths, employer references, and home-grown automation glued to it.
 
@@ -37,7 +37,7 @@ turiya-skills --harness    # skills, hooks and workflows — the full build pipe
 
 The five build-pipeline skills (`manuf-*`, `manufacture`) call the pack validator and the stamp script in `~/.claude/hooks/`, so install them with `--harness` (or `--hooks`). A skills-only install leaves those two scripts missing. `--hooks-only` installs just the hooks.
 
-**Updating.** `brew upgrade turiya-skills`, then `turiya-skills --update` (add `--harness` if you installed the pipeline). `--update` replaces only the skills, hooks and workflows that ship in this kit; every other skill in `~/.claude/skills/` is left alone. Without `--update` the installer never overwrites anything.
+**Updating.** `brew upgrade turiya-skills`, then `turiya-skills --update` (add `--harness` if you installed the pipeline). `--update` replaces only the skills, hooks and workflows that ship in this kit; every other skill in `~/.claude/skills/` is left alone. A replaced skill's old copy is moved to `~/.claude/skills-backup/<timestamp>/`. Without `--update` the installer never overwrites anything.
 
 **Hand it to your Claude.** [INSTALL-WITH-CLAUDE.md](INSTALL-WITH-CLAUDE.md) is a one-page brief you paste into Claude Code (CLI or the Code tab of the desktop app) or into the Claude app. Your Claude does the install and checks it.
 
@@ -73,7 +73,7 @@ Restart Claude Code (or start a new session) and the skills are live: `/council`
 2. Run `/morning` — it will ask where your daily notes should live, then propose your Top 3.
 3. Tomorrow evening, run `/nightly` to close the day.
 4. This week, run `/council` on one real decision you're actually facing.
-5. Ignore the other forty-three skills until these three are habits.
+5. Ignore the other forty-two skills until these three are habits.
 
 ## The skills
 
@@ -143,7 +143,6 @@ Newer skills from the author's rig, same sanitizing rules as the rest.
 - **oss-publish** — make a public twin of a private repo behind leak, contract and prose gates.
 - **narrate** — spoken progress while the agent works, using `say` (macOS) or `sayit`; never blocks the task.
 - **pdf-tools** — merge, split and compress PDFs locally with Ghostscript; nothing is uploaded.
-- **slack** — channel digests, summaries, topic search and standup drafts; needs a Slack connector or MCP server.
 
 ### Rituals and continuity
 
@@ -231,7 +230,7 @@ The kit is a starting rig, not a finished one. Three expected moves:
 
 1. **Rewrite the voice.** `writing-style`'s Voice section is one author's stance in four lines. Replace it or the skill will make you sound like someone else.
 2. **Edit the rituals to your day.** `morning`/`nightly`/`triage-inbox` assume a plain daily-notes folder; point them at your actual structure, cut sections you won't use. A ritual you resent is a ritual you'll drop.
-3. **Delete what you don't run.** A skills directory full of unused skills is the tool-hoarding this kit's own `steal-ladder` warns about. Two skills used daily beat forty-six installed.
+3. **Delete what you don't run.** A skills directory full of unused skills is the tool-hoarding this kit's own `steal-ladder` warns about. Two skills used daily beat forty-five installed.
 
 You'll notice two formatting styles across the skills (plain markdown vs XML-tagged sections) — both work; skills are just markdown, pick either for your own.
 

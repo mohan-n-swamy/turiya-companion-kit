@@ -2,7 +2,7 @@
 
 Each case says what the skill should do, then walks the skill's text against it.
 "Text" means this skill's `SKILL.md`, `references/walk.md`, `references/principles.md` and `references/outputs.md`, and steps 3d, 3e and "Where to start" of `manuf-product-design`.
-These are read-throughs of the text. Since they were written, two things ran for real on 2026-11-23: two readers followed the skill by hand on a small feature and on a field product with an outside party, and one round of `tools/walkrun.py` ran on real models. `walk.md` section 13 holds what the two readers settled.
+These are read-throughs of the text. Since they were written, two things ran for real: two readers followed the skill by hand on a small feature and on a field product with an outside party, and one round of `tools/walkrun.py` ran on real models. `walk.md` section 13 holds what the two readers settled.
 Test names below are in two places: `scripts/tests/test_walk_check.py` is in the dotclaude repo beside `walk-check.py`; `tools/tests/` is in this skill.
 
 ## Case 1: a small feature (happy path)
@@ -37,7 +37,7 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 
 ## Case 2: a product-sized PRD that already exists (edge case)
 
-**Given.** A PRD written by someone else, adopted, not locked. The owner has made about two hundred rulings on it. Twenty-one roles. Seven life stages. This is a real product's shape.
+**Given.** A PRD written by someone else, adopted, not locked. The owner has made a great many rulings on it. Many roles. Several life stages. This is a large product's shape.
 
 **The skill should.**
 
@@ -66,7 +66,7 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 **Edges inside this case.**
 
 - A person must approve a cost. The estimate comes from an outside party. A screen asks the outside party for it, and the approval screen does not show it. The text: `walk.md` section 4, part 4.6, "a box whose screen does not show it" is a "no", and "A person with no login, an outside party, still gets a sheet". It counts in W2.
-- A reader proposes to overrule a ruling. The text: `walk.md` section 5 (report it, do not follow it silently) and section 7 (the lead session judges, the owner can reverse). On a real product 19 of 30 such rulings stood.
+- A reader proposes to overrule a ruling. The text: `walk.md` section 5 (report it, do not follow it silently) and section 7 (the lead session judges, the owner can reverse). On a large product most such rulings stood.
 - A reader of one part of a role calls a screen unused. The text: `walk.md` section 7, "Check every cut against the whole model first".
 - `pr-faq.md` does not exist. The text: "Where to start" says it is still written, from the PRD, because the validator checks both stamps.
 
@@ -98,9 +98,9 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 
 **What the text cannot catch.** A worker that read nothing and still returned every job, every check and only "no"s with no quotes passes steps 3 and 4. The second read is the only guard: the attacker, on another provider and with the brief inside its own prompt, refutes those "no"s with quotes. This is why a round with no second read is never counted.
 
-## Case 4: a walk that passes the counts and misses the programme (a real product, 2026-11-24)
+## Case 4: a walk that passes the counts and misses the programme (a large product)
 
-**Given.** The walk exited 0 on all eight counts. The owner locked the PRD. The same day, on seeing the screens, he found fourteen gaps himself. Gaps 3 and 14 are from the second provider and the lead session, not from the user's words. All fourteen are from one large product.
+**Given.** The walk exited 0 on all eight counts. The owner locked the PRD. On seeing the screens, he found fourteen gaps himself. Gaps 3 and 14 are from the second provider and the lead session, not from the user's words. All fourteen are from one large product.
 
 **The skill should now.** Hold each gap as below. Test names are the ones the tool builder adds to `tools/tests/`; a gap marked text-only has no test.
 
@@ -123,13 +123,13 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 
 **What the text cannot catch.** A subject outside the eleven. Nine came from one product and two from a second (case 5). A walk of a product with a twelfth subject, for example a regulator's audit trail or a billing cycle, still passes every count if no reader raises it. The attacker is asked for a missing subject every round, and that is the only guard. None of the new checks had run on a real product map until case 5.
 
-## Case 5: a second product of a different shape (an IT asset tracker, 2026-11-25)
+## Case 5: a second product of a different shape (a small internal tool)
 
-**Given.** An IT asset management tool, built and live. Its staff is small. It keeps assets, requests, seats and budgets. Two of its master lists are kept in other systems. One stage of it is mapped: 9 boxes, 22 elements, 6 people. The other stages are not mapped yet. The first run of the check gave 179 gaps, about 70 of them true.
+**Given.** A small internal tool, built and live. Its staff is small. It keeps records, requests and budgets. Two of its master lists are kept in other systems. One stage of it is mapped: 9 boxes, 22 elements, 6 people. The other stages are not mapped yet. The first run of the check gave 179 gaps, about 70 of them true.
 
 **The skill should.**
 
-1. Answer the eleven subjects in neutral words, with nothing in them that only fits a store-opening tool.
+1. Answer the eleven subjects in neutral words, with nothing in them that only fits the first product.
 2. Mark what does not apply "not needed" with a reason, in one line.
 3. Map one slice and check it without false alarms from the part not yet mapped.
 4. Accept a system as the keeper of a list another system holds.

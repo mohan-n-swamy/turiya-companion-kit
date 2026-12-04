@@ -44,7 +44,7 @@ Any non-trivial change: refactor, restructure, multi-part build, a risky live fl
      - **FORBIDDEN:** re-auteur inventively; hand-roll parallel CSS; skip 0b.  
      - **ALLOWED:** re-fetch same locked handoff if file incomplete.  
   4. **Dispatches** components via the model router by tier. When spawning an executor, pass paths, not file bodies — the worker Reads them in its own window.
-  5. **Fit-checks** BEFORE/AFTER. RED → HALT. Data-fidelity AFTER: grep dummy/placeholder on prod paths → RED. **UI-fidelity AFTER:** for every UI component, run `ui-board-diff <pack>/design/<board> <built-url> <pack>/.qa/visual/<screen>-compare.png` and inspect the diff PNG before moving to the next component.
+  5. **Fit-checks** BEFORE/AFTER. RED → HALT. Data-fidelity AFTER: grep dummy/placeholder on prod paths → RED. **UI-fidelity AFTER:** for every UI component, run `ui-board-diff <pack>/design/<board> <built-url> <pack>/.qa/visual/<screen>-compare.png` (optional tool, not shipped in this kit; without it, compare screenshots against the locked design by hand and save them to the same path) and inspect the comparison PNG before moving to the next component.
   6. **Build QA (HARD END · pre-merge)** — **`/manuf-qa`** on pack + built app, then:
      ```bash
      bash ~/.claude/hooks/manuf-qa-stamp.sh write manuf-qa specs/NNN-feature <GRADE> --env=local

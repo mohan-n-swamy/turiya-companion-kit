@@ -27,7 +27,7 @@ THE TWO WALKS + SECOND READ    (3d — reads the flows and the screen list, in w
         ↓
 USER LOCK #1                   (3e — PRD + PR-FAQ, only after the walk counts are all zero)
         ↓
-BRIEF           (kit by audience, U0; product UI: from the step sheets · marketing: frontend-taste §0 Design Read + three dials → design/TASTE-BRIEF.md)
+BRIEF           (kit by audience, U0; product UI: from the step sheets · marketing: frontend-taste (optional skill, not shipped in this kit; without it, write the brief by hand from the PRD) §0 Design Read + three dials → design/TASTE-BRIEF.md)
         ↓
 PROMPT AUDIT    (adversarial, BEFORE any slot is spent — see §Prompt audit)
         ↓

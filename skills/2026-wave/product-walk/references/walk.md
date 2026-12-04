@@ -1,7 +1,7 @@
 # The two walks: checking a PRD from the person backwards and the step forwards
 
-The method of the `product-walk` skill. `manuf-product-design` calls it at step 3d. Worked out on a real product on 2026-11-23 and locked there by the user
-(`<project>/specs/002-product-map/PRINCIPLES.md`, sections E, F and G). Section 12 says what ran
+The method of the `product-walk` skill. `manuf-product-design` calls it at step 3d. Worked out on a large product and locked there by its owner
+(in the principles file of its spec folder, sections E, F and G). Section 12 says what ran
 there and what did not.
 
 ## 1. The answer
@@ -63,11 +63,11 @@ It is the last half of part 4.8. It is filled after parts 4.2 to 4.7 and after t
 
 A need with no view, and a view with nothing in it, each go to the owner as one question with a recommendation.
 
-**A reader who only watches gets a sheet like anyone else.** Someone not in the flow still has a first question they open the tool to answer, and the next few. Each is a need on their sheet, and each lands in the report view with all its checks, the four on the measure included. A measure with no definition, no denominator, or a threshold that nobody keeps is a "no". The measure checks come from a real product's second provider (gap 3), not from the user's words.
+**A reader who only watches gets a sheet like anyone else.** Someone not in the flow still has a first question they open the tool to answer, and the next few. Each is a need on their sheet, and each lands in the report view with all its checks, the four on the measure included. A measure with no definition, no denominator, or a threshold that nobody keeps is a "no". The measure checks come from a large product's second provider (gap 3), not from the user's words.
 `readers.md` is the matrix of stage by role, made by code from the Track rows, so an empty cell shows. People with only Track rows are in it. Under it, each reader's measures are listed with their definition, what they are counted over, the bad level and who sets it.
 
 When called from `manuf-product-design`, the backward walk checks that skill's actor catalogues (its step 3c). It does not replace them.
-Verify is the view most often missing. Before a real product's walk it had been folded into the other two and never checked on its own.
+Verify is the view most often missing. Before the walk of a large product it had been folded into the other two and never checked on its own.
 
 ## 4. The forward walk: boxes, elements, people, then steps
 
@@ -248,7 +248,7 @@ Each is counted from the files of parts 4.2 to 4.6. Each is a "no" where it fail
 ### 4.8 Pivot the whole map around each person, then walk backwards
 
 The box maps are written box by box. A person does not live box by box. So, once parts 4.2 to 4.7 are done, collect every Supply, Act and Track row that names one person, across all boxes. Put them in the order of work: the order of the stages, then the order of the small boxes inside each stage. That list is the flow that is theirs.
-The pivot is made from `boxes.md`. At size a generator makes it from the map file, the way a real product's `gen_briefs.py` cuts role briefs. In a one-sitting walk the session copies the rows and changes none of them. It is never written fresh beside the maps, so the two cannot disagree.
+The pivot is made from `boxes.md`. At size a generator makes it from the map file, the way that product's brief generator cuts role briefs. In a one-sitting walk the session copies the rows and changes none of them. It is never written fresh beside the maps, so the two cannot disagree.
 
 | The person's flow gives | What it is |
 |---|---|
@@ -411,13 +411,13 @@ A missing count is not zero. It fails.
 Two other shapes: `{"not_needed": "<the reason>"}` for a pack with no step a person takes, with a reason of at least 15 characters, and `{"see": "../NNN-product"}` for a slice pack whose walk ran once for the whole product.
 A file holds one shape only. Rounds beside a `not_needed` or a `see` fail.
 The check does not say which providers may be used. That is rule A30.
-`manuf-pack-validate.sh` runs the check, so a pack cannot be handed to assemble with an unfinished walk. A spec created before 2026-11-24 without the file gets a warning and passes.
+Run `python3 ~/.claude/skills/product-walk/tools/walk-check.py <spec>` yourself before the lock; no hook runs it for you. A spec created before 2026-11-24 without the file gets a warning and passes.
 The script checks what a walk reported. It cannot tell whether the walk was honest, whether the named person really read their flow, or whether the outcome number is the right one. The second read, the owner and checklist item F73 of `manuf-product-design` are the guards for that.
 
 
 These counts are the bar for step 3d. They are not the letter grades `manuf-design-qa` and `manuf-qa` give a pack.
 
-a real product's section G numbers the same eight G1 to G8. They are W here because this skill already uses "G-guard" for something else.
+That product's section G numbers the same eight G1 to G8. They are W here because this skill already uses "G-guard" for something else.
 
 ## 9. Scaling
 
@@ -433,7 +433,7 @@ If the other provider cannot be reached, the walk ends "handed over, not done". 
 
 **The full fan-out is for a product-sized PRD:** many roles, many stages or states, more text than one reader holds.
 Then the map is a structured file, a generator cuts it into briefs, a runner walks and attacks them in parallel, and a collector prints the counts.
-a real product had 21 roles with a login and 138 briefs in its second round.
+A large product had many roles with a login and over a hundred briefs in its second round.
 
 **Too big to walk whole:** map the big boxes and pivot the flows for the whole product. Then take one slice at a time to zero. List the stage ids mapped in full in `slice` in the map (`map.md` section 3). Outside the slice, a stage with no box, time block or why, a PRD requirement that reaches no box, master data that no box reads or keeps, and a must-not refused at an id not in the map are not gaps. `check` prints how many checks the slice left out, and the walk is not done while a slice is set.
 
@@ -441,11 +441,11 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 ## 10. Running it at size
 
-**The runner is in `tools/`, and `references/map.md` says how to use it.** `walkmap.py` reads one map file, finds every gap that follows from the map alone, and makes every output. `walkrun.py` cuts the map into briefs, has one provider walk and Claude attack, matches every quote, and writes the counts. a real product's own five tools (`a real product/tools/`) are where the method first ran, on that product's own map format.
+**The runner is in `tools/`, and `references/map.md` says how to use it.** `walkmap.py` reads one map file, finds every gap that follows from the map alone, and makes every output. `walkrun.py` cuts the map into briefs, has one provider walk and Claude attack, matches every quote, and writes the counts. The large product's own five tools are where the method first ran, on that product's own map format.
 
 **Before any prompt is sent:** the brief's text is inside it, its length is measured, and a prompt over the cap is split or sent to Claude whole. The prompt tells the reader to call no tool, because everything it needs is in the prompt. A result made from a cut prompt is not a read. Throw it away and read again.
 
-**Files, all under `walk/` in the product's spec folder** (a real product's own run kept them under `pass/` and predates the counts file):
+**Files, all under `walk/` in the product's spec folder** (the first product's own run kept them under `pass/` and predates the counts file):
 
 | File | Holds |
 |---|---|
@@ -468,7 +468,7 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 **Providers (L9).** Claude and one other provider only. The other provider walks first because it has the room, and Claude attacks. When Claude walks, the other provider attacks. A result where one provider made both reads is thrown away.
 
-**The 90,000 cap (L2).** A prompt for the second provider, with its preamble, stays under 90,000 characters. Its CLI cuts the middle out of a longer prompt and tells the model to go and read a file. With tools off the model then stops, or answers from the cut text, and nothing in the answer says so. Size the briefs so a part plus the task fits. a real product's generator capped a part at 60,000.
+**The 90,000 cap (L2).** A prompt for the second provider, with its preamble, stays under 90,000 characters. Its CLI cuts the middle out of a longer prompt and tells the model to go and read a file. With tools off the model then stops, or answers from the cut text, and nothing in the answer says so. Size the briefs so a part plus the task fits. The first product's generator capped a part at 60,000.
 
 **Quota (L10).** Before a run starts or is handed over, check how much quota is left on each provider (for Claude, the usage meter: window used, its reset, week used). Put Claude-spending work where more of the window is left. Worker reads go to the second provider first.
 
@@ -480,7 +480,7 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 ## 11. The twelve lessons
 
-Each cost real time on a real product on 2026-11-23.
+Each cost real time on a large product.
 
 | # | Lesson | What it cost |
 |---|---|---|
@@ -501,20 +501,20 @@ L8 has a second half. A reader's override is a claim, not a ruling. Most were mi
 
 ## 12. What ran on a real product, and what did not
 
-Read on 2026-11-23, while round 2 was still running.
+Read while round 2 was still running.
 
 - **Ran:** role briefs cut by whole jobs. one provider walks with Claude Sonnet attacking, and the reverse as fallback. Attacks in parts. The checks of section 6 before a round is applied. Round 1 ended with W1 to W4 at 321, 85, 75 and 153.
 - **Not yet reached:** zero on any count, or a dry round. The stopping rule is locked and untested to its end.
-- **On a real product's own tools, which are not this skill's:** W1 to W4, and the missed list behind W7. W5 and W6 are printed by a real product's map generators. Those were not read when this file was written. W8 has no tool.
-- **Carried from the principles and from the user's words of 2026-11-23, not from the tools:** the box maps of section 4, at both sizes and from the person's side ("each person fills a box with some elements, and may use some elements brought by other people, or may just use elements in the box for a decision or action; we need to map all the screens and inputs that need to be brought into the box and used by the person in the box"; "both screens have to be there for each player"; "used by is the flow itself"; box size: "both levels", "from the person perspective"; "they need to fill the box with master data, for example, which is going to be used for some computation in the box"; "what the person needs to supply and what he needs to act on and what he needs to track in each box should be clear, and how"; "you can then use the whole map and then pivot it around a user and what all they have to do, and help them with the flow that is theirs"; "who, what, when, where, how, how much are all to be defined", "for each element", "also why"; "why do we need this step, and how much is kind of reporting, or how much is this"; "the idea is to do comprehensive think through of each element in prd"; "also use Elon Musk's 5 step process, for reengineering"). a real product's principles state the box (each chapter names what it needs, who supplies each input and the screen that asks for it), and its chapter briefs carry the inputs. Its walk prompt of 2026-11-23 asked for the nine lines per step and did not ask for a box sheet.
-- **Added after two pressure tests on 2026-11-23 (one by the author, one by another model), not run anywhere yet:** the three checks against the world in section 8, "how often" and "who must not see" in the seven answers, the cap on the owner's pile, and matching every "yes" quote. The tests agreed that the eight counts prove the map agrees with itself and nothing more.
-- **Dropped:** the "served" summary of a real product's role prompt. It fed no count.
-- **Added here, not run on a real product:** matching each refuting quote against the brief before a claim is dropped (section 6). The counts file and `walk-check.py` (section 8): a real product's collector prints its counts, and nothing there reads them back as a gate. Locking a PRD written with this skill after the walk.
+- **On the large product's own tools, which are not this skill's:** W1 to W4, and the missed list behind W7. W5 and W6 are printed by that product's map generators. Those were not read when this file was written. W8 has no tool.
+- **Carried from the principles and from the user's words, not from the tools:** the box maps of section 4, at both sizes and from the person's side ("each person fills a box with some elements, and may use some elements brought by other people, or may just use elements in the box for a decision or action; we need to map all the screens and inputs that need to be brought into the box and used by the person in the box"; "both screens have to be there for each player"; "used by is the flow itself"; box size: "both levels", "from the person perspective"; "they need to fill the box with master data, for example, which is going to be used for some computation in the box"; "what the person needs to supply and what he needs to act on and what he needs to track in each box should be clear, and how"; "you can then use the whole map and then pivot it around a user and what all they have to do, and help them with the flow that is theirs"; "who, what, when, where, how, how much are all to be defined", "for each element", "also why"; "why do we need this step, and how much is kind of reporting, or how much is this"; "the idea is to do comprehensive think through of each element in prd"; "also use Elon Musk's 5 step process, for reengineering"). The first product's principles state the box (each chapter names what it needs, who supplies each input and the screen that asks for it), and its chapter briefs carry the inputs. Its walk prompt asked for the nine lines per step and did not ask for a box sheet.
+- **Added after two pressure tests (one by the author, one by another model), not run anywhere yet:** the three checks against the world in section 8, "how often" and "who must not see" in the seven answers, the cap on the owner's pile, and matching every "yes" quote. The tests agreed that the eight counts prove the map agrees with itself and nothing more.
+- **Dropped:** the "served" summary of the first product's role prompt. It fed no count.
+- **Added here, not run on a real product:** matching each refuting quote against the brief before a claim is dropped (section 6). The counts file and `walk-check.py` (section 8): that product's collector prints its counts, and nothing there reads them back as a gate. Locking a PRD written with this skill after the walk.
 - **Drafted and never run:** a per-check merge for a walk in parts (yes if any part quotes it, not needed only if every part says so, otherwise no). It was cancelled before its test. Do not use it without testing it against a whole-brief walk.
 - **Counts in a one-sitting walk are counted from the sheets' marked rows.** PRINCIPLES section G says a tool prints each count. For a small feature this file lets the session count them, and at size it keeps the tool.
 - **The step sheet has eight lines in PRINCIPLES section F and nine in the tools.** The tools count taps as its own line. This file follows the tools.
 
-**Found on a real product after the lock, 2026-11-24.** The walk passed all eight counts. the user locked the PRD. The screens were then drawn, and he found these the same day. Each is closed above.
+**Found on a large product after the lock.** The walk passed all eight counts. The owner locked the PRD. The screens were then drawn, and he found these soon after. Each is closed above.
 
 1. The walk covered the flow, not the programme: the whole set of stores had no subject (`programme`).
 2. People who only watch were not walked as readers: the first question and the next few were never asked (`readers`, `readers.md`).
@@ -533,7 +533,7 @@ Read on 2026-11-23, while round 2 was still running.
 
 Not known: all 14 come from one large product. Whether a small one-sitting walk has them is not known. None of the new checks has run on a real product map.
 
-**Tested on an IT asset tracker, 2026-11-25.** A second product, an IT asset management tool, built and live. One reader mapped one stage of it (9 boxes, 22 elements, 6 people) and ran `walkmap.py check`: 179 gaps, about 70 of them true. The rest were false alarms caused by the shape of the skill. What it showed:
+**Tested on a small internal tool.** A second product, built and live. One reader mapped one stage of it (9 boxes, 22 elements, 6 people) and ran `walkmap.py check`: 179 gaps, about 70 of them true. The rest were false alarms caused by the shape of the skill. What it showed:
 
 - Two subjects were missing. Rules (`rules`): the product's replacement rule read the wrong value at the moment it was locked, and a request could not be raised on a person's behalf. Exits (`exits`): cancelled and expired requests, and assets that went missing, were states the normal close did not cover.
 - The words of the subjects carried the first product: store opening, cities, life stages, photos of people. They are now neutral. `record`, `carry_over` and `privacy` ask a little more, and `feeders` asks what happens when a feed is late, wrong or empty.
@@ -576,7 +576,7 @@ The ten questions:
 | (code) `handoffs.md` | The hand-offs inside each stage, each with a sender and a receiver. |
 | (code) `checklists.md` | A checklist per person: what they do and what they check, stage by stage. |
 
-**Doubts settled.** Two readers followed this method on real cases on 2026-11-23 and stopped at these points. Each is decided here.
+**Doubts settled.** Two readers followed this method on real cases and stopped at these points. Each is decided here.
 
 | The doubt | The rule |
 |---|---|

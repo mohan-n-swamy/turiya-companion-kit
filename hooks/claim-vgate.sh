@@ -217,7 +217,7 @@ if not last_assistant_text:
 text_no_code = re.sub(r"```.*?```", "", last_assistant_text, flags=re.DOTALL)
 
 # Also strip RELAY contexts where claim-words are QUOTED/reported, not asserted
-# by the model as its own current claim (2026-06-01, per rig-audit P1.1 —
+# by the model as its own current claim (added 2026-06-01 to fix
 # subject-blindness false-positives when relaying audit findings, prior-state
 # summaries, table cells, or pasted text):
 #   - markdown table rows  | ... |

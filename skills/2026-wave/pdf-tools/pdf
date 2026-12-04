@@ -7,24 +7,8 @@ set -euo pipefail
 
 die() { echo "pdf: $*" >&2; exit 2; }
 
-# Op log for the skill checklist (CHECKLIST.md, checks.py): one JSON line per run, with
-# absolute paths and the exit code, under this Claude session; also binds the session to
-# the checklist, so running this script directly is held to it like the Skill tool is.
-# Best effort: it never changes this script's result.
-log_op() {
-  local rc=$? sid="${CLAUDE_CODE_SESSION_ID:-}"
-  [ -n "$sid" ] || return 0
-  local base="${SKILL_STATE:-$HOME/.claude/state/skills}"
-  { mkdir -p "$base/$sid/pdf-tools" \
-    && python3 -c 'import json,os,sys,time; a=sys.argv; print(json.dumps({"ts": time.time(), "op": a[2], "rc": int(a[3]), "out": os.path.abspath(a[4]) if a[4] else "", "first": a[5], "last": a[6], "level": a[7], "inputs": [os.path.abspath(x) for x in a[8:]]}), file=open(a[1], "a"))' \
-         "$base/$sid/pdf-tools/ops.jsonl" "$cmd" "$rc" "${out:-}" "${first:-}" "${last:-}" "${level:-}" "${inputs[@]+"${inputs[@]}"}" \
-    && { grep -q "^pdf-tools" "$base/$sid.invoked" 2>/dev/null \
-         || printf 'pdf-tools\t%s\t%s\n' "$(date +%s)" "$(stat -f %z "$(ls "$HOME"/.claude/projects/*/"$sid".jsonl 2>/dev/null | head -1)" 2>/dev/null || echo 0)" >> "$base/$sid.invoked"; }; } 2>/dev/null || true
-  return 0
-}
 inputs=()
-trap log_op EXIT
-trap 'exit 143' TERM; trap 'exit 130' INT   # a killed run still logs, as a failure
+trap 'exit 143' TERM; trap 'exit 130' INT
 
 cmd="${1:-}"; shift || true
 

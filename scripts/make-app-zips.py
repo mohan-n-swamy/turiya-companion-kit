@@ -10,6 +10,7 @@ allowed-tools), so any other key (for example `pillar:`) is moved under
 `metadata:` in the zipped copy. The files in skills/ are never changed.
 Standard library only.
 """
+import json
 import re
 import sys
 import zipfile
@@ -39,25 +40,37 @@ def blocks(fm):
     return out
 
 
+def flat(lines):
+    """A key's value as one string: inline value plus any continuation lines."""
+    first = lines[0].split(":", 1)[1].strip()
+    rest = [l.strip().lstrip("- ").strip() for l in lines[1:] if l.strip()]
+    if first in (">", "|", ">-", "|-"):
+        first = ""
+    return " ".join(x for x in [first, *rest] if x).strip().strip("'\"")
+
+
 def normalize(text):
+    text = text.replace("\r\n", "\n")
     fm, body = split_frontmatter(text)
     if fm is None:
         return text
-    keep, extra, meta = [], [], None
+    keep, meta = [], {}
     for key, lines in blocks(fm):
         if key == "metadata":
-            meta = lines
+            # re-read the existing block's children at any indent, as key: value
+            for child in blocks("\n".join(l.strip() for l in lines[1:] if l.strip())):
+                meta[child[0]] = flat(child[1])
+        elif key == "description":
+            keep.append(f"description: {json.dumps(flat(lines), ensure_ascii=False)}")  # quoted: safe for any ': ' inside
         elif key in ALLOWED:
             keep.extend(lines)
         else:
-            value = lines[0].split(":", 1)[1].strip()
-            if len(lines) == 1 and value:
-                extra.append(f"  {key}: {value}")
-    if extra or meta:
+            value = flat(lines)
+            if value:
+                meta[key] = value
+    if meta:
         keep.append("metadata:")
-        if meta:
-            keep.extend(l for l in meta[1:])
-        keep.extend(extra)
+        keep.extend(f"  {k}: {json.dumps(v)}" for k, v in meta.items())  # always a quoted string
     return "---\n" + "\n".join(keep) + "\n---\n" + body
 
 

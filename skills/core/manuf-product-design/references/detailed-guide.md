@@ -53,7 +53,7 @@
 
    **4a. The brief first (HARD): kit by audience, then one of two briefs.** Pick the brand/design kit before anything is designed: the organisation's kit for official work, a personal kit for the user's own surfaces. Record the kit and its ids in your project's rules file. The screens go in their own dated surface project that inherits the kit.
 
-   - *Marketing page, landing page, portfolio:* Load `frontend-taste`. Emit Design Read one-liner + dials (`DESIGN_VARIANCE` / `MOTION_INTENSITY` / `VISUAL_DENSITY`) + genre/tone from locked PRD.
+   - *Marketing page, landing page, portfolio:* Load `frontend-taste` (optional skill, not shipped in this kit; without it, write the brief by hand from the PRD). Emit Design Read one-liner + dials (`DESIGN_VARIANCE` / `MOTION_INTENSITY` / `VISUAL_DENSITY`) + genre/tone from locked PRD.
    - *Product UI (dashboards, tables, app flows, admin forms):* do not load `frontend-taste`. Its own description excludes product UI, and the kit already fixes what the dials would set. Build the brief from step 3d instead: per screen, the posture and the step sheet's lines (what it shows, what it says, what they do, when it goes wrong), then the product's house rules. Most packs from this skill are product UI.
 
    Both kinds: Anti-slop preflight (no Inter-default, purple mesh, invented metrics, em-dashes in UI copy). Write `design/TASTE-BRIEF.md`. The file keeps that name for both kinds, because the validator looks for it.
@@ -174,7 +174,7 @@ specs/NNN-feature/
 3. **REVIEW THE DRAFT WITH THE USER** — get a second opinion on the PRD first (an advisor tool if you have one, else `delegate(role="adversary")`) and bring its points to the user with yours. Then run the AskUserQuestion loop; surface your own weakest points first; revise until the user says the draft is ready to walk. No stamp yet.
 3.1. **Flows, entities, actors, then the two walks** (Phase 0 steps 3a to 3d). Write `walk/counts.json` after every round.
 3.2. **USER LOCK GATE #1** (Phase 0 step 3e) — the walk counts pass first. Then the user explicitly answers LOCKED; stamp `Locked: YYYY-MM-DD by <user>` in both files.
-4. **P — taste → auteur → vendor** (UI builds only) — `design/TASTE-BRIEF.md` via frontend-taste; `auteur` with brief embedded; GATE #2 LOCKED → vendor `design/`, real SoT data-contract, stamp `ui-flow.md`. Backend-only → skip; gate #1 mandatory.
+4. **P — taste → auteur → vendor** (UI builds only) — `design/TASTE-BRIEF.md` via frontend-taste (optional skill, not shipped in this kit; without it, write the brief by hand from the PRD); `auteur` with brief embedded; GATE #2 LOCKED → vendor `design/`, real SoT data-contract, stamp `ui-flow.md`. Backend-only → skip; gate #1 mandatory.
 5. **Diagnose (§9.1)** — read the REAL surfaces (no memory). Prove any claimed gap is real. Design it twice; get a second opinion on both options, then pick one with rationale. Write `spec.md` End-State + Success Criteria FIRST, derived from the locked prd.md §Impact, so the validator's heading check passes.
 6. **Architect** — `architecture.md` then `lld.md`. LLD consumes `design/` data contract **verbatim** (same field names, types, live SoT). **Never re-derive shapes. Never invent a parallel UI system.** HLD names which `design/` files are visual SoT per surface.
 7. **Decompose (§9.2)** — one surface per component; YAGNI + deep modules; each `components/CN.md` has all 7 executor-proof fields + tier + rung + deps.
@@ -330,7 +330,7 @@ State the override in the prompt itself. A precedence rule that lives only in a 
 - `/manufacture` (assemble mode — the build half that consumes this pack)
 - `~/.claude/rules/design-discipline.md` §8 (end-first) + §9 (manufacturing)
 - `~/.claude/rules/code-minimalism.md` (YAGNI ladder) · `/engineering` (Ousterhout deep modules)
-- `frontend-taste` (Design Read + dials + anti-slop — **before** auteur on UI builds)
+- `frontend-taste` (optional, not shipped in this kit; Design Read + dials + anti-slop — **before** auteur on UI builds)
 - your brand kit skill, if any (palette + **self-contained** logos in its `assets/`; vendor into `design/brand/`)
 - `auteur` (UI packs — Phase 0 only; prompts embed TASTE-BRIEF + brand block; packs vendored to `design/`)
 - `product-walk` skill: `references/walk.md` (step 3d: the two walks, the second read, the eight counts, the twelve lessons) · `references/principles.md` (the principles every product is written by) · `references/cases.md` (three test cases)

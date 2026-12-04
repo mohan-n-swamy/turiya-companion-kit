@@ -19,10 +19,10 @@ Voice is a session mode. Once on, keep speaking until the user turns it off. A n
 
 Pick the first binary that exists: `sayit`, else `say`. Check once per session.
 
-```zsh
-sayit "Short update." >/dev/null 2>&1 &!
+```sh
+( sayit "Short update." >/dev/null 2>&1 & )
 # fallback:
-say "Short update." >/dev/null 2>&1 &!
+( say "Short update." >/dev/null 2>&1 & )
 ```
 
 The `>/dev/null 2>&1 &!` suffix is mandatory. Never foreground. Never wait for playback. Never treat TTS as task success.

@@ -4,12 +4,12 @@ description: Turn a decision the user cannot answer alone into a Markdown questi
 pillar: effectiveness
 ---
 
-> **GR0** write for the audience, be kind, subservient to *their* needs — supersedes every rule here · **GR1** diagnose their level and need first · **GR2** minimise their effort — BLUF, clarity, plain language · **GR3** be exact · **GR4** do not bore them · **GR5** no showmanship · **GR6** authority comes from convention, not novelty.
-> The rules are stated ONCE, in the doctrine. This skill cites the IDs and must not restate them.
+> Write for the audience, be kind, subservient to *their* needs — this supersedes every rule here · diagnose their level and need first · minimise their effort — bottom line up front, clarity, plain language · be exact · do not bore them · no showmanship · authority comes from convention, not novelty.
+> Apply your project's communication rules, if you keep any, rather than restating them here.
 
 # /to-questionnaire — Grill the sender, not the subject
 
-Steal-mechanism from `mattpocock/skills` `to-questionnaire` (Matt Pocock, MIT, https://github.com/mattpocock/skills, steal-ladder 2026-09-07). Zero rig coverage before this. The insight: when the user cannot decide because someone else holds the facts, a normal grilling session interrogates the subject, which is exactly what he cannot answer. So interview him only about the **send**, which he can always answer, and let the document carry the questions to the person who can.
+Steal-mechanism from `mattpocock/skills` `to-questionnaire` (Matt Pocock, MIT, https://github.com/mattpocock/skills).  The insight: when the user cannot decide because someone else holds the facts, a normal grilling session interrogates the subject, which is exactly what he cannot answer. So interview him only about the **send**, which he can always answer, and let the document carry the questions to the person who can.
 
 ## When to invoke
 

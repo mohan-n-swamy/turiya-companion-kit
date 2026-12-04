@@ -40,6 +40,13 @@ These are third-party or third-party-derived skills the book discusses. They shi
 - **mcp-brain-router** — [mohan-n-swamy/mcp-brain-router](https://github.com/mohan-n-swamy/mcp-brain-router), MIT, same author. An optional MCP model router the `delegate` skill and `workflows/` can use to send work to other model families. Not required: without it, delegation runs on Claude Code subagents.
 - **book-to-skill** — [virgiliojr94/book-to-skill](https://github.com/virgiliojr94/book-to-skill), MIT. The extraction engine behind book distillation. The kit's `book-distill` skill is a convention layer that calls its `extract.py`; the engine itself is not vendored — install it from the repo and run it on books you own.
 
+## Mechanisms credited inside shipped skills
+
+- **narrate** — the non-blocking narration loop is adapted from [callebtc/sayit](https://github.com/callebtc/sayit), MIT. The app is not vendored.
+- **harness-stripping** — the strip-one-behind-a-flag loop is adapted from [Archive228/loopkit](https://github.com/Archive228/loopkit). License: not verified; the mechanism is re-written, no code is copied.
+- **pdf-tools** — the motive came from [cu-sanjay/iHatePDF](https://github.com/cu-sanjay/iHatePDF), MIT. The implementation (a Ghostscript wrapper) is original.
+- **Slack workflows** — not shipped here. Install the official Slack plugin (MIT, Slack Technologies) from Claude Code's plugin marketplace instead.
+
 ## Unverified-license rule
 
 Where a license is marked "not verified": the link and credit are provided, but do not republish or redistribute that upstream's content until you've checked its license yourself.
