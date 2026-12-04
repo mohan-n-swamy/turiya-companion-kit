@@ -1,12 +1,9 @@
 ---
 name: wayfinder
-description: Plan and track a large investigation that spans more than one agent session — as a durable, resumable map of investigation tickets (threads that are open / explored / dead-ended / reopened) rather than a single linear /research pass. Use when the user says '/wayfinder', 'map this investigation', 'this is bigger than one session', 'track these open threads', 'what have we ruled out', 'resume the investigation', or when a debugging / research / audit effort has more open questions than one context window can hold. Distinct from /research (single bounded investigation) and /park+wrap-up (session continuity) — wayfinder holds the investigation GRAPH state across sessions. Stolen-mechanism from mattpocock/skills, adapted to Mohan's OB + KnowledgeGarden rig.
+description: Plan and track a large investigation that spans more than one agent session — as a durable, resumable map of investigation tickets (threads that are open / explored / dead-ended / reopened) rather than a single linear /research pass. Use when the user says '/wayfinder', 'map this investigation', 'this is bigger than one session', 'track these open threads', 'what have we ruled out', 'resume the investigation', or when a debugging / research / audit effort has more open questions than one context window can hold. Distinct from /research (single bounded investigation) and /park+wrap-up (session continuity) — wayfinder holds the investigation GRAPH state across sessions. Stolen-mechanism from mattpocock/skills, adapted for a notes-based workflow.
 pillar: effectiveness
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`. Read it before applying anything below.**
-> **P** give this reader the answer first, then the depth · **C1** one idea, then a period · **C2** simple words when they are exact; do not decorate · **C3** literal first, parallel only if exact · **C4** pieces and order, do not build the picture · **C5** end on the last thing they need · **C6** write, then pass through the canons, then produce.
-> The rules are stated ONCE, in the doctrine. This skill cites the IDs and must not restate them. Writing to the world only. Session replies stay caveman. Any rule below that cannot serve P is decoration — drop it for that case and say so.
 
 # /wayfinder — Cross-session investigation map
 
@@ -33,15 +30,14 @@ Thread states:
 
 ## Procedure
 
-1. **Load prior state first (Truth pillar).** Search OB for the investigation before starting:
-   `mcp__openbrain__search_chunks` with `vault` scoped (knowledge_garden for life, engineering-hub for code) + the investigation slug. If a prior wayfinder map exists, resume it — never restart from scratch.
+1. **Load prior state first (Truth pillar).** Search your notes (or the project's investigation folder) for the investigation slug before starting. If a prior wayfinder map exists, resume it — never restart from scratch.
 2. **Frame the root question** in one line. If vague, ask ONE clarifying question, then proceed.
 3. **Enumerate threads** as testable questions (not tasks). Each gets an id `t1..tN`, a state, and a one-line hypothesis.
 4. **Work threads** — for each `exploring` thread, gather evidence (tools, delegate where self-contained). Update state. A resolved thread may SPAWN new open threads.
 5. **Persist the map** every session end:
-   - Code investigation → a note in `$engineering_hub/wiki/<slug>-investigation.md`.
-   - Life/ops investigation → `KnowledgeGarden/1.field/projects/<slug>-investigation.md` (per vault frontmatter schema, `type: note`).
-   - Capture a one-paragraph state summary to OB (`capture_thought`) so a cleared session can find it.
+   - Code investigation → a note in the project's docs folder, e.g. `docs/<slug>-investigation.md`.
+   - Non-code investigation → a note in your personal notes folder, e.g. `notes/<slug>-investigation.md`.
+   - Save a one-paragraph state summary to your notes so a cleared session can find it.
 6. **Loop until dry** — investigation is done when every thread is `resolved` or `dead-end` and no `open` remains, OR the user calls it.
 
 ## Map format (the durable artifact)
@@ -64,20 +60,20 @@ Thread states:
 ## Guards
 - Keep `dead-end` threads forever — deleting them is how you re-investigate ruled-out paths next session.
 - Every evidence line cites a source (Truth pillar). No source → mark `(unverified)`.
-- Cross-vault discipline: a code investigation's map lives in engineering-hub, a life one in KnowledgeGarden. Never mix.
+- Keep maps in one place per area: a code investigation's map lives with the code project, a non-code one in your notes. Never mix.
 
 ## Examples
 
-**Scenario — flaky distill pipeline across sessions.** User: "the distill worker drops items sometimes, I've been chasing it for days." Wayfinder loads OB, finds no prior map, frames root question "which stage silently drops items?", enumerates threads: [t1] adapter quarantine logic, [t2] landing-zone race, [t3] idempotency key collision, [t4] LLM batch shape failure. Session 1 marks t1 `dead-end` (adapters carry no quarantine logic — verified) and t4 `exploring`. Session 2 (fresh context) resumes the map, sees t1 already ruled out, doesn't re-check it, resolves t4 with a golden-fixture repro. Map persists the whole trail.
+**Scenario — flaky distill pipeline across sessions.** User: "the distill worker drops items sometimes, I've been chasing it for days." Wayfinder searches the notes, finds no prior map, frames root question "which stage silently drops items?", enumerates threads: [t1] adapter quarantine logic, [t2] landing-zone race, [t3] idempotency key collision, [t4] LLM batch shape failure. Session 1 marks t1 `dead-end` (adapters carry no quarantine logic — verified) and t4 `exploring`. Session 2 (fresh context) resumes the map, sees t1 already ruled out, doesn't re-check it, resolves t4 with a golden-fixture repro. Map persists the whole trail.
 
 **Scenario — multi-day competitor teardown.** User: "map the investigation into how three rivals do onboarding." Threads = one per rival per surface; `blocked` threads wait on a login; `resolved` threads carry evidence links. The map is the deliverable.
 
 ## Troubleshooting
 
-- **"It restarted from scratch."** OB wasn't searched at step 1, or the wrong `vault` scope was passed. Always scope: engineering-hub for code, knowledge_garden for life. Verify the slug matches the prior map's filename.
+- **"It restarted from scratch."** Notes weren't searched at step 1, or the wrong folder was searched. Search the right place for the investigation type. Verify the slug matches the prior map's filename.
 - **"The map has 20 open threads and no progress."** You're enumerating tasks, not testable questions. Collapse to the 3-5 questions that actually branch the investigation; the rest are sub-steps inside a thread.
 - **"A dead-end thread keeps reappearing."** You deleted it instead of marking `dead-end`. Never delete — the ruled-out record is the value.
-- **Cross-vault leak** — a code map landed in KnowledgeGarden (or vice versa). Move it to the correct vault; investigation maps follow the same cross-vault boundary as all notes.
+- **Cross-vault leak** — a code map landed in the personal notes folder (or vice versa). Move it to the correct place.
 
 ## Related
 - `/research` — single bounded investigation (a wayfinder thread often spawns a `/research` run)

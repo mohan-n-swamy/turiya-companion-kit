@@ -2,25 +2,22 @@
 name: rebase-to-latest
 pillar: truth
 description: |
-  WHAT: Rebase a project's (or folder's) entire knowledge surface — docs, wiki page, memory files, Open Brain
+  WHAT: Rebase a project's (or folder's) entire knowledge surface — docs, wiki page, memory files, notes
   index — to the current machine-verified repo state, and quarantine redundant local artifacts (dead scripts,
   obsolete summaries, duplicate docs). First-hand only: every surviving claim is re-verified by a tool call
   in the session. Ends with a handover-completeness score: could a stranger rebuild this project from the docs?
-  Provider-agnostic: runs under Claude, Codex, Grok, or Kimi sessions; self-contained sub-tasks route through
-  the brain-router worker role.
+  Provider-agnostic: runs under any agent provider's sessions; self-contained sub-tasks may optionally route through
+  a delegate/worker tool if you have one.
   Use when docs/wiki/OB have drifted from code, before handing a project over, or when a folder has accreted
   stale/duplicate knowledge. Triggers: "rebase docs to latest", "rebase knowledge for X", "refresh all docs
   for X", "clean the doc surface for X", "rebuild the wiki for X", "make X handover-ready".
   SKIP WHEN: trivial one-file edit, or the target is not a project/folder with a knowledge surface.
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`. Read it before applying anything below.**
-> **P** give this reader the answer first, then the depth · **C1** one idea, then a period · **C2** simple words when they are exact; do not decorate · **C3** literal first, parallel only if exact · **C4** pieces and order, do not build the picture · **C5** end on the last thing they need · **C6** write, then pass through the canons, then produce.
-> The rules are stated ONCE, in the doctrine. This skill cites the IDs and must not restate them. Writing to the world only. Session replies stay caveman. Any rule below that cannot serve P is decoration — drop it for that case and say so.
 
 # rebase-to-latest — rebase a project's knowledge surface to machine truth
 
-> Docs, wiki pages, memory files, and OB chunks drift from code. Stale HEADs, superseded versions, and
+> Docs, wiki pages, memory files, and index entries drift from code. Stale HEADs, superseded versions, and
 > long-fixed "known issues" poison later sessions. This skill rebuilds the knowledge surface to ONE
 > machine-verified snapshot, quarantines what contradicts it, and scores whether a stranger could recreate
 > the project from what remains.
@@ -29,9 +26,9 @@ description: |
 
 - **Wiki page = STATE** (system of record). **OB = rebuildable INDEX** (locate + Latest card, ≤5 chunks).
   **`## Path` on-page ledger = history.** Therefore: this skill REWRITES the wiki page; OB self-corrects via
-  the nightly compaction chain. Hand-editing OB chunk-by-chunk is the wrong layer — only cap-limited
+  the nightly compaction chain. Hand-editing index entry-by-chunk is the wrong layer — only cap-limited
   `mark_chunk stale` on chunks that flatly CONTRADICT the snapshot (see Phase 4).
-- **First-hand only.** CLAUDE.md, prior wiki pages, memory files, OB chunks are HINTS about where to look —
+- **First-hand only.** CLAUDE.md, prior wiki pages, memory files, index entries are HINTS about where to look —
   never the source of a claim you write. Cannot re-verify with a tool call this session → mark `[unverified]`
   or omit.
 - **Quarantine, never rm.** Nothing is hard-deleted by this skill. Stale artifacts move to
@@ -41,7 +38,7 @@ description: |
 ## Invocation + args
 
 - **Target:** project folder (resolve natural-language `<folder>` → absolute path; default = cwd). If the
-  target matches an entry in `$engineering_hub/projects.yaml`, use its `repo_path` + `wiki_page` fields.
+  target matches an entry in `$CODE_WORKSHOP/projects.yaml`, use its `repo_path` + `wiki_page` fields.
 - **Flags:**
   - `--dry-run` — Phases 0–2 only; emit the manifest, zero writes. **Default for any folder not rebased before**
     (no `docs/.rebase-snapshot.json` present → treat as `--dry-run` unless the user explicitly says otherwise).
@@ -52,15 +49,13 @@ description: |
 
 ## Provider-agnostic execution
 
-- The skill uses only: shell (git/grep/ls/curl/ssh), file read/write, and OB access. Any provider session
-  (Claude, Codex, Grok, Kimi) can run it.
+- The skill uses only: shell (git/grep/ls/curl/ssh), file read/write, and access to your notes index (if any). Any provider session
+  (Claude, Codex, or another agent) can run it.
 - **Delegation:** self-contained sub-tasks (Phase 1 recon reports, Phase 3 doc drafting from a merged map)
-  SHOULD route through one brain-router worker call (`mcp__brain-router__delegate`, `role="worker"`,
-  `mode="agentic"`, absolute `cwd`) per the delegate skill. Router owns the provider cascade; advance only on
-  quota exhaustion. Treat delegated answers as untrusted: grep-verify any "X exists at file:line" claim
+  MAY route through a delegate/worker tool if you have one installed (for example the optional
+  mcp-brain-router, with an absolute `cwd`). Otherwise do them in-session. Treat delegated answers as untrusted: grep-verify any "X exists at file:line" claim
   before writing it into a doc.
-- **OB access fallback ladder:** MCP `search_chunks`/`mark_chunk` → `ob query` CLI → local
-  `vault-semsearch.py` → grep. If a rung is down, say so in the receipt; never silently skip the OB step.
+- **Notes-index access fallback ladder:** your notes tool (if any) → local search script → grep. If a rung is down, say so in the receipt; never silently skip the notes-index step.
 - Keep-native: anything needing THIS session's context, multi-step tool loops, or destructive file moves
   stays in the orchestrating session.
 
@@ -110,7 +105,7 @@ architecture):
   `process.env`/`os.environ`/`ENV[`), cron/launchd/CI jobs, deploy target + verify path, UIs/clients.
 - **C — knowledge inventory:** every `docs/*` file (1-line purpose + any HEAD/version/date marker it carries),
   `specs/`, root-level stray scripts/summaries, the project's wiki page + wikilinks into it, memory files
-  mentioning it, and an OB sweep (`search_chunks`, project name, limit ≤5, card-first) — chunk_id + the
+  mentioning it, and a notes-index sweep (project name, a handful of top results) — the entry id + the
   HEAD/version/date each cites. Also flag candidate local cruft: scripts not referenced by any
   package.json/Makefile/cron/doc, `*-old`/`*-backup`/`debug-*` files, duplicate docs.
 

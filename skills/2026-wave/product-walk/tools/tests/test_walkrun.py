@@ -47,7 +47,7 @@ def answer(prompt):
     return json.dumps({"who_and_when": "at work", "unserved": [], "unasked": [], "breaks": [], "overrides": [],
                        "needs": [{"need_no": 0, "row": "r", "need": "do my part", "view": "act", "checks": [{"check": c, "held": "yes", "quote": name} for c in VIEW["act"]]}]})
 
-def grok(prompt):
+def second_provider(prompt):
     return answer(prompt)
 
 def claude(prompt):
@@ -121,7 +121,7 @@ class WalkRun(unittest.TestCase):
         rc, out = self.tool("run", str(self.spec), "round-1", "--jobs", "2")
         self.assertEqual(rc, 0, out)
         d = self.result("stage-1")
-        self.assertEqual((d["walker"], d["attacker"]), ("grok", "claude"))
+        self.assertEqual((d["walker"], d["attacker"]), ("second_provider", "claude"))
         kinds = [(c["kind"], c.get("line") or c.get("q")) for c in d["claims"]]
         self.assertEqual(kinds, [("answer", "why"), ("line", "shows"), ("line", "wrong")])        # the made-up "yes" quote became a claim
         self.assertTrue(d["claims"][1]["unquoted_yes"])
@@ -134,8 +134,8 @@ class WalkRun(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         c = json.loads((self.spec / "walk" / "counts.json").read_text())
         r = c["rounds"][0]
-        self.assertEqual((r["walker"], r["attacker"], r["W2"], r["W1"], r["W8"], r["new_claims_stood"]), ("grok", "claude", 2, 0, 4, 2))   # every brief got a second read, so four missed lists
-        self.assertEqual(r["reads"], [{"walker": "grok", "attacker": "claude", "briefs": 4}])
+        self.assertEqual((r["walker"], r["attacker"], r["W2"], r["W1"], r["W8"], r["new_claims_stood"]), ("second_provider", "claude", 2, 0, 4, 2))   # every brief got a second read, so four missed lists
+        self.assertEqual(r["reads"], [{"walker": "second_provider", "attacker": "claude", "briefs": 4}])
         self.assertEqual(r["size"], {"boxes": 3, "elements": 5, "screens": 4})
         self.assertEqual(c["outcome"]["target"], 4)
         self.assertEqual([x.get("waived") is not None for x in c["roles"]], [False, False, True])
@@ -157,7 +157,7 @@ class WalkRun(unittest.TestCase):
 
     def test_the_runners_counts_pass_the_real_check(self):
         """Two dry rounds from the runner, collected, then read by walk-check.py: the two tools agree on the file."""
-        check = os.environ.get("WALK_CHECK") or str(Path.home() / ".claude/scripts/walk-check.py")
+        check = os.environ.get("WALK_CHECK") or str(Path(__file__).resolve().parents[1] / "walk-check.py")
         if not Path(check).is_file():
             self.skipTest("walk-check.py is not installed; set WALK_CHECK to its path")
         (self.spec / "prd.md").write_text("the PRD as it was walked")
@@ -173,7 +173,7 @@ class WalkRun(unittest.TestCase):
             rc, out = self.tool("collect", str(self.spec), rnd)
             self.assertEqual(rc, 0, out)
         c = json.loads((self.spec / "walk" / "counts.json").read_text())
-        self.assertEqual([(r["walker"], r["attacker"], r["new_claims_stood"]) for r in c["rounds"]], [("grok", "claude", 0)] * 2)
+        self.assertEqual([(r["walker"], r["attacker"], r["new_claims_stood"]) for r in c["rounds"]], [("second_provider", "claude", 0)] * 2)
         run = lambda: subprocess.run([sys.executable, check, str(self.spec)], capture_output=True, text=True, env={**os.environ, "WALK_CUTOFF": "2000-01-01"})
         r = run()
         self.assertEqual(r.returncode, 1, r.stdout)                  # honest: the fake attacker listed things missed, and nothing was cut
@@ -211,15 +211,15 @@ class WalkRun(unittest.TestCase):
             self.assertEqual(w4(), want, ruled)
 
     def test_both_orders_in_one_round(self):
-        self.map["boxes"][1]["act"] = "approve or return the claim " + "x" * 91000    # this brief goes to Claude to walk; the rest to Grok
+        self.map["boxes"][1]["act"] = "approve or return the claim " + "x" * 91000    # this brief goes to Claude to walk; the rest to the second provider
         (self.spec / "walk" / "map.json").write_text(json.dumps(self.map))
         self.tool("briefs", str(self.spec))
         self.tool("run", str(self.spec), "round-1")
         rc, out = self.tool("collect", str(self.spec), "round-1")
         self.assertEqual(rc, 0, out)
         r = json.loads((self.spec / "walk" / "counts.json").read_text())["rounds"][0]
-        self.assertEqual((r["walker"], r["attacker"]), ("grok", "claude"))
-        self.assertIn({"walker": "claude", "attacker": "grok", "briefs": 2}, r["reads"])      # the stage part and the manager's own brief both hold the long box
+        self.assertEqual((r["walker"], r["attacker"]), ("second_provider", "claude"))
+        self.assertIn({"walker": "claude", "attacker": "second_provider", "briefs": 2}, r["reads"])      # the stage part and the manager's own brief both hold the long box
 
     def test_no_second_provider_means_the_round_does_not_count(self):
         self.tool("briefs", str(self.spec))
@@ -242,7 +242,7 @@ class WalkRun(unittest.TestCase):
         self.tool("run", str(self.spec), "round-1")                                               # the same command walks it again
         self.assertEqual(self.result("stage-1")["shape_faults"], [])
 
-    def test_a_long_brief_goes_to_claude_and_grok_attacks_in_parts(self):
+    def test_a_long_brief_goes_to_claude_and_second_provider_attacks_in_parts(self):
         self.map["boxes"][1]["act"] = "approve or return the claim " + "x" * 91000    # the box the fake reader finds gaps in
         (self.spec / "walk" / "map.json").write_text(json.dumps(self.map))
         self.tool("briefs", str(self.spec))
@@ -251,7 +251,7 @@ class WalkRun(unittest.TestCase):
         self.assertIn("no such brief", out)
         self.tool("run", str(self.spec), "round-1", "--only", "stage-1-2of2")
         d = self.result("stage-1-2of2")
-        self.assertEqual((d["walker"], d["attacker"]), ("claude", "grok"))
+        self.assertEqual((d["walker"], d["attacker"]), ("claude", "second_provider"))
         self.assertGreater(d["attack_parts"], 1)
         self.assertEqual(d["missing_subjects"], [])                                                 # like the missed list, not taken from a read in parts
 

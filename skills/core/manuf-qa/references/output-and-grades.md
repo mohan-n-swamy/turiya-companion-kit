@@ -6,7 +6,7 @@
 # manuf-qa · <pack slug> · env=<local|staging|prod>
 
 ## Grade: A+++ | A | B | C | F
-(A+++ = all layers PASS with evidence; any CRITICAL = max C; MISSING design = max C; pack invalid or never bound to design/ = F)
+(A+++ = all layers PASS with evidence; any CRITICAL = max C; MISSING design = max F)
 
 ## Layer scores
 | Layer | Score | Notes |
@@ -35,7 +35,7 @@
 
 ## HARD: stamp the grade (G-guard)
 
-After a **full** run, write the machine stamp (the manufacture workflow and your pre-deploy check read it; partial runs do not stamp):
+After grading, **always** write the machine stamp (merge/ship hooks read this):
 
 ```bash
 bash ~/.claude/hooks/manuf-qa-stamp.sh write manuf-qa specs/NNN-feature <GRADE> --env=local|staging|prod --notes='pre-merge|pre-deploy'
@@ -46,8 +46,8 @@ Stamp path: `specs/NNN-feature/.qa/manuf-qa.json`.
 
 | Gate | Min grade | When |
 |---|---|---|
-| **Merge / implementation PR** | **A** | End of manufacture (workflow Build QA phase) |
-| **Prod deploy** | **A+++** + stamp `--env=prod` | Before ship — run the prod check below |
+| **Merge / implementation PR** | **A** | End of manufacture; your own merge gate (optional) |
+| **Prod deploy** | **A+++** + stamp `--env=prod` | Before ship; your own prod gate (optional) |
 
 ```bash
 # merge floor
@@ -59,6 +59,7 @@ bash ~/.claude/hooks/manuf-qa-stamp.sh write manuf-qa specs/NNN A+++ --env=prod 
 bash ~/.claude/hooks/manuf-qa-stamp.sh check manuf-qa specs/NNN --min=A+++ --env=prod
 ```
 
+Bypass: merge → `manuf-qa-ok` · prod → `manuf-prod-qa-ok` (merge bypass does **not** unlock prod).
 
 ## Grade rubric
 

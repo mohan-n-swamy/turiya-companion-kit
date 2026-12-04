@@ -1,14 +1,17 @@
 ---
 name: council
+pillar: effectiveness
 description: |
   Five-advisor peer-review council for subjective decisions — Contrarian, First Principles, Expansionist, Outsider, Executor, then peer-review + chairman synthesis. Breaks single-judge sycophancy. SKIP: factual lookups; writing; summaries; simple yes/no; retros. Triggers: "/council", "council this", "pressure-test this", "war room this", "debate this", "five advisors".
+
 ---
+
 
 # /council — five-advisor peer-review
 
 > Single-judge bias is real. *"Ask Claude if your idea is good, you get a case for it. Ask if it's bad, you get a case against it."* The council fixes this with five advisors trained to disagree with each other and with you, then a peer-review pass before verdict.
 
-> What the council is: it surfaces the *space* of perspectives usually weighed on a question of this shape — five lenses by base-rate, not one verdict. It expands what's considerable; the user judges what's right. The chairman's recommendation is the strongest *reading*, not the answer — the dissent log exists because the call is theirs. (The per-lens voice lives in `advisors/*.md`; the same frequency-discipline applies there.)
+> What the council is: it surfaces the *space* of perspectives usually weighed on a question of this shape — five lenses by base-rate, not one verdict. It expands what's considerable; the user judges what's right. The chairman's recommendation is the strongest *reading*, not the answer — the dissent log exists because the call is his. (The per-lens voice lives in `advisors/*.md`; the same frequency-discipline applies there.)
 
 ## When to use
 
@@ -19,7 +22,7 @@ description: |
 | Copy critique | Summaries |
 | Hire vs automate | Simple yes/no |
 | Positioning angles | Research distillation |
-| Strategy / goal scope | Daily / weekly retros |
+| Strategy / OKR scope | Daily / weekly retros |
 
 ## The five advisors
 
@@ -33,31 +36,32 @@ description: |
 
 ## How to run
 
-**Working-dir convention (used everywhere below):** every run gets its own directory, `.council-temp/<timestamp>/` under the cwd — referred to as "the run's working dir." Create it before Layer 1; all advisor and peer-review files live inside it.
-
 You will execute three layers — DO NOT collapse them:
 
-### Layer 1 — Parallel advisor dispatch (context fork)
+### Layer 1 — Parallel advisor dispatch (two providers)
 
-For each of the 5 advisors, dispatch a `general-purpose` Agent in **parallel** (single message, 5 tool calls). Each agent gets:
+Five SEPARATE delegate calls in one message (for example via the optional mcp-brain-router tool, or any equivalent that can reach more than one model provider), one per lens. Never fold the five lenses into one call: one call is one provider and one voice. The router picks the backend; you never name it.
 
-1. The full text of the user's question.
-2. The advisor's prompt (read from `advisors/<lens>.md`).
-3. Instruction to write a verdict (≤200 words) to `.council-temp/<timestamp>/<advisor>.md` and return a one-line summary.
+| Lens | `role` |
+|---|---|
+| contrarian, first-principles | `adversary` (never the caller's own provider) |
+| expansionist, outsider, executor | `worker` (any available provider, then Claude) |
 
-This isolates each advisor's reasoning from the others — no contamination — and keeps the orchestrator's main context lean (tool dumps stay in the agent forks).
+Each call: `orchestrator=<host>`, `mode="agentic"` (chat was removed), `cwd=<absolute cwd>`, and a self-contained `prompt` made of the user's full question, the text of `advisors/<lens>.md`, and "reply with the verdict only, ≤200 words, in the file's format". Write each reply to `<cwd>/.council-temp/<timestamp>/<lens>.md` with a first line `backend: <backend field of the result>`.
+
+Gate before Layer 2: the five `backend` values must show at least two providers (each distinct provider counts as one). If not, re-run the offending lens once with the other role. If two providers still do not show, or the router is down, or a lens returns a terminal error, run the lens natively (a `general-purpose` Agent on Claude, the current session on Codex), mark it `backend: native-<host provider>`, and state in the chairman output that the two-provider requirement was not met. Do not retry further.
 
 ### Layer 2 — Peer-review pass (file handoff)
 
-Once all 5 verdicts are written to the run's working dir, dispatch ONE more `general-purpose` Agent:
+Once all 5 verdicts are written to `temp/`, dispatch ONE more `general-purpose` Agent:
 
-- Reads all 5 advisor files via `cat .council-temp/<timestamp>/*.md`
-- For each advisor, writes a refined verdict to `.council-temp/<timestamp>/<advisor>-revised.md` that updates based on the other 4 perspectives
+- Reads all 5 advisor files via `cat temp/*.md`
+- For each advisor, writes a refined verdict to `temp/<advisor>-revised.md` that updates based on the other 4 perspectives
 - The instruction MUST emphasize: **refine, do not collapse to consensus.** If an advisor still disagrees, they sharpen — they do not fold.
 
 ### Layer 3 — Chairman synthesis
 
-YOU (the orchestrator) read the 5 revised files via `cat .council-temp/<timestamp>/*-revised.md` and produce the final output:
+YOU (the orchestrator) read the 5 revised files via `cat temp/*-revised.md` and produce the final output: first five advisor sections (one heading per lens, each with its backend and revised verdict), then the chairman synthesis:
 
 ```markdown
 ## Council verdict
@@ -78,23 +82,21 @@ YOU (the orchestrator) read the 5 revised files via `cat .council-temp/<timestam
 <verbatim one-sentence dissent from each advisor that didn't get incorporated>
 ```
 
-## Optional Layer 1.5 — external adversarial challenge
-
-After the 5 advisor agents return but before peer review, you can add an independent break on groupthink: run the full question plus one-line summaries of all five verdicts past a second model or a fresh zero-context session. Ask for the fatal flaw all five missed, ≤150 words, no praise.
-
-Write the returned answer to `.council-temp/<timestamp>/external-challenge.md`. Include it in peer review alongside the five advisor files. The peer-review agent must address the challenge explicitly; disagreement is allowed, silent dismissal is not.
-
-If no second model is available, keep the work native and state that the external break is missing.
-
 ## File handoff conventions
 
 - Working dir: `<cwd>/.council-temp/<timestamp>/` (NOT polluting any other temp/)
 - Filenames: `contrarian.md`, `first-principles.md`, `expansionist.md`, `outsider.md`, `executor.md`, then `*-revised.md` after peer-review
-- Cleanup: after chairman synthesis, leave the run's working dir in place so the user can audit. Don't delete.
+- Cleanup: after chairman synthesis, leave the temp/ in place so user can audit. Don't delete.
 
-## Variants
+## Slash command variants
 
-`/council` (default) · lighter: skip the peer-review pass · heavier: 2 peer-review rounds · debate: just contrarian + expansionist, skip the other 3 · `/steelman` (inverted — see below).
+`/council` (default) · `/pressure-test` (lighter — skip peer-review pass) · `/war-room` (heavier — 2 peer-review rounds) · `/debate` (just contrarian + expansionist, skip the other 3) · `/steelman` (inverted — see below).
+
+Dispatch contract (folded in from the retired council slash command, 2026-11-06):
+1. Layer 1 — five separate `delegate` calls in one message (adversary for contrarian and first-principles, worker for the rest); each result is written to `<cwd>/.council-temp/<timestamp>/<lens>.md`. At least two providers must answer.
+2. Layer 2 — one agent peer-reviews: reads all five, refines each into `<lens>-revised.md`. Refine, do not collapse to consensus.
+3. Layer 3 — you write the chairman output: agree · clash · blind spots · recommendation · dissent log.
+Variants: `/pressure-test` skips Layer 2 · `/war-room` runs two Layer 2 rounds · `/debate` runs Contrarian + Expansionist only · `/steelman` is the inversion below. Skip the council for factual lookups, writing, summaries, simple yes/no, retros, research distillation.
 
 ## /steelman — charitable inversion of the council
 
@@ -106,7 +108,7 @@ Reuse the machinery, reframed. Dispatch **2 advisors in parallel** (single messa
 - `first-principles.md` — reframed: "what fundamental truth is this position built on?"
 - `expansionist.md` — reframed: "what's the strongest single argument a brilliant advocate would deliver?"
 
-Each writes ≤200 words to `.council-temp/<timestamp>/steelman-<lens>.md`. NO peer-review pass (no adversarial layer — that defeats the purpose). YOU synthesize:
+Each writes ≤200 words to `temp/steelman-<lens>.md`. NO peer-review pass (no adversarial layer — that defeats the purpose). YOU synthesize:
 
 ```markdown
 ## Steelman
@@ -129,14 +131,31 @@ Each writes ≤200 words to `.council-temp/<timestamp>/steelman-<lens>.md`. NO p
 ## What this skill is NOT
 
 - Not a research tool. If the question is factual ("what does X mean") use a normal search.
-- Not a brainstorm. If you need many ideas, run a plain divergent-ideas session instead.
-- Not an SOP. If you need a checklist, use the relevant process skill.
+- Not a brainstorm. If you need many ideas, use `office-hours`.
+- Not an SOP. If you need a checklist, use the relevant stage skill.
+
+## Layer 1.5 — external adversarial challenge
+
+After Layer 1 and before peer review, call `mcp__brain-router__delegate(role="adversary", mode="agentic", cwd=<absolute cwd>, ...)`. Give it the full question plus one-line summaries of all five verdicts. Ask for the fatal flaw all five missed, ≤150 words, no praise. A Codex host performs the challenge in the current native session and never spawns nested Codex.
+
+Write the returned answer to `.council-temp/<ts>/temp/external-challenge.md`. Include it in peer review alongside the five advisor files. The peer-review agent must address the challenge explicitly; disagreement is allowed, silent dismissal is not.
+
+**Run in parallel with the delegate call** — call `mcp__tavily__tavily_research` with a query synthesized from the user's question: `"[decision topic] failure cases post-mortem lessons learned engineers regret"`. Write the synthesized findings (≤200 words) to `.council-temp/<ts>/temp/tavily-research.md`. Include in the peer-review agent's reading list.
+
+If `mcp__tavily__tavily_research` unavailable: skip silently.
+
+If brain-router is unavailable, keep the work native and state the missing external-model break; still run Tavily when available.
+
+Audit: after the run, `tail -n 8 ~/.local/state/brain-router-delegations.jsonl` must show one line per advisor call with its `role` and `backend`.
 
 ## Cost note
 
-~7-8 LLM calls per run (5 advisors + optional external challenge + 1 peer-review + 1 chairman). Don't council factual questions — token waste.
+~8 LLM calls per run (5 advisor delegate calls + external challenge + 1 peer-review + 1 chairman). Don't council factual questions — token waste.
 
 ## Related
 
-- `antifragile-advisor` — solo precursor (single advisor, always-on)
-- `stress-test` — post-design gate; run council first for subjective choices, then stress-test the winning design
+- [[wiki/llm-council-5-advisor-skill]] — research note that spec'd this
+- [[wiki/claude-skill-chaining-3-layer]] — the 3-layer pattern this implements
+- `antifragile-advisor` — solo precursor (single advisor)
+- `office-hours` — brainstorm mode (different shape)
+- `plan-ceo-review`, `plan-eng-review`, `plan-design-review` — single-perspective reviews; could be folded as a sixth advisor for plan-mode questions

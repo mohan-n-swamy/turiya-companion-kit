@@ -1,4 +1,4 @@
-# Global registry schema — `$engineering_hub/wiki/capability-registry.md`
+# Global registry schema — `$CODE_WORKSHOP/wiki/capability-registry.md`
 
 Cross-project index, merged (upsert) by every rebase run. Create if absent. Three sections, all dedup-keyed,
 all with a **Used in** column listing every project that has the row.
@@ -24,7 +24,7 @@ finding the key NAME referenced in code/config this run. Never proven by reading
 ## Section 3 — Keys / env vars (key = env var NAME)
 **Names only. NEVER values. No exceptions.**
 
-`| Key name | Stored at (.env path / ~/secret keys / launchd plist / VPS) | Service it unlocks | Personal or ORG | Used in |`
+`| Key name | Stored at (.env path / ~/secret keys / launchd plist / VPS) | Service it unlocks | Personal or work | Used in |`
 
-- personal-vs-work per the `_org` naming rule; a personal key wired into an ORG project → FLAG it.
+- Personal-vs-work per your key naming rule; a personal key wired into a work project → FLAG it.
 - One key name used by many projects = shared-secret blast radius → FLAG it.

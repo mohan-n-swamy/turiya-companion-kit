@@ -5,17 +5,14 @@ description: "Retire harness components that no longer earn their complexity —
 keep-coding-instructions: true
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`. Read it before applying anything below.**
-> **P** give this reader the answer first, then the depth · **C1** one idea, then a period · **C2** simple words when they are exact; do not decorate · **C3** literal first, parallel only if exact · **C4** pieces and order, do not build the picture · **C5** end on the last thing they need · **C6** write, then pass through the canons, then produce.
-> The rules are stated ONCE, in the doctrine. This skill cites the IDs and must not restate them. Writing to the world only. Session replies stay caveman. Any rule below that cannot serve P is decoration — drop it for that case and say so.
 
 # Harness Stripping
 
 > Pillar: **efficiency** (DRY — kill duplicated/dead machinery) + **effectiveness** (a component that mis-fires on a now-capable model is *actively harmful*, not just idle). Enforces the boundary `restructure-over-patch` in reverse: sometimes the right move is *delete*, not add.
 
-Every component in Mohan's rig — a skill, a hook, a rule, a launchd job, a prompt section, a brain-router tier — was added to compensate for a specific model failure or a specific gap. **Models improve; components don't retire themselves.** The scaffolding that saved you on prior-gen Frontier may be dead weight, or actively over-constraining, on Opus 5.5. The rig only accretes: 55 skills active + 137 archived, 50 launchd jobs, dozens of hooks and rules. `harness-taxonomy.md` re-audits *coverage* quarterly but never *measures-then-kills* a component. This skill is that missing retire-loop.
+Every component in the user's rig — a skill, a hook, a rule, a launchd job, a prompt section, a brain-router tier — was added to compensate for a specific model failure or a specific gap. **Models improve; components don't retire themselves.** The scaffolding that saved you on prior-gen Frontier may be dead weight, or actively over-constraining, on Opus 5.5. The rig only accretes: 55 skills active + 137 archived, 50 launchd jobs, dozens of hooks and rules. `harness-taxonomy.md` re-audits *coverage* quarterly but never *measures-then-kills* a component. This skill is that missing retire-loop.
 
-Stolen-doctrine note: pattern from `Archive228/loopkit` (`skills/harness-stripping`, steal-ladder 2026-07-11). Lifted the strip-one-measure-keep/kill loop; adapted the component inventory to Mohan's rig (skills/hooks/rules/launchd/router-tiers) and wired the eval substrate to PromptLab. The loopkit version assumes a generic coding-agent harness; this one names the actual surfaces.
+Stolen-doctrine note: pattern from `Archive228/loopkit` (`skills/harness-stripping`, steal-ladder 2026-07-11). Lifted the strip-one-measure-keep/kill loop; adapted the component inventory to the user's rig (skills/hooks/rules/launchd/router-tiers) and wired the eval substrate to PromptLab. The loopkit version assumes a generic coding-agent harness; this one names the actual surfaces.
 
 ## When to apply
 
@@ -32,7 +29,7 @@ Stolen-doctrine note: pattern from `Archive228/loopkit` (`skills/harness-strippi
 
 ## The eval substrate (prerequisite — do not skip)
 
-Strip-and-measure needs a repeatable metric *before* you touch anything. Mohan's substrate:
+Strip-and-measure needs a repeatable metric *before* you touch anything. the user's substrate:
 - **PromptLab** (replay + eval + judge + mutations) — the canonical eval harness. Reuse an existing eval set if one covers the component's domain.
 - If none exists: pick **20–60 representative tasks** for the component's surface (e.g. for a debug skill, 20 real bug-fix transcripts; for a brain-router tier, 30 delegated tasks). Record baseline **score, cost, wall-clock** before the first strip.
 - Judge discipline: never judge with a contestant's own model family (`feedback_ab_eval_judge_discipline`). Use relative ranking where possible — easier and more stable than absolute scores.
@@ -70,7 +67,7 @@ Strip-and-measure needs a repeatable metric *before* you touch anything. Mohan's
 - **Deleting instead of gating on the first pass** — you will want to A/B mid-review. Flag first, delete after the eval confirms.
 - **Trusting anecdotes over the eval** — "feels leaner without it" is how load-bearing components get removed. If the eval doesn't show it, it isn't there.
 - **Stripping a safety/cost/sandbox guard** — those aren't model-weakness compensation. Off-limits (see When NOT).
-- **`rm` instead of archive** — Mohan's rig archives (137 skills already archived, not deleted). A stripped component may need to come back after the *next* model regresses on that surface.
+- **`rm` instead of archive** — the user's rig archives (137 skills already archived, not deleted). A stripped component may need to come back after the *next* model regresses on that surface.
 
 ## Examples
 

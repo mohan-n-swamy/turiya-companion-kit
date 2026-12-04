@@ -18,7 +18,7 @@ From locked `prd.md` (Impact · Problem · flow · non-goals):
 |---|---|
 | TASTE-BRIEF | Missing for UI packs |
 | Mock files | ui_screen.mock path missing or not under `design/` |
-| Design orphan | design/ files not referenced by any ui_screen |
+| Auteur orphan | design/ files not referenced by any ui_screen |
 | Lock #2 | ui-flow.md missing Locked stamp |
 | Data contract | Missing, or only dummy values with no `NEEDS_LIVE_WIRE` |
 
@@ -55,12 +55,10 @@ For each `manifest.json` component + each ui_screen:
 
 ### 6. Cross-pack (if multi-pack repo)
 
-Run when other `specs/*` exist. Check the seams a single-pack read cannot see:
+Run when other `specs/*` exist:
 
-| Gap check | FAIL if |
-|---|---|
-| Anchors | A component edits a file:line an earlier pack's code no longer has |
-| Declared before use | A status/enum/symbol is used before the pack that declares it |
-| Hotspot | A file edited by many packs, and this pack's checks do not re-run the earlier suites |
+```bash
+python3 ~/.claude/skills/manuf-product-design/tools/lint-pack-coherence.py <repo-root>   # if available
+```
 
 MISS → FAIL with seam detail.

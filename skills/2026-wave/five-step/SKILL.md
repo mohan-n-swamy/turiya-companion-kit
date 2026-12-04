@@ -5,7 +5,6 @@ description: |
   Cut a process down with the 5-step algorithm, in strict order: question every requirement, delete, simplify, speed up, automate, then check against data. Returns a cut list, a rebuilt process and before/after proof. SKIP: retiring rig components one at a time with evals (harness-stripping); general lean/kaizen thinking (lenses operations); a fresh design with no existing process. Triggers: "/five-step", "5-step algorithm", "musk algorithm", "delete first", "cut this process", "this process is bloated", "simplify this workflow".
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`.** Cite IDs, do not restate.
 
 # /five-step — delete before you optimize
 
@@ -36,7 +35,7 @@ Restore any cut that breaks GOAL. Stop if a tool is missing; name the blocker.
 
 ## Permissions
 
-One-way doors (deleting anything live, emailing, publishing, spending, private data) stop for Mohan under the two-way-doors edict. Everything else proceeds.
+One-way doors (deleting anything live, emailing, publishing, spending, private data) stop for the user under the two-way-doors edict. Everything else proceeds.
 
 ## Delivery
 

@@ -10,7 +10,7 @@ Use these four structural patterns so every `-public` repository runs out of the
    - Keep production Snowflake/BigQuery/Postgres drivers behind a `WarehouseAdapter` protocol, and ship a default `DuckDBDemoAdapter` pre-seeded with 500 synthetic rows so `make demo` answers real SQL questions in 2 seconds with zero cloud credentials.
 
 3. **Omnichannel Bots & Browser Copilots (Declarative Selector & Webhook Pattern):**
-   - Move helpdesk DOM selectors (Chatwoot, Freshchat, Zendesk) into `config/selectors.yaml` and include a standalone `demo/mock-helpdesk.html` page so contributors can test the Chrome sidepanel locally.
+   - Move helpdesk DOM selectors (Chatwoot, Intercom, Zendesk) into `config/selectors.yaml` and include a standalone `demo/mock-helpdesk.html` page so contributors can test the Chrome sidepanel locally.
    - Keep `conv_lock` Redis TTL deduplication and persist-before-process webhook queues intact, backed by an optional in-memory fallback for unit tests.
 
 4. **Obsidian Vaults & Executive Assistant Bots (Schema-Without-Notes Pattern):**

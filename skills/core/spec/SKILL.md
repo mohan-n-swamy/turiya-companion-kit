@@ -1,33 +1,35 @@
 ---
 name: spec
+pillar: effectiveness
 description: |
-  Scaffold a durable on-disk feature spec (start-with-the-end) — specs/NNN-feature/ with spec.md + plan.md, End-State & Success Criteria first; End-State + Success Criteria filled BEFORE tasks.md (the order is the discipline). For non-trivial multi-session/unattended builds. Triggers: "/spec", "scaffold a spec", "start a feature spec", "new feature spec", "spec this out", "begin with the end".
+  Scaffold a durable on-disk feature spec (start-with-the-end) — specs/NNN-feature/ with spec.md + plan.md, End-State & Success Criteria first; End-State + Success Criteria filled BEFORE tasks.md (order is discipline; gate hook retired 2026-07-31). For non-trivial multi-session/unattended builds. Triggers: "/spec", "scaffold a spec", "start a feature spec", "new feature spec", "spec this out", "begin with the end".
 
 ---
 
+
 # /spec — scaffold a durable, end-first feature spec
 
-> The spec is the project-side twin of `/park`: it lives in the repo, git-versioned, readable by any agent across any `/clear`. Begin with the END.
+> Implements `design-discipline.md §8` (spec-kit net-adds). The spec is the project-side twin of `/park`: it lives in the repo, git-versioned, readable by any agent across any `/clear`. Begin with the END.
 
 ## When to invoke
 
-- Any build spanning **>1 session** or run **unattended** (an overnight build queue, a multi-wave rollout, anything resumed across `/clear`).
+- Any build spanning **>1 session** or run **unattended** (an overnight build queue, a multi-wave data pipeline, anything resumed across `/clear`).
 - Before generating a task list for non-trivial work.
 
-**Skip** for: surgical 1-file changes, typos, log lines, throwaway scratch (those don't earn the ceremony — the same bar as the [rigor](https://github.com/mohan-n-swamy/rigor) protocol's small-change skip).
+**Skip** for: surgical 1-file changes, typos, log lines, throwaway scratch (those don't earn the ceremony).
 
 ## The discipline this serves
 
-Discipline: never write `specs/<feature>/tasks.md` until the sibling `spec.md` has a populated `## End-State` AND `## Success Criteria`. This skill makes that path the easy path: it scaffolds the spec with those two sections first, derived **backward from the finished thing** (what the user will hold when it is done), never forward from tasks.
+Discipline (no gate hook enforces this): never write `specs/<feature>/tasks.md` until the sibling `spec.md` has a populated `## End-State` AND `## Success Criteria`. This skill makes that path the easy path: it scaffolds the spec with those two sections first, derived **backward from the gold artifact**, never forward from tasks.
 
 ## Steps
 
-1. **Resolve the feature name** from the user's args → a 2-4-word kebab slug (e.g. `invoice-email-parser`). If none given, ask one short question.
-2. **Find the repo root** of the current project (the git root of the project you're working in, or cwd). Specs live at `<repo>/specs/`.
+1. **Resolve the feature name** from the user's args → a 2-4-word kebab slug (e.g. `invoice-extraction-tier1`). If none given, ask one short question.
+2. **Find the repo root** of the current project (the `claude projects/**` dir you're working in, or cwd). Specs live at `<repo>/specs/`.
 3. **Compute the next number**: list `specs/`, take `max(NNN)+1` zero-padded to 3 (`001`, `002`, …). New dir = `specs/<NNN>-<slug>/`.
 4. **Write `spec.md`** from the template below. Leave the `[NEEDS CLARIFICATION: …]` placeholders in End-State + Success Criteria — fill them with real content before writing tasks.md (do NOT pre-fill with filler).
 5. **Write `plan.md`** from the plan stub below (HOW + stack — filled after the spec is real).
-6. **Do NOT create `tasks.md` yet.** Tell the user: fill End-State + Success Criteria first, then run `/spec tasks` (or write `tasks.md` by hand once the spec is real).
+6. **Do NOT create `tasks.md`.** This is agent discipline; the spec gate was retired. Tell the user: fill End-State + Success Criteria first, then run `/spec tasks` (or write `tasks.md`).
 7. **Report**: the created paths + the exact next action ("fill `## End-State` and `## Success Criteria` in spec.md, working backward from the ideal finished artifact").
 
 ## spec.md template
@@ -109,17 +111,17 @@ Discipline: never write `specs/<feature>/tasks.md` until the sibling `spec.md` h
 ## Notes
 
 - The split is load-bearing: **spec = WHAT/WHY + End-State + Success Criteria · plan = HOW + stack · tasks = checklist w/ file paths**.
-- Do not reach for a spec-kit toolkit (`specify init` and friends). This skill *is* the pattern; a toolkit on top duplicates it.
-- Pair with `/stress-test` once the spec is filled (this skill enforces order + presence; stress-test checks quality).
+- Do not `specify init` (the spec-kit toolkit) — this skill is the kept pattern; the toolkit was rejected for DRY. See [[feedback-spec-kit-net-adds]] and `code workshop/wiki/spec-driven-development.md`.
+- Pair with `/stress-test` once the spec is filled (order and presence are agent discipline; stress-test checks quality).
 
 ## Examples
 
 **Example 1 — new multi-session build**
-> User: `/spec parse supplier invoices from email`
-> Action: find repo root, see `specs/` has `001-…` → next is `002`. Create `specs/002-invoice-email-parser/spec.md` + `plan.md` from templates. Do not create `tasks.md`.
-> Report: "Created `specs/002-invoice-email-parser/{spec.md, plan.md}`. Next: fill `## End-State` (the finished output — e.g. last month's 40 invoices as rows that match what finance keyed by hand) and `## Success Criteria` (e.g. SC-001 amount matches on ≥ 98% of rows), working backward from that finished output. Write `tasks.md` only after both are real."
+> User: `/spec invoice-extraction tier-1`
+> Action: find repo root, see `specs/` has `001-…` → next is `002`. Create `specs/002-invoice-extraction-tier1/spec.md` + `plan.md` from templates. Do not create `tasks.md`.
+> Report: "Created `specs/002-invoice-extraction-tier1/{spec.md, plan.md}`. Next: fill `## End-State` (the ideal tracker — e.g. 5 sample rows matching the gold) and `## Success Criteria` (e.g. SC-001 NOISE precision ≥ 0.9), working backward from the gold. Write `tasks.md` only after those are real; no hook enforces this order."
 
-**Example 2 — trying to skip ahead**
+**Example 2 — trying to skip ahead (agent must stop)**
 > Agent fills only the user's ask into spec.md, leaves End-State as `[NEEDS CLARIFICATION]`, then tries to Write `specs/002-…/tasks.md`.
 > Rule: define the END before the WORK — fill End-State + Success Criteria, then write tasks.md.
 
@@ -129,10 +131,12 @@ Discipline: never write `specs/<feature>/tasks.md` until the sibling `spec.md` h
 
 ## Troubleshooting
 
-- **"can I write tasks.md now?"** — only once the sibling `spec.md` has a real `## End-State` and `## Success Criteria` (not `[NEEDS CLARIFICATION]`, `TBD` or `<…>`). Nothing enforces this for you; the order is the discipline.
+- **"a hook blocked my tasks.md write"** — check the error for its actual source. Fill the sibling `spec.md` End-State and Success Criteria before writing tasks.
+- **"the gate didn't fire"** — no task-write gate is installed. The `specs/<feature>/` layout does not enforce this discipline.
 - **"what number do I use?"** — `max(existing NNN) + 1`, zero-padded to 3. If `specs/` is empty, start at `001`.
-- **"plan.md before tasks.md?"** — `plan.md` comes after a real spec and before tasks. Fill it once the spec's End-State + Criteria are real.
+- **"are plan.md and tasks.md gated?"** — no. Fill plan and tasks after the spec's End-State + Criteria are real.
 
 ## Related
+- your project's rules file — the design-discipline rule this skill follows
 - `/park` — session-side twin (resume-state.md)
 - `/stress-test` — quality gate after the spec is real

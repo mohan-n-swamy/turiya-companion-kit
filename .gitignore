@@ -1,0 +1,5 @@
+dist/
+__pycache__/
+.pytest_cache/
+.rigor.md
+.session/

@@ -1,7 +1,7 @@
 #!/bin/sh
 # turiya-companion-kit installer
 #
-# Skills (default):  copies skills/core/* into ~/.claude/skills/
+# Skills (default):  copies skills/core/* and skills/2026-wave/* into ~/.claude/skills/
 # Hooks (--hooks):   copies hooks/* into ~/.claude/hooks/ and PRINTS the
 #                    settings.json wiring for you to paste. It never edits
 #                    settings.json — a hook that installs itself into your
@@ -11,19 +11,22 @@
 #                    ~/.claude/workflows/, where Claude Code finds saved
 #                    Workflow scripts). The full build pipeline.
 #
-# No mode ever overwrites a file that already exists.
+# No mode overwrites a file that already exists, unless you add --update:
+# then every kit skill, hook and workflow replaces your copy of the same
+# name (your other skills are never touched). Use it after brew upgrade.
 #
 # Usage:
 #   ./install.sh              # skills only
 #   ./install.sh --hooks      # skills + hooks
 #   ./install.sh --harness    # skills + hooks + workflows
 #   ./install.sh --hooks-only # hooks only
+#   ./install.sh --update     # add to any mode: refresh existing kit files
 #   ./install.sh --help
 
 set -eu
 
 KIT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SRC_DIR="$KIT_DIR/skills/core"
+SRC_DIR="$KIT_DIR/skills"
 HOOK_SRC="$KIT_DIR/hooks"
 DEST_DIR="$HOME/.claude/skills"
 HOOK_DEST="$HOME/.claude/hooks"
@@ -33,14 +36,16 @@ WF_DEST="$HOME/.claude/workflows"
 DO_SKILLS=1
 DO_HOOKS=0
 DO_WF=0
+UPDATE=0
 
 for arg in "$@"; do
     case "$arg" in
         --hooks)      DO_HOOKS=1 ;;
         --harness)    DO_HOOKS=1; DO_WF=1 ;;
         --hooks-only) DO_HOOKS=1; DO_SKILLS=0 ;;
+        --update)     UPDATE=1 ;;
         --help|-h)
-            sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *)
             echo "error: unknown option '$arg' (try --help)" >&2
@@ -59,12 +64,17 @@ if [ "$DO_SKILLS" -eq 1 ]; then
     installed=0
     skipped=0
 
-    for skill_path in "$SRC_DIR"/*/; do
+    for skill_path in "$SRC_DIR"/core/*/ "$SRC_DIR"/2026-wave/*/; do
         [ -d "$skill_path" ] || continue
         name=$(basename "$skill_path")
         target="$DEST_DIR/$name"
-        if [ -e "$target" ]; then
-            echo "SKIP  $name — $target already exists (delete it first to take the kit's version)"
+        if [ -e "$target" ] && [ "$UPDATE" -eq 1 ]; then
+            rm -rf "$target"
+            cp -R "$skill_path" "$target"
+            echo "UPD   $name -> $target"
+            installed=$((installed + 1))
+        elif [ -e "$target" ]; then
+            echo "SKIP  $name — $target already exists (re-run with --update to take the kit's version)"
             skipped=$((skipped + 1))
         else
             cp -R "$skill_path" "$target"
@@ -96,7 +106,7 @@ if [ "$DO_HOOKS" -eq 1 ]; then
         [ -f "$hook_path" ] || continue
         name=$(basename "$hook_path")
         target="$HOOK_DEST/$name"
-        if [ -e "$target" ]; then
+        if [ -e "$target" ] && [ "$UPDATE" -eq 0 ]; then
             echo "SKIP  $name — $target already exists"
             h_skipped=$((h_skipped + 1))
         else
@@ -154,7 +164,7 @@ if [ "$DO_WF" -eq 1 ]; then
         [ -f "$wf" ] || continue
         rel=${wf#"$WF_SRC"/}
         target="$WF_DEST/$rel"
-        if [ -e "$target" ]; then
+        if [ -e "$target" ] && [ "$UPDATE" -eq 0 ]; then
             echo "SKIP  $rel — $target already exists"
             w_skipped=$((w_skipped + 1))
         else

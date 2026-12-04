@@ -176,7 +176,7 @@ class WalkMap(unittest.TestCase):
         self.planted(lambda m: m["boxes"][1]["out"].append({"result": "escalation", "to": "o_policy"}), "[Y-L] box 1.2 sends 'escalation' out of the stage, and the stage's out does not name it")
 
     def test_v2_Y_L_free_text_to_does_not_leave_the_stage(self):
-        # Tvastra writes "to" as prose ("the store's record", "View only"): that names no outside party and no other stage, so nothing leaves
+        # a real product writes "to" as prose ("the store's record", "View only"): that names no outside party and no other stage, so nothing leaves
         m = copy.deepcopy(CLEAN)
         m["boxes"][1]["out"].append({"result": "note", "to": "the store's record"})
         self.assertNotIn("[Y-L] box 1.2 sends 'note'", self.run_tool("check", m)[1])
@@ -541,7 +541,7 @@ class WalkMap(unittest.TestCase):
         m["events"][0]["non_event"] = {"held": "not needed", "reason": "the claim is the employee's to raise"}
         self.assertEqual(self.run_tool("check", m)[0], 0)
 
-    # ---- v2: tracing every input outward (Mohan, 2026-11-25), and Yourdon's black hole and spontaneous generation
+    # ---- v2: tracing every input outward (2026-11-25), and Yourdon's black hole and spontaneous generation
     def test_v2_M_1_an_input_nothing_fills(self):
         self.planted(lambda m: m["boxes"][0]["elements"][1].pop("fills"), "[M-1] 'amount' is brought by 'Employee', and what fills it for them is not said: a box, a tank, or outside")
         self.planted(lambda m: m["boxes"][0]["elements"][1].__setitem__("fills", {"outside": "o_ghost"}), "[M-1] 'amount'")
@@ -681,7 +681,7 @@ class WalkMap(unittest.TestCase):
         self.assertEqual(len(ls), 1, out)                                            # 10 master entries x several checks each: one class, not several
 
     def test_v2_class_names_with_an_apostrophe_do_not_split_a_class(self):
-        m = copy.deepcopy(CLEAN)                                                      # Tvastra's map has "Vendor's daily report": a name with a quote in it
+        m = copy.deepcopy(CLEAN)                                                      # a real product's map has "Vendor's daily report": a name with a quote in it
         for i, n in enumerate(["Vendor's daily report", "Bank's slip", "plain"]):
             m["boxes"][0]["elements"].append({"id": f"1.1x{i}", "name": n, "source": "bring", "by": "employee", "screen": "s_claim", "answers": SEVEN()})
         ls = self.classes(self.run_tool("check", m, "--classes-only")[1])[1]
@@ -970,7 +970,7 @@ class WalkMap(unittest.TestCase):
         self.assertEqual(len(ls), 1, ls)
 
     def test_v2_Y_5_prose_that_names_a_key_word_shows_the_input(self):
-        # Tvastra's sheets say "Shows Part A, the 58 items" for inputs named "TDD Part A responses": a key word is enough; a missing one still fails
+        # a real product's sheets say "Shows Part A, the 58 items" for inputs named "TDD Part A responses": a key word is enough; a missing one still fails
         m = copy.deepcopy(CLEAN)
         m["boxes"][0]["sheet"]["lines"]["shows"]["text"] = "Shows the receipt the employee photographed."
         out = self.run_tool("check", m)[1]
@@ -992,6 +992,7 @@ class WalkMap(unittest.TestCase):
 IDS = Path(__file__).resolve().parents[4] / "specs" / "product-walk-v2" / "check_ids.py"
 
 
+@unittest.skipUnless(IDS.exists() and (IDS.parent / "spec.md").exists(), "check_ids.py and spec.md are not shipped with the skill")
 class V2Declared(unittest.TestCase):
     """The table of checks (walkmap.CHECKS) and check_ids.py, which holds it to spec.md, the tests and the sources."""
     def ids(self, *args):

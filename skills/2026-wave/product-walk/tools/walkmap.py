@@ -56,9 +56,9 @@ CHECKS = {
     "Y-E4": {"source": "Yourdon, JESA ch. 18, context diagram and event list", "rule": "each event leaves an effect: something goes out, something is stored, or a state changes", "kind": "edge", "built": True},
     "Y-E5": {"source": "Yourdon, JESA ch. 18, terminators", "rule": "outside parties are roles, not named people, and sources, not handlers; none is a person inside the map", "kind": "edge", "built": True},
     "Y-E6": {"source": "Yourdon, JESA ch. 18, non-events", "rule": "for each outside party, what the product does when the party fails to act", "kind": "edge", "built": True},
-    "M-1": {"source": "Mohan, 2026-11-25", "rule": "every input of every box is filled by a box, a tank or an outside party that exists", "kind": "trace", "built": True},
-    "M-2": {"source": "Mohan, 2026-11-25", "rule": "outside needs the owner's ruling id; one the session wrote is a draft", "kind": "trace", "built": True},
-    "M-3": {"source": "Mohan, 2026-11-25", "rule": "every chain of M-1 ends at an outside party, or at a box with no input that an event starts", "kind": "trace", "built": True},
+    "M-1": {"source": "2026-11-25", "rule": "every input of every box is filled by a box, a tank or an outside party that exists", "kind": "trace", "built": True},
+    "M-2": {"source": "2026-11-25", "rule": "outside needs the owner's ruling id; one the session wrote is a draft", "kind": "trace", "built": True},
+    "M-3": {"source": "2026-11-25", "rule": "every chain of M-1 ends at an outside party, or at a box with no input that an event starts", "kind": "trace", "built": True},
     "Y-9a": {"source": "Yourdon, JESA chapter 9, as quoted by arckit.org/guide/dfd.html", "rule": "no box with inputs and no output", "kind": "trace", "built": True},
     "Y-9b": {"source": "Yourdon, JESA chapter 9, as quoted by arckit.org/guide/dfd.html", "rule": "no box with outputs and no input or event", "kind": "trace", "built": True},
     "Y-9c": {"source": "Yourdon, JESA chapter 9, as quoted by arckit.org/guide/dfd.html", "rule": "a tank that is only read or only written is a mistake, unless shared with an outside party", "kind": "tank", "built": True},
@@ -925,7 +925,7 @@ def gaps(m):
     for mid, md in m.master.items():
         if shaped(md.get("capture")) == "upload" and md.get("screen"):
             ups[md["screen"]].append(mid)
-    on = defaultdict(list)                               # and one screen does not hold every list: Tvastra kept 54 on one
+    on = defaultdict(list)                               # and one screen does not hold every list: a real product kept 54 on one
     for mid, md in m.master.items():
         if md.get("screen") and not (shaped(md.get("capture")) or "").startswith("system:") and not str(md.get("keeper", "")).startswith("system:"):
             on[md["screen"]].append(mid)

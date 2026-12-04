@@ -11,6 +11,7 @@ Production Claude Code skills, blocking harness hooks, product-walk, and zero-de
 
 ## Core Documentation
 
+- [Install brief for your Claude](INSTALL-WITH-CLAUDE.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/INSTALL-WITH-CLAUDE.md): Paste into Claude Code or the Claude app; it installs the 46 skills via Homebrew, git, or per-skill ZIP upload, then verifies.
 - [AI Agent Discovery & Adaptation Guide](AI-README.md) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/AI-README.md): Capabilities, required inputs, module map, and step-by-step adaptation playbook.
 - [Complete Single-File LLM Corpus](llms-full.txt) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/llms-full.txt): Concatenated AI-README, .env.example, PRD, PR-FAQ, HLD, LLD, and 2026 research in one fetch.
 - [Machine JSON Manifest](ai-manifest.json) (https://raw.githubusercontent.com/mohan-n-swamy/turiya-companion-kit/main/ai-manifest.json): Schema.org `SoftwareSourceCode` metadata, search queries, and `.env` contract.

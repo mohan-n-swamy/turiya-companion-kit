@@ -12,7 +12,7 @@ You do not need the book to use this repo; the skills stand on their own. The bo
 
 ## What this is
 
-The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **32 skills, 9 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
+The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **46 skills, 9 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
 
 These are not demos. Every skill here ran (and runs) in the author's setup daily. What you get is the generic version — the machinery without the author's vault paths, employer references, and home-grown automation glued to it.
 
@@ -37,6 +37,10 @@ turiya-skills --harness    # skills, hooks and workflows — the full build pipe
 
 The five build-pipeline skills (`manuf-*`, `manufacture`) call the pack validator and the stamp script in `~/.claude/hooks/`, so install them with `--harness` (or `--hooks`). A skills-only install leaves those two scripts missing. `--hooks-only` installs just the hooks.
 
+**Updating.** `brew upgrade turiya-skills`, then `turiya-skills --update` (add `--harness` if you installed the pipeline). `--update` replaces only the skills, hooks and workflows that ship in this kit; every other skill in `~/.claude/skills/` is left alone. Without `--update` the installer never overwrites anything.
+
+**Hand it to your Claude.** [INSTALL-WITH-CLAUDE.md](INSTALL-WITH-CLAUDE.md) is a one-page brief you paste into Claude Code (CLI or the Code tab of the desktop app) or into the Claude app. Your Claude does the install and checks it.
+
 The formula also installs [rigor](https://github.com/mohan-n-swamy/rigor), the protocol the hooks serve (run `rigor install` once to wire it). `brew upgrade turiya-skills` gets new releases.
 
 **From source:**
@@ -49,11 +53,13 @@ cd turiya-companion-kit
 ./install.sh --harness    # skills, hooks and workflows
 ```
 
-`install.sh` copies each skill into `~/.claude/skills/`. It refuses to overwrite a skill directory you already have — delete yours first if you want the kit's version. Interrupted install? Delete that skill's folder and re-run.
+`install.sh` copies each skill from `skills/core/` and `skills/2026-wave/` into `~/.claude/skills/`. It refuses to overwrite a skill directory you already have; `./install.sh --update` takes the kit's version instead. To update a clone: `git pull && ./install.sh --update`.
 
-Windows: run `install.sh` from Git Bash (ships with Git for Windows) or WSL. No shell? Manual install works everywhere: copy each folder inside `skills/core/` into `~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills`).
+Windows: run `install.sh` from Git Bash (ships with Git for Windows) or WSL. No shell? Manual install works everywhere: copy each folder inside `skills/core/` and `skills/2026-wave/` into `~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills`).
 
 Restart Claude Code (or start a new session) and the skills are live: `/council`, `/stress-test`, `/morning`, and so on.
+
+**In the Claude app (claude.ai, Desktop chat, mobile):** the app does not read `~/.claude/skills/`. Each release carries one ZIP per skill (`python3 scripts/make-app-zips.py` builds the same set from a clone). Turn on *Settings → Capabilities → Code execution and file creation*, then *Customize → Skills → + → Upload a skill* for each ZIP you want. Hooks and workflows are Claude Code only; the app gets the skills.
 
 ## Making the always-on skills actually always-on
 
@@ -67,7 +73,7 @@ Restart Claude Code (or start a new session) and the skills are live: `/council`
 2. Run `/morning` — it will ask where your daily notes should live, then propose your Top 3.
 3. Tomorrow evening, run `/nightly` to close the day.
 4. This week, run `/council` on one real decision you're actually facing.
-5. Ignore the other twenty-nine skills until these three are habits.
+5. Ignore the other forty-three skills until these three are habits.
 
 ## The skills
 
@@ -119,6 +125,25 @@ Five skills that together take a feature from idea to merged code, with a gate a
 - **manuf-design-qa** — grades the *plan* before building: journeys with no screen, components that invent UI, verification holes. Assemble will not start below grade A.
 - **manuf-qa** — grades the *build* after assembling: does it match the design, is the data real, did every component land. Merge needs A; production needs A+++ with a live check.
 - **delegate** — sends worker-shaped jobs (read, extract, review, classify) to the cheapest capable model instead of the expensive one you are talking to. Works out of the box with Claude Code subagents; uses a model router if you have one.
+
+### The 2026 wave (`skills/2026-wave/`)
+
+Newer skills from the author's rig, same sanitizing rules as the rest.
+
+- **product-walk** — think a product through box by box before any screen exists: every element gets why/who/what/when/where/how/how much, a second model attacks the gaps, and code (`tools/walkmap.py`, `tools/walkrun.py`, `tools/walk-check.py`) counts until nothing is open. `manuf-product-design` calls it as its walk step.
+- **five-step** — cut a process down in strict order: question every requirement, delete, simplify, speed up, then automate.
+- **harness-stripping** — retire harness parts that no longer earn their keep: strip one at a time behind a flag, measure against a baseline, keep or kill on the numbers.
+- **ponytail** — lean-code ladder: YAGNI, reuse what is in the repo, standard library, platform, then the smallest new code.
+- **caveman** — compressed replies for long sessions; full prose stays for anything a third party reads.
+- **rebase-to-latest** — re-verify a project's docs against the code as it is today and retire what drifted.
+- **ship-verify** — commit, push, deploy with the project's own command, then prove the served version is the built one.
+- **to-questionnaire** — turn a decision you cannot make alone into a short questionnaire for the one person who holds the facts.
+- **wayfinder** — keep a multi-session investigation as a map of open, explored and dead-ended threads.
+- **wizard** — turn a manual runbook into a re-runnable bash wizard with a confirm at every step.
+- **oss-publish** — make a public twin of a private repo behind leak, contract and prose gates.
+- **narrate** — spoken progress while the agent works, using `say` (macOS) or `sayit`; never blocks the task.
+- **pdf-tools** — merge, split and compress PDFs locally with Ghostscript; nothing is uploaded.
+- **slack** — channel digests, summaries, topic search and standup drafts; needs a Slack connector or MCP server.
 
 ### Rituals and continuity
 
@@ -206,7 +231,7 @@ The kit is a starting rig, not a finished one. Three expected moves:
 
 1. **Rewrite the voice.** `writing-style`'s Voice section is one author's stance in four lines. Replace it or the skill will make you sound like someone else.
 2. **Edit the rituals to your day.** `morning`/`nightly`/`triage-inbox` assume a plain daily-notes folder; point them at your actual structure, cut sections you won't use. A ritual you resent is a ritual you'll drop.
-3. **Delete what you don't run.** A skills directory full of unused skills is the tool-hoarding this kit's own `steal-ladder` warns about. Two skills used daily beat thirty-two installed.
+3. **Delete what you don't run.** A skills directory full of unused skills is the tool-hoarding this kit's own `steal-ladder` warns about. Two skills used daily beat forty-six installed.
 
 You'll notice two formatting styles across the skills (plain markdown vs XML-tagged sections) — both work; skills are just markdown, pick either for your own.
 

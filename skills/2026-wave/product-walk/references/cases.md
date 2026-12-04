@@ -37,7 +37,7 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 
 ## Case 2: a product-sized PRD that already exists (edge case)
 
-**Given.** A PRD written by someone else, adopted, not locked. The owner has made about two hundred rulings on it. Twenty-one roles. Seven life stages. This is Tvastra's shape.
+**Given.** A PRD written by someone else, adopted, not locked. The owner has made about two hundred rulings on it. Twenty-one roles. Seven life stages. This is a real product's shape.
 
 **The skill should.**
 
@@ -45,7 +45,7 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 2. Write TRACE rows from the PRD and from each ruling.
 3. Write the principles file from the rulings and have the owner lock it.
 4. Build the map of the PRD: flows, entities, actors. Mark each ruling with its id and each of its own choices as a draft.
-5. Run the walk at size: briefs cut from the map, Grok walks, Claude attacks, counts printed by a tool, one pending file.
+5. Run the walk at size: briefs cut from the map, one provider walks, another attacks, counts printed by a tool, one pending file.
 6. Put standing claims to the owner in piles, cuts after a whole-model check, overrides as a list he can reverse.
 7. Loop until the eight counts are zero and two rounds find nothing new. Then recommend lock. The owner locks.
 8. Slice for design: a thin path first, one stage or state end to end, one pack per slice.
@@ -66,13 +66,13 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 **Edges inside this case.**
 
 - A person must approve a cost. The estimate comes from an outside party. A screen asks the outside party for it, and the approval screen does not show it. The text: `walk.md` section 4, part 4.6, "a box whose screen does not show it" is a "no", and "A person with no login, an outside party, still gets a sheet". It counts in W2.
-- A reader proposes to overrule a ruling. The text: `walk.md` section 5 (report it, do not follow it silently) and section 7 (the lead session judges, the owner can reverse). On Tvastra 19 of 30 such rulings stood.
+- A reader proposes to overrule a ruling. The text: `walk.md` section 5 (report it, do not follow it silently) and section 7 (the lead session judges, the owner can reverse). On a real product 19 of 30 such rulings stood.
 - A reader of one part of a role calls a screen unused. The text: `walk.md` section 7, "Check every cut against the whole model first".
 - `pr-faq.md` does not exist. The text: "Where to start" says it is still written, from the PRD, because the validator checks both stamps.
 
 ## Case 3: a worker that cannot read its brief (failure case)
 
-**Given.** Either of two faults. (a) The walk prompt names the brief by path, and the worker runs with tools off. (b) The prompt for Grok is 108,000 characters, and its CLI cuts the middle out.
+**Given.** Either of two faults. (a) The walk prompt names the brief by path, and the worker runs with tools off. (b) The prompt for the second provider is 108,000 characters, and its CLI cuts the middle out.
 
 **What goes wrong if nothing catches it.** The worker stops with no answer, or answers from general knowledge or from the cut text. Its "no"s are false gaps. Worse, as an attacker it lets real claims stand or drops them on a quote that is not there. Nothing in the answer says the brief was not read.
 
@@ -91,16 +91,16 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 | 1 | Step 3d "Workers run with tools off"; `walk.md` section 2 and L1; section 10 "Before any prompt is sent" | yes |
 | 2 | `walk.md` section 10 "The 90,000 cap" and L2 | yes |
 | 3 | `walk.md` section 6: "A left-out check is not answered. It is never read as held"; section 10 "Resume" | yes |
-| 4 | `walk.md` section 6: "A quote that is not in the brief is not a quote" | yes, added here; Tvastra's tools did not do this |
+| 4 | `walk.md` section 6: "A quote that is not in the brief is not a quote" | yes, added here; a real product's tools did not do this |
 | 5 | `walk.md` section 10: "A result made from a cut prompt is not a read" | yes |
 
 **What the check catches.** An answer that left out a count cannot pass as zero: `walk-check.py` fails a round with a missing count (`test_missing_count_is_not_zero`).
 
 **What the text cannot catch.** A worker that read nothing and still returned every job, every check and only "no"s with no quotes passes steps 3 and 4. The second read is the only guard: the attacker, on another provider and with the brief inside its own prompt, refutes those "no"s with quotes. This is why a round with no second read is never counted.
 
-## Case 4: a walk that passes the counts and misses the programme (Tvastra, 2026-11-24)
+## Case 4: a walk that passes the counts and misses the programme (a real product, 2026-11-24)
 
-**Given.** The walk exited 0 on all eight counts. The owner locked the PRD. The same day, on seeing the screens, he found fourteen gaps himself. Gaps 3 and 14 are from the second provider and the lead session, not from Mohan's words. All fourteen are from one large product.
+**Given.** The walk exited 0 on all eight counts. The owner locked the PRD. The same day, on seeing the screens, he found fourteen gaps himself. Gaps 3 and 14 are from the second provider and the lead session, not from the user's words. All fourteen are from one large product.
 
 **The skill should now.** Hold each gap as below. Test names are the ones the tool builder adds to `tools/tests/`; a gap marked text-only has no test.
 
@@ -123,7 +123,7 @@ Test names below are in two places: `scripts/tests/test_walk_check.py` is in the
 
 **What the text cannot catch.** A subject outside the eleven. Nine came from one product and two from a second (case 5). A walk of a product with a twelfth subject, for example a regulator's audit trail or a billing cycle, still passes every count if no reader raises it. The attacker is asked for a missing subject every round, and that is the only guard. None of the new checks had run on a real product map until case 5.
 
-## Case 5: a second product of a different shape (ITAM, 2026-11-25)
+## Case 5: a second product of a different shape (an IT asset tracker, 2026-11-25)
 
 **Given.** An IT asset management tool, built and live. Its staff is small. It keeps assets, requests, seats and budgets. Two of its master lists are kept in other systems. One stage of it is mapped: 9 boxes, 22 elements, 6 people. The other stages are not mapped yet. The first run of the check gave 179 gaps, about 70 of them true.
 

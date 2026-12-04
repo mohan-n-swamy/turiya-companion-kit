@@ -34,7 +34,7 @@ bash ~/.claude/hooks/manuf-qa-stamp.sh check design-qa specs/NNN-feature --min=A
 ```
 
 Stamp path: `specs/NNN-feature/.qa/design-qa.json`.  
-Manufacture assemble **HALTs** without grade ≥ A.
+Manufacture assemble **HALTs** without grade ≥ A. Bypass (rare): user says `manuf-design-qa-ok`.
 
 ## Grade rubric
 

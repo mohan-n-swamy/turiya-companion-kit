@@ -1,8 +1,8 @@
 # The principles a product is designed and written by
 
-Loaded by the `product-walk` skill, before the walk. Taken from Tvastra's
-`specs/002-tvastra-map/PRINCIPLES.md`, locked by Mohan on 2026-11-23.
-The number in brackets is the Tvastra principle each line comes from.
+Loaded by the `product-walk` skill, before the walk. Taken from a real product's
+`specs/002-product-map/PRINCIPLES.md`, locked by the user on 2026-11-23.
+The number in brackets is the a real product principle each line comes from.
 
 ## 1. The answer
 
@@ -22,13 +22,13 @@ A change after the lock needs the owner's word and a dated line in the file.
 ## 2. Part A: how this product works (written per product)
 
 Write it from the owner's rulings, one line each, with the ruling's id beside it.
-Tvastra's has fourteen. They are an example of the kind, and they bind Tvastra only.
+a real product's has fourteen. They are an example of the kind, and they bind a real product only.
 These are the ones most likely to hold for another product. Put each to the owner as a draft. He confirms it or drops it.
 
-| Candidate | From Tvastra |
+| Candidate | From a real product |
 |---|---|
 | All the work happens in the tool. Side trackers, chat updates and email approvals go. | A1 |
-| Each life stage is a box, and so is each decision or action inside it. A box names the elements it needs, master data included, who brings or keeps each, and the screen it is brought on. Then the work of the person in the box, on the screen where they use those elements. Then what comes out. For each person who touches it, the box says what they supply, what they act on and what they track, defined element by element: why, who, what, when, where, how and how much. The whole map, pivoted around one person, is the flow that is theirs. | A3; Mohan, 2026-11-23 |
+| Each life stage is a box, and so is each decision or action inside it. A box names the elements it needs, master data included, who brings or keeps each, and the screen it is brought on. Then the work of the person in the box, on the screen where they use those elements. Then what comes out. For each person who touches it, the box says what they supply, what they act on and what they track, defined element by element: why, who, what, when, where, how and how much. The whole map, pivoted around one person, is the flow that is theirs. | A3; 2026-11-23 |
 | The tool does what a tool can do. People decide and release. | A4 |
 | Every gate has one owner, a time limit and a reminder. Lateness is put on whoever held the work. | A5 |
 | No step without a reason. A step stays only when someone can say why. | A6 |
@@ -54,8 +54,8 @@ These are the ones most likely to hold for another product. Put each to the owne
 | B9 | Plain words, by the Communication Doctrine. (B9) |
 | B10 | Every count is computed and every claim is checked by a run. A review crosses providers. (B10) |
 | B11 | Every state is a number in its place, by rules E1 and E1a. (B11) |
-| B12 | Where an existing process is being replaced, run the five steps on it first, in order: question every requirement, delete, simplify, speed up, automate. Never automate a step that should not exist. (the `five-step` skill; Mohan, 2026-11-23) |
-| B13 | The order after the PRD is locked: the design and the UI, then the architecture. (Mohan, 2026-11-23) |
+| B12 | Where an existing process is being replaced, run the five steps on it first, in order: question every requirement, delete, simplify, speed up, automate. Never automate a step that should not exist. (the `five-step` skill; 2026-11-23) |
+| B13 | The order after the PRD is locked: the design and the UI, then the architecture. (2026-11-23) |
 | B14 | A need is confirmed by a person who holds the role. Until then it is the owner's and the model's guess. The owner may waive a role, by name, with the reason. (pressure tests of 2026-11-23) |
 | B15 | The product has one outcome number, with a baseline and a target. Every box serves it or supports a box that does. (pressure tests of 2026-11-23) |
 
@@ -78,7 +78,7 @@ For a walk run by more than one session or machine. A one-sitting walk needs onl
 
 ## 5. Part D: design rules, as what the PRD must say
 
-These are the standing rules of `~/.agents/golden-rules/3-ui-and-ux.md`. That file is their source.
+These are standing UI and UX rules; if your project keeps its own rules file, treat that file as their source.
 The column here is what the PRD must say for each screen, in words, before any screen is drawn.
 
 | Rule | What the PRD must say for each screen |
@@ -101,7 +101,7 @@ A house rule settles one class of gaps for every screen and every step at once.
 It is written when a round shows the same gap in many places, put to the owner once, and added to the top of every brief.
 A reader then holds the check by quoting the rule's id.
 
-Tvastra has eight. They are an example, and they bind Tvastra only:
+a real product has eight. They are an example, and they bind a real product only:
 a time ladder for every act with no ruled limit; what every number on a view shows; what every claim shows beside it; how any claim is returned; what a screen says after an act and when an act is not open; the four designed states of every screen; one tap for a main act; and the acts open to every role.
 
 Each house rule names its source: the owner's ruling, or the principles it follows from.

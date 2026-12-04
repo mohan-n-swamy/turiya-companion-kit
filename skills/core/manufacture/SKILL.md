@@ -1,83 +1,94 @@
 ---
 name: manufacture
+pillar: rigor
 description: |
-  The build half of the pipeline, and the protocol for any non-trivial change. Two modes. ASSEMBLE builds a pack written by /manuf-product-design: validate → plan QA → dispatch each component to the cheapest capable model → fit-check → build QA → adversarial review → gate. SINGLE/LOOP takes a goal + success criteria and runs the same protocol on a change with no pack: Diagnose · Machine into parts · Fit-check both ends · Map couplings · Harden entries · Adversarial-verify · Pressure-test · Gate the ship. SKIP WHEN: pure design with no code yet (/council then /stress-test) or a one-line fix. Triggers: "/manufacture", "assemble the pack", "manufacture this change", "machine this into parts", "is it good enough to ship?", "before claiming shipped", "risky live change".
+  Use WHEN making a non-trivial CHANGE (not a fresh design) — a refactor, restructure, multi-part build, risky live flip, or before answering "is it good enough to deploy / ship?". Runs the §9 Manufacturing Protocol: Diagnose · Machine-into-parts · Fit-check-both-ends · Map-couplings · Harden-entries · Adversarial-verify · Pressure-test · Gate-the-ship. The adversarial-verify step (load-bearing — catches what mocked tests can't) is advisory (run the adversarial pass because it catches what tests miss, not because a hook forces it). SKIP WHEN: pure design with no code yet (use /council then /stress-test), or a trivial one-line/typo change. Triggers: "/manufacture", "manufacture this change", "machine this into parts", "restructure this", "is it good enough to deploy", "before claiming shipped", "risky live flip", "make this not drift".
 ---
 
-# /manufacture — build a change so it does not drift, and do not call it shipped until adversaries fail to break it
 
-## What this is for
+# /manufacture — the Manufacturing Protocol (§9)
 
-A green test suite proves the code agrees with the tests. It does not prove the change works: mocked tests cannot see the far-off reader of a shared cache key, the external API that behaves differently than the mock, or the input that reaches the wrong branch. On large refactors it is common for a fully green suite to miss several real bugs that a handful of independent reviewers, each told to break the change from a different angle, find within minutes.
+> For a non-trivial CHANGE. Machine it into parts that don't drift; record whether the advisory adversarial pass ran and what it found before claiming it ships. The ritual for taking a restructure from endless oscillation to served==built with zero regressions — adversarial verification catches bugs that a fully green test suite misses.
 
-This skill is the ritual that catches them: cut the change into parts that each touch one surface, check each part's fit before and after, map what else depends on shared state, then have adversaries try to break the whole — and only then gate the ship on evidence.
+Canon: this skill’s §9 Manufacturing Protocol below. End-first specs define the END; §9 governs HOW the change is built.
+
+## When to invoke
+
+Any non-trivial change: refactor, restructure, multi-part build, a risky live flip, or before answering "is it good enough to deploy?". **Skip** a pure design with no code (→ `/council` then `/stress-test`) or a trivial typo/one-liner.
 
 ## Two modes
 
-| Mode | Input | When |
+- **change mode** (default — `single` / `loop`): author-and-build a change from a goal + criteria. This is the §9 ritual below. Pass `args.goal` + `args.criteria`.
+- **assemble mode** (`args.mode="assemble"`, `args.pack="specs/NNN-feature"`): BUILD a pre-authored pack. Orchestrator routes all work via role-based model routing (`coder` / `qa` / `adversary`; the optional `mcp-brain-router` provides these roles) — no hardcoded model names, no re-design.
+
+  **QA requirements and current checks:**
+
+  | Step | Gate | Mechanism | Block |
+  |---|---|---|---|
+  | **0a** | Mechanical pack | `manuf-pack-validate.sh` | Dispatch if INVALID |
+  | **0b** | **Plan gaps (START)** | **`/manuf-design-qa`** → stamp `pack/.qa/design-qa.json` ≥ **A** · workflow checks agent PASS | Any assemble/dispatch if < A (workflow HALT unless PASS; no independent stamp check at assemble start) |
+  | 1…N | Build components | router by tier | RED fit-check |
+  | **N+1** | **Build/runtime QA (END)** | **`/manuf-qa`** → stamp `pack/.qa/manuf-qa.json` ≥ **A** · workflow checks agent PASS; your own merge gate (optional; not shipped) checks recognised pack-scoped commands | Recognised pack-scoped merge/push-to-main commands if < A; workflow HALT unless PASS |
+  | **N+2** | Adversary + pressure | §9.6–9.7 (advisory) | Ship claim (advisory; no forcing hook) |
+  | **N+3** | **Pre-deploy QA (PROD)** | **`/manuf-qa`** `--env=prod` → stamp **A+++** `env=prod` · your own deploy gate (optional; not shipped) checks recognised pack-scoped deploy commands | Recognised pack-scoped prod deploy commands if not A+++ + env=prod; claims remain agent discipline |
+  | **N+4** | Served==built | claim-vgate / ship-verify | Prod "live" claim |
+
+  1. **0a Validate** — `~/.claude/hooks/manuf-pack-validate.sh`.
+  2. **0b Plan QA (HARD START)** — **`/manuf-design-qa`**, then:
+     ```bash
+     bash ~/.claude/hooks/manuf-qa-stamp.sh write design-qa specs/NNN-feature <GRADE>
+     bash ~/.claude/hooks/manuf-qa-stamp.sh check design-qa specs/NNN-feature --min=A
+     ```
+     Workflow `manufacture.js` phase **Plan QA** HALTs unless the QA agent returns PASS after its instructed stamp check. No installed `manuf-design-qa-gate.sh` intercepts independent assemble-start claims/commands; `manuf-design-qa-ok` is not a wired bypass.
+  3. **Implements UI from vendored packs ONLY** — read `specs/NNN/design/*`. Faithful translate.  
+     - **FORBIDDEN:** re-auteur inventively; hand-roll parallel CSS; skip 0b.  
+     - **ALLOWED:** re-fetch same locked handoff if file incomplete.  
+  4. **Dispatches** components via the model router by tier. When spawning an executor, pass paths, not file bodies — the worker Reads them in its own window.
+  5. **Fit-checks** BEFORE/AFTER. RED → HALT. Data-fidelity AFTER: grep dummy/placeholder on prod paths → RED. **UI-fidelity AFTER:** for every UI component, run `ui-board-diff <pack>/design/<board> <built-url> <pack>/.qa/visual/<screen>-compare.png` and inspect the diff PNG before moving to the next component.
+  6. **Build QA (HARD END · pre-merge)** — **`/manuf-qa`** on pack + built app, then:
+     ```bash
+     bash ~/.claude/hooks/manuf-qa-stamp.sh write manuf-qa specs/NNN-feature <GRADE> --env=local
+     bash ~/.claude/hooks/manuf-qa-stamp.sh check manuf-qa specs/NNN-feature --min=A
+     ```
+     Workflow phase **Build QA** HALTs unless the QA agent returns PASS after its instructed stamp check. Installed your own merge gate (optional; not shipped) + `manuf-qa-check.py` require an A stamp for recognised merge and push-to-main commands with packs in scope. Typed human bypass: `manuf-qa-ok`. PR-ready claims are not stamp-gated.
+  7. **§9.6 Adversary + §9.7 Pressure-test.**
+  8. **Pre-deploy QA (HARD PROD)** — **`/manuf-qa --env=prod`** (live SoT probe). Grade must be **A+++**, then:
+     ```bash
+     bash ~/.claude/hooks/manuf-qa-stamp.sh write manuf-qa specs/NNN-feature A+++ --env=prod
+     bash ~/.claude/hooks/manuf-qa-stamp.sh check manuf-qa specs/NNN-feature --min=A+++ --env=prod
+     ```
+     Installed your own deploy gate (optional; not shipped) + `manuf-qa-check.py` require A+++ with env=prod for recognised prod deploy commands with packs in scope. Typed human bypass: `manuf-prod-qa-ok`; the merge bypass does not unlock prod. `manuf-qa-stamp.sh` commit-binds stamps to `git rev-parse HEAD` (any commit after QA invalidates the stamp) and blocks `A`/`A+++` on UI packs without `<pack>/.qa/visual/*.png`. Then §9.8 claim-vgate / ship-verify.
+
+  Author pack first with `manuf-product-design` (ends with `manuf-design-qa` + design-qa stamp before pack PR).
+
+### Named failure modes (do not repeat)
+
+| Symptom | Root cause | Correct fix |
 |---|---|---|
-| **assemble** | a pack at `specs/NNN-feature/` from `/manuf-product-design` | a planned feature; the plan already did Diagnose + Machine |
-| **single** / **loop** | a goal + measurable success criteria | a change without a pack; `loop` retries until it ships or hits the iteration cap |
+| Prod UI ≠ auteur pack | Specs never bound to `design/`; hand-rolled CSS | Vendor mocks into pack; rebuild from pack |
+| Dummy values in production | Fake numbers in contract; no STOP on NEEDS_LIVE_WIRE | Wire SoT; live V-gate; ban dummy tokens |
+| Assemble re-ran auteur and drifted | Wrong assemble step 2 | Implement vendored files only |
 
-Both modes run as a Claude Code **Workflow** (`workflows/manufacture.js`, installed to `~/.claude/workflows/` by `install.sh --harness` / `turiya-skills --harness`). Ask for it by name: *"run the manufacture workflow in assemble mode on specs/003-saved-searches"*, or with `args = { mode:'assemble', pack:'/abs/path/specs/003-saved-searches', cwd:'/abs/repo' }`. For single/loop:
+## The ritual — run every step, in order (§9.6 is advisory)
 
-```js
-{ mode: 'loop',            // 'single' = one pass; 'loop' = repeat until SHIP or maxIters
-  goal: 'Retry failed webhooks with backoff instead of dropping them',
-  criteria: [
-    { id: 'SC1', check: 'npm test -- webhooks', pass_when: 'exit 0' },
-    { id: 'SC2', check: 'grep -c "drop(" src/webhooks.ts', pass_when: 'prints 0' } ],
-  maxIters: 3, cwd: '/abs/repo' }
-```
+**Inner chant: Diagnose · Machine · Fit-check · Map-couplings · Harden-entries · Adversary · Pressure-test · Gate-the-ship.**
 
-In `loop`, each pass starts from the previous pass's blockers (adversary findings, unmet criteria, pressure-test fixes), so it converges instead of repeating. No Workflow tool in your Claude Code? Run the steps below by hand, in order — the protocol is the point, the script only makes it hard to skip.
+1. **Diagnose** (§9.1) — hypothesis → trace in head → verify against REAL files → propose. Prove any reported gap is REAL before fixing it (phantom-gap guard). Write the diagnosis as each part's FUNCTION line; don't assert it. Get a second opinion on the diagnosis before machining (an advisor tool if you have one, else `delegate(role="adversary")` or a fresh reviewer). Call it again if one step goes red twice.
 
-## Assemble mode — the gates
+2. **Machine into parts** (§9.2) — decompose into parts, each owning ONE surface. Per part write a part-spec: `FUNCTION · BOUNDARY (owns / must-not-touch / must-preserve) · PLACEMENT (file:line)`. Commit per part; never bundle two surfaces.
 
-| Step | Gate | Mechanism | Stops the line if |
-|---|---|---|---|
-| **0a** | Pack is structurally complete | `hooks/manuf-pack-validate.sh`, run as workflow step 1 | INVALID |
-| **0b** | **Plan has no gaps** | `/manuf-design-qa` → stamp `pack/.qa/design-qa.json` | grade < A |
-| 1…N | Build each component | dispatched by its `tier` (cheap→Haiku, code/adversarial→Sonnet, native→in-session) | a fit-check is RED |
-| **N+1** | **Build matches plan** | `/manuf-qa` → stamp `pack/.qa/manuf-qa.json` | grade < A |
-| **N+2** | Adversaries + pressure test | refuter lenses on the real diff | a blocking finding |
-| **N+3** | **Production** — you run this before deploying; the workflow stops at merge | `/manuf-qa --env=prod`, then `manuf-qa-stamp.sh check manuf-qa <pack> --min=A+++ --env=prod` | not A+++ with a live probe |
-| **N+4** | Running = built — you run this after deploying | read the version from the running system | mismatch |
+3. **Fit-check both ends** (§9.3) — per part:
+   - BEFORE: read the real slot (file:line), confirm interfaces/types match the spec. **Probe, don't assume.** reality≠spec → fix the spec first.
+   - AFTER: build clean · own-tests green · FULL suite green (count moves by exactly the tests added) · preservation tests green · **no-drift diff** (confined to the part's files). Failed AFTER stops the line.
 
-Rules for assemble:
-1. **Implement the exported designs only** — read `specs/NNN/design/*` and translate them faithfully. Never re-design, never invent parallel CSS, never skip 0b. If a design file is incomplete, re-export the *same* locked design.
-2. **Pass paths, not file bodies**, to executors — they read the spec in their own context.
-3. **Fit-check BEFORE and AFTER every component.** RED halts the line. AFTER includes a data check: grep for dummy/placeholder values on production paths → RED.
-4. **A red check means the plan is wrong** — halt and fix the pack with `/manuf-product-design`. Assemble never patches the plan.
+4. **Map couplings** (§9.4) — before touching shared state (cache/DB/API/in-memory), table it: `state · SET-by · READ-by(far-off) · breakage-if-not-set`. Make breakage structurally impossible where you can; else name + test the coupling.
 
-Stamps are written by the QA skills and read by the workflow — `hooks/manuf-qa-stamp.sh check <design-qa|manuf-qa> <pack> --min=A`. A grade in chat without a stamp does not open a gate.
+5. **Harden entries** (§9.5) — every branch REJECTS foreign inputs, not just its own (contamination check). Defense-in-depth: ordering AND a per-branch guard — never single-point, the upstream classifier mislabels.
 
-| Symptom | Root cause | Fix |
-|---|---|---|
-| Built UI ≠ the design | specs never bound to `design/`; hand-rolled CSS | export mocks into the pack; rebuild from it |
-| Dummy values in production | fake numbers in the contract; no STOP on `NEEDS_LIVE_WIRE` | wire the real source; ban dummy tokens |
-| Assemble re-generated designs and drifted | wrong step | implement the exported files only |
-
-## The ritual — every step, in order (single/loop mode, and the back half of assemble)
-
-**Diagnose · Machine · Fit-check · Map couplings · Harden entries · Adversary · Pressure-test · Gate the ship.**
-
-1. **Diagnose** — hypothesis → trace the fix in your head → verify against the REAL files → propose. Before fixing a reported gap, prove it is real by reading the code that supposedly has it (a *phantom gap* is a fix for a non-bug).
-
-2. **Machine into parts** — each part owns ONE surface. Per part: `FUNCTION · BOUNDARY (owns / must-not-touch / must-preserve) · PLACEMENT (file:line)`. One commit per part; never bundle two surfaces.
-
-3. **Fit-check both ends** — per part:
-   - BEFORE: read the real slot, confirm interfaces and types match the spec. Reality ≠ spec → fix the spec first.
-   - AFTER: builds clean · its own tests green · FULL suite green, and the test count moved by exactly the tests you added · a diff confined to the part's files. A failed AFTER stops the line.
-
-4. **Map couplings** — before touching shared state (DB, cache, external API, in-memory), table it: `state · SET by · READ by (far-off too) · what breaks if it stops being set`. Make the breakage impossible by structure where you can; otherwise name it and test it.
-
-5. **Harden entries** — every branch REJECTS inputs meant for other branches, not just accepts its own. Two layers: ordering AND a per-branch guard — an upstream classifier will mislabel something eventually.
-
-6. **Adversarial-verify** — the load-bearing step. Run N reviewers, each with a different lens, reading the REAL code and trying to break it. **Pick lenses by how this change can fail**, not N copies of "review this". Use cheaper models for the reviewers (`/delegate`); a **different model family** as one reviewer catches what your own family shares as a blind spot.
+6. **Adversarial-verify** (§9.6 — THE LOAD-BEARING STEP, advisory). Spawn a `Workflow` with N diverse-lens refuters reading the REAL code. The adversarial pass should use a different provider than the author; it stays advisory. **Pick lenses by how the change can FAIL**, not redundant copies. Template:
 
    ```js
-   // Workflow script — adapt the lenses to the change
+   // Workflow script — adapt lenses to the change
    const SCHEMA = { type:'object', additionalProperties:false, properties:{
      lens:{type:'string'}, breaks:{type:'boolean'},
      findings:{type:'array', items:{type:'object', additionalProperties:false, properties:{
@@ -87,42 +98,60 @@ Stamps are written by the QA skills and read by the workflow — `hooks/manuf-qa
      summary:{type:'string'} }, required:['lens','breaks','findings','summary'] }
    const base = `Adversarially review <CHANGE> in <REPO>. Diff: git diff <BASE>.
    Read the real code (file:line). Find a CONCRETE way it breaks: file:line + reproducing input.
-   Default skeptical. breaks=false only if you genuinely cannot.`
-   const lenses = [ /* choose the ones that fit */
-     {key:'mutation',  prompt:`${base}\nLENS=MUTATION: does it change state the live path later reads?`},
+   Default skeptical. breaks=false only if you genuinely can't.`
+   const lenses = [ /* choose: */
+     {key:'mutation',  prompt:`${base}\nLENS=MUTATION/PURITY: does it mutate state the live path later reads?`},
      {key:'exception', prompt:`${base}\nLENS=EXCEPTION-SAFETY: can a throw escape into the live path? can the catch itself throw?`},
-     {key:'control',   prompt:`${base}\nLENS=CONTROL-FLOW: does it change WHEN or WHETHER a live step runs? ordering, finally, early return?`},
-     {key:'coupling',  prompt:`${base}\nLENS=COUPLING: does it break a far-off reader of shared state (a cache or DB key)?`},
-     {key:'overclose', prompt:`${base}\nLENS=FOREIGN-INPUT: can an input meant for another branch reach this one through a mislabel?`},
-     {key:'api-real',  prompt:`${base}\nLENS=API-SEMANTICS: does the external API ACTUALLY do what the code assumes? (the thing tests mock)`},
+     {key:'control',   prompt:`${base}\nLENS=CONTROL-FLOW: does it change WHEN/WHETHER a live step runs? ordering, finally, early-return?`},
+     {key:'coupling',  prompt:`${base}\nLENS=COUPLING: does it break a far-off reader of shared state (cache/DB key)?`},
+     {key:'foreign-input', prompt:`${base}\nLENS=FOREIGN-INPUT: can an input meant for another branch reach this one via a mislabel (e.g. a complaint classified as a survey reply)?`},
+     {key:'api-real',  prompt:`${base}\nLENS=API-SEMANTICS: does the external API ACTUALLY do what the code assumes? (verify against docs/behavior, the thing tests mock)`},
    ]
-   const v = await parallel(lenses.map(l => () => agent(l.prompt, {label:`refute:${l.key}`, schema:SCHEMA, model:'sonnet'})))
-   return { verdict: v.filter(Boolean).every(x=>!x.breaks)?'HOLDS':'HAS A HOLE',
+   // Route every adversarial lens to a different provider than the author (e.g. via the router's adversary role), not a same-provider native agent()
+   // Add lenses: {key:'board-drift', prompt:'Compare rendered UI against design/ boards via ui-board-diff PNGs'} and {key:'real-sot', prompt:'Verify zero dummy/mock fallbacks on prod paths'}
+   const v = await parallel(lenses.map(l => () => agent(`Call mcp__brain-router__delegate with role="adversary", mode="agentic", tools="read":\n${l.prompt}`, {agentType:'delegate-runner', schema:SCHEMA})))
+   return { verdict: lenses.length > 0 && v.length === lenses.length && v.every(x=>x?.breaks === false && Array.isArray(x.findings))?'HOLDS':'HAS A HOLE',
             findings: v.filter(Boolean).flatMap(x=>x.findings||[]) }
    ```
 
-   **Triage honestly:** real → fix it, add a guard (a test or check that fails if it returns), re-verify with the exact attack · false positive → say why, with evidence · **cannot be decided from code** (external runtime) → tell the user, with a live-check recipe. Never assert it is fine.
+   **Triage honestly:** real → fix + add a G-guard + re-verify with the exact attack named; false-positive → say why with evidence; **unverifiable-from-code (external runtime) → FLAG to the user with a live-check recipe, never assert.** Run a real Workflow pass, not prose — no hook forces this; the pass exists because it catches what mocked tests can't.
 
-7. **Pressure-test** — run `/stress-test` on the assembled change. Iterate until the single best reason it fails is a tradeoff you chose and wrote down.
+7. **Pressure-test** (§9.7) — run `/stress-test` 4Q+1Q on the assembled change. Iterate until the single best reason it fails is an explicit written tradeoff.
 
-8. **Gate the ship** — only after the QA stamps pass their floors. Then prove the running system is the code you built: read the version from the health endpoint or the running container, not from git on your disk. "Works with fixtures" is not a merge gate and not a deploy gate.
+8. **Gate the ship** (§9.8) — get a second opinion first. An advisor sign-off from the author's own provider is a consistency check, not the adversarial pass. Gate **only after** assemble-mode steps 0b + N+1 (`manuf-design-qa` + `manuf-qa`) have passed their grade floors. Then: served==built via claim-vgate; read running container commit; Branch→PR→Merge→Deploy from main.  
+   **Merge gate:** `manuf-qa` grade ≥ A (staging/local with evidence).  
+   **Deploy/prod requirement:** stamp **A+++** + `env=prod`; installed your own deploy gate (optional; not shipped) checks recognised deploy commands with packs in scope (see assemble step 8). If prod probe impossible → FLAG user + do not stamp env=prod; never silent.  
+   "Works with fixtures" ≠ merge/deploy.
+
+## Eat the dog food
+
+This protocol should be applied to itself: if the change is to your own tooling or gates, §9.6 still applies.
 
 ## Examples
 
-- **"Split the pricing code into one module"** → one part-spec per surface, fit-check before and after each with a no-drift commit, map the shared cache keys, adversarial lenses on each switch-over, then prove the running version.
-- **"Is the nightly payment-retry job safe to deploy?"** → the `api-real` lens asks "does the payment provider actually retry a card when sent this status, or does it create a second charge?" That cannot be decided from code → tell the user, with a one-off check against the provider's sandbox, instead of shipping it as proven.
-- **"Add an auto-archive branch for out-of-office replies"** → harden entries: can a real customer email that happens to say "I'm away" reach the archive branch? Ordering AND an exact-match guard, then the foreign-input lens before going live.
+- **"Restructure the resolver into one module"** → machine into N part-specs (one surface each), per-part fit-check before+after + no-drift commit, coupling-map the cache state, adversarial-verify each live flip, served==built.
+- **"Is the off-hours reopen job good enough to deploy?"** → the adversarial-verify lens `api-real` asks "does the chat vendor's `status:'reopened'` call ACTUALLY reopen a resolved conversation?" — unverifiable from code → FLAG to the user with a live-check recipe, don't ship as proven.
+- **"Add a survey-reply close branch"** → harden-entries: contamination-test the branch (can a complaint phrased as a survey reply reach the positive-close?), defense-in-depth (ordering AND per-branch exact-match guard), then the foreign-input adversarial lens before the live flip.
 
 ## Troubleshooting
 
-- **A reviewer found a "bug" that is not real.** Reproduce its `repro` against the actual code. False positive → say why and move on; fixing phantom findings is its own anti-pattern.
-- **A finding cannot be verified from code.** Flag it with an exact live check and a signal to watch. Do not claim either way.
-- **The full test count moved by more than the tests you added.** Something else moved — a regression or a shared-fixture leak. Stop and find it before the next part.
+- **Ship-claim discipline.** Before claiming a risky change shipped, report whether the advisory §9.6 adversarial Workflow pass ran and what it found. If it ran, fix real findings; prose ("I verified") is not evidence that it ran.
+- **The adversarial pass found a "bug" that isn't real.** Triage: reproduce its `repro` against the actual code. False-positive → state why with evidence and move on; don't fix phantom findings (that's its own anti-pattern).
+- **A finding is unverifiable from code (external API/runtime).** Don't assert it works OR that it's fine — FLAG to the user with an exact live-check recipe + a monitor signal. A third-party reopen/state-change API is the canonical case.
+- **Full suite count moved by more than the tests I added.** Something else moved — a real regression or a shared-fixture bleed. Stop the line (§9.3 AFTER), find it before the next part.
 
 ## Related
 
-- `/manuf-product-design` — writes the pack assemble builds
-- `/manuf-design-qa` (plan QA, before assemble) · `/manuf-qa` (build QA, before merge and before prod)
-- `/delegate` — cheaper models for executors and reviewers · `/stress-test` · `/council` · `/spec`
-- `hooks/manuf-pack-validate.sh` · `hooks/manuf-qa-stamp.sh` · `hooks/claim-vgate.sh` (blocks "deployed" claims with no evidence)
-- `workflows/manufacture.js` — the protocol as a Workflow script
+- `manuf-product-design` (plan half — taste → auteur → vendor → HLD/LLD)
+- **`manuf-design-qa`** (plan gaps — HARD assemble step 0b + pack PR gate)
+- **`manuf-qa`** (build/runtime — HARD pre-merge + pre-deploy)
+- `auteur` (`references/frontend-taste.md`, `references/react-animation.md` — UI pipeline; assemble never invents design)
+- If your project has a brand kit: logos already in pack `design/brand/` from product-design; assemble embeds those files, never redraws the emblem
+- This skill’s §9 Manufacturing Protocol (canon)
+- `/stress-test` (§9.7) · `/council` · `/spec`
+- `hooks/manuf-pack-validate.sh` · `hooks/manuf-qa-stamp.sh`
+- your own merge gate (optional; not shipped) (pack-scoped merge ≥A) · your own deploy gate (optional; not shipped) (pack-scoped prod ≥A+++ env=prod); no independent design-QA start gate
+- `hooks/claim-vgate.sh` (deploy claims)
+- `workflows/manufacture.js` (assemble phases: Plan QA → … → Build QA → Adversary → Gate)
+
+> **Domain auto-load (consolidated skills):** When a part touches React/UI (`.tsx`/`.jsx`/`.css`), coder reads `~/.claude/skills/auteur/references/react-animation-hard-rules.md` (+ your brand-kit reference on branded repos). When a part touches LLM calls, coder reads `~/.claude/skills/usage/references/llm-cost-hygiene.md`.

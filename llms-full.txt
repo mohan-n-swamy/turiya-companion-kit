@@ -16,10 +16,10 @@ license: "MIT"
 keywords: [claude-code, claude-skills, agent-skills, ai-agents, agent-harness, product-management, software-engineering, productivity, prompt-engineering, workflows]
 capabilities:
   - "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates)."
-  - "11 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
+  - "14 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
   - "Nine drop-in safety and quality hooks (`hooks/careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
 when_to_use:
-  - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`)."
+  - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, `pdf-tools`, and `slack`)."
   - "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification."
 inputs_required:
   - "CLAUDE_CONFIG_DIR: Target harness directory where `./install.sh` links skills and hooks"
@@ -31,7 +31,7 @@ quickstart:
 
 # Turiya Companion Kit — Production AI Skills & Harness Gates — Machine-Readable Agent Guide
 
-The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).
+The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, `pdf-tools`, and `slack`).
 
 <problem_patterns>
 Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification.
@@ -40,7 +40,7 @@ Most prompt collections fail on real operational software because they lack bloc
 <architecture_map>
 Key modules and entry points in this repository:
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
-  - `skills/2026-wave/`: 11 late-2026 operational, lean, investigation, and open-source publishing skills
+  - `skills/2026-wave/`: 14 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
 </architecture_map>
@@ -51,7 +51,7 @@ Every organization-specific value enters through `.env` (copied from `.env.examp
 
 <adaptation_playbook>
 When a human asks an AI coding agent to deploy or adapt `turiya-companion-kit` into their stack:
-  1. Run `./install.sh` to wire core skills, or symlink individual folders from `skills/2026-wave/` into `~/.agents/skills/`.
+  1. Run `./install.sh` to wire core skills, or run `./install.sh --update` to refresh them after an upgrade.
 </adaptation_playbook>
 
 <reference_docs>
@@ -84,7 +84,7 @@ Read this file first before modifying `turiya-companion-kit`.
 
 ## Purpose
 
-The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).
+The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, `pdf-tools`, and `slack`).
 
 ## Commands
 
@@ -97,7 +97,7 @@ bash scripts/leak-sweep.sh
 ## Module Map
 
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
-  - `skills/2026-wave/`: 11 late-2026 operational, lean, investigation, and open-source publishing skills
+  - `skills/2026-wave/`: 14 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
 
@@ -114,7 +114,7 @@ bash scripts/leak-sweep.sh
 
 # Product Requirements Document — Turiya Companion Kit — Production AI Skills & Harness Gates
 
-The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).
+The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, `pdf-tools`, and `slack`).
 
 ## 1. Problem
 
@@ -130,7 +130,7 @@ Most prompt collections fail on real operational software because they lack bloc
 ## 3. Core Capabilities
 
 - Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates).
-- 11 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`.
+- 14 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`.
 - Nine drop-in safety and quality hooks (`hooks/careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`).
 
 ## 4. Configurable Inputs
@@ -192,7 +192,7 @@ Inbound webhooks persist raw payloads before processing, outbound writes carry i
 
 # High-Level Design (HLD) — Turiya Companion Kit — Production AI Skills & Harness Gates
 
-The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, and `oss-publish`).
+The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, `pdf-tools`, and `slack`).
 
 ## 1. System Topology
 
@@ -234,7 +234,7 @@ This document defines the module responsibilities, environment contract, and ope
 | Path | Responsibility |
 |---|---|
 | `skills/core/` | Foundational skills referenced in *Same Starting Line* |
-| `skills/2026-wave/` | 11 late-2026 operational, lean, investigation, and open-source publishing skills |
+| `skills/2026-wave/` | 14 late-2026 operational, lean, investigation, and open-source publishing skills |
 | `hooks/` | PreToolUse and Stop shell gates |
 | `install.sh & scripts/leak-sweep.sh` | Idempotent installer and secret/PII scanner |
 
@@ -246,7 +246,7 @@ This document defines the module responsibilities, environment contract, and ope
 
 ## 3. Extension Recipe
 
-1. Run `./install.sh` to wire core skills, or symlink individual folders from `skills/2026-wave/` into `~/.agents/skills/`.
+1. Run `./install.sh` to wire core skills, or run `./install.sh --update` to refresh them after an upgrade.
 
 ## 4. Operations Runbook
 

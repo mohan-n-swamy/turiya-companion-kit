@@ -7,7 +7,7 @@ This document defines the module responsibilities, environment contract, and ope
 | Path | Responsibility |
 |---|---|
 | `skills/core/` | Foundational skills referenced in *Same Starting Line* |
-| `skills/2026-wave/` | 11 late-2026 operational, lean, investigation, and open-source publishing skills |
+| `skills/2026-wave/` | 14 late-2026 operational, lean, investigation, and open-source publishing skills |
 | `hooks/` | PreToolUse and Stop shell gates |
 | `install.sh & scripts/leak-sweep.sh` | Idempotent installer and secret/PII scanner |
 
@@ -19,7 +19,7 @@ This document defines the module responsibilities, environment contract, and ope
 
 ## 3. Extension Recipe
 
-1. Run `./install.sh` to wire core skills, or symlink individual folders from `skills/2026-wave/` into `~/.agents/skills/`.
+1. Run `./install.sh` to wire core skills, or run `./install.sh --update` to refresh them after an upgrade.
 
 ## 4. Operations Runbook
 

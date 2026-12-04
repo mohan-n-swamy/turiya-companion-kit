@@ -9,7 +9,7 @@ Code reads it and does three things no reader has to do:
 
 - **It finds the gaps that follow from the map alone.** An element nobody brings. An element brought and never used. A missing screen. Master data with no keeper, no capture surface or no life. A measure with no definition or no keeper of its threshold. A stage with no time lines. An upload nobody checks. A main entity with no dossier. A hand-off with no receiver. A subject of the eleven left open. A person whose flow has a break. An answer left open. On a big product most gaps are of this kind, and code finds all of them, every time.
 - **It makes every output.** The boxes, each person's flow, the charts, the user stories, the screen list, the master data list, the must-not list, a checklist per person, the hand-offs in each stage and the readers matrix. None is written by hand, so none can disagree with the map.
-- **It cuts the map into briefs and runs the readers.** Grok walks each brief and Claude attacks, with every quote matched by code.
+- **It cuts the map into briefs and runs the readers.** One provider walks each brief and a different one attacks, with every quote matched by code.
 
 Readers are kept for what needs reading: whether an answer really answers its question, the nine lines of a step sheet, and the five words.
 
@@ -27,10 +27,10 @@ python3 tools/walkrun.py briefs  <spec>          cut the map into briefs (--chec
 python3 tools/walkrun.py run     <spec> round-1  walk and attack every brief [--only <brief> ...] [--jobs N] [--claude-walks]
 python3 tools/walkrun.py collect <spec> round-1  check the round, print the counts, add the round to walk/counts.json
 
-python3 ~/.claude/scripts/walk-check.py <spec>   is the walk done?
+python3 ~/.claude/skills/product-walk/tools/walk-check.py <spec>   is the walk done?
 ```
 
-`walkrun.py` needs the python that has `mcp_brain_router` (for Grok) and the `claude` command (for Claude).
+`walkrun.py` needs the `claude` command (for Claude) and, for the second reader, a command of your choice in `WALK_SECOND_PROVIDER_CMD` that reads a prompt on stdin and prints one answer (the second reader; the runner discards any result where one provider made both reads, so without that command a run cannot complete).
 
 **One round, in order:** `walkmap.py check` and fix what code found · `walkrun.py briefs` · `walkrun.py run` · `walkrun.py collect` · sort what stood (`walk.md` section 7) and change the map · `walkmap.py build`. Then the next round. A stopped run is started again with the same command: finished briefs are kept.
 
@@ -112,7 +112,7 @@ Every id is a string. Every list may be empty. A name used in two places must be
 - `{"held": "not needed", "reason": "..."}` is an answer. "Not needed" with no reason is open.
 - A plain string is taken as the text of an answer with no source.
 
-**New since 2026-11-25.** Each is a gap, counted in W2, when it is missing. Each takes `{"held": "not needed", "reason": "..."}` where it is an answer, so a small feature pays one line. Gap numbers are those of the 2026-11-24 list from Tvastra.
+**New since 2026-11-25.** Each is a gap, counted in W2, when it is missing. Each takes `{"held": "not needed", "reason": "..."}` where it is an answer, so a small feature pays one line. Gap numbers are those of the 2026-11-24 list from a real product.
 
 | Field | What it needs | Gap |
 |---|---|---|
@@ -128,7 +128,7 @@ Every id is a string. Every list may be empty. A name used in two places must be
 | `entities[]` | `id`, `name`, `screen`, four `homes` (`history`, `issues`, `documents`, `compliance`) and `sees`. Each home takes "not needed" with a reason. An entity may list more homes under its own keys: each needs an answer, and the dossier section of `screens.md` prints every home listed. May be empty only if `dossier` is "not needed". | 6 |
 | `boxes[].out[]` | Each item has `to` or `to_box`. | 8 |
 
-Gaps 3 and 14 came from the second provider and from the lead session, not from Mohan's words.
+Gaps 3 and 14 came from the second provider and from the lead session, not from the user's words.
 
 **Version 2: the edge and the event list.** Top-level lists, all optional so old maps load. Each check is in `CHECKS` in `tools/walkmap.py` with its source; a gap from one starts with `[id]`. A map with neither list pays one gap, `[Y-E]`, not one per box.
 
@@ -205,11 +205,11 @@ An event's response has an effect: its box has an `out`, or `keeps` a master ent
 ## 5. Limits
 
 - A slice leaves checks out. Its count is printed, and the walk is not done while a slice is set. The checks of the stages outside it have not been made, so a clean check on a slice says nothing about them.
-- A single box longer than about 80,000 characters cannot be attacked by Grok whole or in parts. Cut the box smaller in the map.
+- A single box longer than about 80,000 characters cannot be attacked by the second provider whole or in parts. Cut the box smaller in the map.
 - Code cannot tell whether an answer is true. It can tell that an answer is missing, has no source, or quotes words the PRD does not hold.
 - The readers judge the map's words, not the product in use. The checks against the world in `walk.md` section 8 are for that.
-- First run on real models on 2026-11-23, on one small map of two boxes: Grok walked, Claude attacked, one made-up quote was caught. It has not yet run on a product-sized map.
-- Two of four dry runs of the skill's text that day were stopped by the rig's own read gate and tested nothing. The other two walked a case each, by hand, before the map was the default.
-- Not known: all 14 gaps behind the 2026-11-25 changes come from one large product (Tvastra). Whether a small one-sitting walk has them is not known.
+- First run on real models on 2026-11-23, on one small map of two boxes: one provider walked, Claude attacked, one made-up quote was caught. It has not yet run on a product-sized map.
+- Two of four dry runs of the skill's text that day were stopped by the author's own tooling and tested nothing. The other two walked a case each, by hand, before the map was the default.
+- Not known: all 14 gaps behind the 2026-11-25 changes come from one large product (a real product). Whether a small one-sitting walk has them is not known.
 - Not known: none of the new checks has run on a real product map.
 - Tested on a second product on 2026-11-25 (`walk.md` section 12): one stage of an IT asset tool, 179 gaps, about 70 true. The false alarms are closed by the system keeper, the measure with no threshold, the shared sheet and the slice. Still not known: how the tools do on a product that is not a record-and-workflow tool run by a small staff.

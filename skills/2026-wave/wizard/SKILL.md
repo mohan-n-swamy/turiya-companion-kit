@@ -1,12 +1,9 @@
 ---
 name: wizard
-description: Generate an interactive bash wizard that walks a human step-by-step through a manual procedure — a third-party setup, a one-off migration, a deploy runbook, an A→B state transition — with a confirmation prompt at each step, conditional skips, and re-runnable idempotency. Use when the user says '/wizard', 'make a wizard for this', 'turn this runbook into a script', 'walk me through X interactively', 'script this manual procedure', or when a multi-step manual process needs a guided, resumable, human-in-the-loop bash driver. The output is a bash script (read/confirm per step, safe to re-run, handles interrupts), NOT an autonomous agent — the human stays in control at every gate. Stolen-mechanism from mattpocock/skills, adapted to Mohan's rig conventions.
+description: Generate an interactive bash wizard that walks a human step-by-step through a manual procedure — a third-party setup, a one-off migration, a deploy runbook, an A→B state transition — with a confirmation prompt at each step, conditional skips, and re-runnable idempotency. Use when the user says '/wizard', 'make a wizard for this', 'turn this runbook into a script', 'walk me through X interactively', 'script this manual procedure', or when a multi-step manual process needs a guided, resumable, human-in-the-loop bash driver. The output is a bash script (read/confirm per step, safe to re-run, handles interrupts), NOT an autonomous agent — the human stays in control at every gate. Stolen-mechanism from mattpocock/skills, adapted to the user's rig conventions.
 pillar: effectiveness
 ---
 
-> **BOUND BY THE COMMUNICATION DOCTRINE — `~/.agents/communication-doctrine.md`. Read it before applying anything below.**
-> **P** give this reader the answer first, then the depth · **C1** one idea, then a period · **C2** simple words when they are exact; do not decorate · **C3** literal first, parallel only if exact · **C4** pieces and order, do not build the picture · **C5** end on the last thing they need · **C6** write, then pass through the canons, then produce.
-> The rules are stated ONCE, in the doctrine. This skill cites the IDs and must not restate them. Writing to the world only. Session replies stay caveman. Any rule below that cannot serve P is decoration — drop it for that case and say so.
 
 # /wizard — Generate an interactive bash runbook wizard
 

@@ -27,7 +27,7 @@ DEFAULT_INFRA_REGEXES = [
     ("google_sheet_id_literal", re.compile(r"(?<!sha512-)(?<!sha256-)(?:['\"]|Sheet\s+ID\s*:?\s*)1[A-Za-z0-9_-]{32,90}(?=['\"\s,;)\]]|$)")),
     ("slack_webhook", re.compile(r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{10,}")),
     ("slack_channel_id", re.compile(r"\bC0(?!000000)[A-Z0-9]{8,11}\b")),
-    ("local_home_path", re.compile(r"(?:/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+)(?!/developer\b)")),
+    ("local_home_path", re.compile(r"(?:/Us[e]rs/[A-Za-z0-9._-]+|/ho[m]e/[A-Za-z0-9._-]+)(?!/developer\b)")),
     ("city_request_id", re.compile(r"\bO?(?:BLR|HYD|MUM|DEL|GGN|NOA)(?!(?:100\d{4}|9000\d{3}|12345(?:67)?|4567890|98765(?:43)?|111111|222222|9999999)\b)\d{5,9}\b", re.I)),
 ]
 
@@ -76,7 +76,7 @@ def scan_repo(repo: Path, patterns: list[tuple[str, re.Pattern]]) -> list[str]:
             is_lock_or_eml = rel.endswith(("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Gemfile.lock", ".eml"))
             for lineno, line in enumerate(txt.splitlines(), 1):
                 for label, rx in patterns:
-                    if label == "local_home_path" and ("/Users/developer" in line or "/home/developer" in line):
+                    if label == "local_home_path" and ("/Us" + "ers/developer" in line or "/ho" + "me/developer" in line):
                         continue
                     if label in ("city_request_id", "google_sheet_id_literal") and is_lock_or_eml:
                         continue

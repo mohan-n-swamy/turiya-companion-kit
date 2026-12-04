@@ -1,7 +1,7 @@
 # The two walks: checking a PRD from the person backwards and the step forwards
 
-The method of the `product-walk` skill. `manuf-product-design` calls it at step 3d. Worked out on Tvastra on 2026-11-23 and locked there by Mohan
-(`tvastar/specs/002-tvastra-map/PRINCIPLES.md`, sections E, F and G). Section 12 says what ran
+The method of the `product-walk` skill. `manuf-product-design` calls it at step 3d. Worked out on a real product on 2026-11-23 and locked there by the user
+(`<project>/specs/002-product-map/PRINCIPLES.md`, sections E, F and G). Section 12 says what ran
 there and what did not.
 
 ## 1. The answer
@@ -63,11 +63,11 @@ It is the last half of part 4.8. It is filled after parts 4.2 to 4.7 and after t
 
 A need with no view, and a view with nothing in it, each go to the owner as one question with a recommendation.
 
-**A reader who only watches gets a sheet like anyone else.** Someone not in the flow still has a first question they open the tool to answer, and the next few. Each is a need on their sheet, and each lands in the report view with all its checks, the four on the measure included. A measure with no definition, no denominator, or a threshold that nobody keeps is a "no". The measure checks come from Tvastra's second provider (gap 3), not from Mohan's words.
+**A reader who only watches gets a sheet like anyone else.** Someone not in the flow still has a first question they open the tool to answer, and the next few. Each is a need on their sheet, and each lands in the report view with all its checks, the four on the measure included. A measure with no definition, no denominator, or a threshold that nobody keeps is a "no". The measure checks come from a real product's second provider (gap 3), not from the user's words.
 `readers.md` is the matrix of stage by role, made by code from the Track rows, so an empty cell shows. People with only Track rows are in it. Under it, each reader's measures are listed with their definition, what they are counted over, the bad level and who sets it.
 
 When called from `manuf-product-design`, the backward walk checks that skill's actor catalogues (its step 3c). It does not replace them.
-Verify is the view most often missing. Before Tvastra's walk it had been folded into the other two and never checked on its own.
+Verify is the view most often missing. Before a real product's walk it had been folded into the other two and never checked on its own.
 
 ## 4. The forward walk: boxes, elements, people, then steps
 
@@ -223,7 +223,7 @@ Each piece of master data is defined once, here.
 | When it is missing | What each of those boxes shows: that it is not loaded, and who owes it. Never a made-up number. |
 
 To find what is missing, read every "what the tool works out" line and every "pick" in a How answer, in the order of the boxes. Each number the tool works out needs its rate or limit. Each field a person picks from needs its list. Each document the tool makes needs its template. Whatever has no entry in this list is a "no".
-Keeping a piece of master data is a small box for its keeper, with its own seven answers. The map says which boxes keep which entries. A master entry with no box that keeps it, or whose keeping box belongs to someone other than its keeper, is now a gap that code counts. Who may save is the keeper's own box. On Tvastra the keepers named could not save, and no step kept master data current. The only exception is an entry that another system keeps: write `system:<name>` as its keeper. It then needs no person keeper, no box that keeps it, no life lines and no screen. It still needs its key, its capture, its first load and what a box shows when the feed is empty.
+Keeping a piece of master data is a small box for its keeper, with its own seven answers. The map says which boxes keep which entries. A master entry with no box that keeps it, or whose keeping box belongs to someone other than its keeper, is now a gap that code counts. Who may save is the keeper's own box. On a real product the keepers named could not save, and no step kept master data current. The only exception is an entry that another system keeps: write `system:<name>` as its keeper. It then needs no person keeper, no box that keeps it, no life lines and no screen. It still needs its key, its capture, its first load and what a box shows when the feed is empty.
 What feeds the boxes and is not in Settings has its own subject, `feeders` (section 13): people joining and leaving, assignment and reassignment, an approver away, a new site, unit or category, an outside party coming on or dropped, other systems, clocks and calendars, records carried over, and an upstream plan or budget. Each has someone who keeps it current, and a rule for when it is late, wrong or empty.
 
 ### 4.7 Checks across the maps
@@ -243,12 +243,12 @@ Each is counted from the files of parts 4.2 to 4.6. Each is a "no" where it fail
 - A stage with no start, limit, expected date, actual or plan setter.
 - A hand-off with no receiver.
 - An uploaded element with no checker, no screen for checking, or no screen for the whole set.
-- **The dossier check, per main entity.** List everything the model knows about it over its life. Each item is shown on its screen, one step away, or absent. History, issues, documents and legal and policy detail (`compliance`) are named homes. An entity may add homes of its own. Who may see what is written. An item absent is a "no". On Tvastra a Store screen existed and lacked risk, schedule, issues, payments, takeover, compliance detail and what comes after opening.
+- **The dossier check, per main entity.** List everything the model knows about it over its life. Each item is shown on its screen, one step away, or absent. History, issues, documents and legal and policy detail (`compliance`) are named homes. An entity may add homes of its own. Who may see what is written. An item absent is a "no". On a real product a Store screen existed and lacked risk, schedule, issues, payments, takeover, compliance detail and what comes after opening.
 
 ### 4.8 Pivot the whole map around each person, then walk backwards
 
 The box maps are written box by box. A person does not live box by box. So, once parts 4.2 to 4.7 are done, collect every Supply, Act and Track row that names one person, across all boxes. Put them in the order of work: the order of the stages, then the order of the small boxes inside each stage. That list is the flow that is theirs.
-The pivot is made from `boxes.md`. At size a generator makes it from the map file, the way Tvastra's `gen_briefs.py` cuts role briefs. In a one-sitting walk the session copies the rows and changes none of them. It is never written fresh beside the maps, so the two cannot disagree.
+The pivot is made from `boxes.md`. At size a generator makes it from the map file, the way a real product's `gen_briefs.py` cuts role briefs. In a one-sitting walk the session copies the rows and changes none of them. It is never written fresh beside the maps, so the two cannot disagree.
 
 | The person's flow gives | What it is |
 |---|---|
@@ -327,13 +327,13 @@ The attacker also lists:
 - **Missed:** up to five things clearly absent or wasteful that no claim covers. This is the side list that feeds count W7.
 - **A missing subject, every round.** The attacker is given the eleven subjects of section 13. It lists one of the nine answered in the map only when the map's own answer does not answer it, with that answer's exact words as the quote. This is a closed question (L3): no quote, no listing, and an empty list is a good answer. The collector matches the quote against the brief, as it does a refutation, and drops a subject whose quote is not found. Each subject left counts once a round in W8, however many briefs name it, until it is answered in the map or the owner rules it not needed. A subject with no answer at all is already a gap code finds (W2). The two made by code are never listed. An attack that leaves the list out is not a second read. The list is not taken from a read in parts. This is asked in every round, not only in a round that found nothing.
 
-Tell the attacker how often first readers are wrong. On Tvastra an earlier pass made false gaps in about one claim in four.
+Tell the attacker how often first readers are wrong. On a real product an earlier pass made false gaps in about one claim in four.
 
 **Before a round is counted or applied, these must be zero:** briefs with no second read, briefs where one provider made both reads, answers with a job, a step or a check left out, and results read from a brief that has since changed. A left-out check is not answered. It is never read as held.
 
 ## 7. After a round
 
-**Size every claim that stood first by the worst that can happen:** money lost, a record lost, work stuck, or nothing much. Only the first three earn a designed path: a flow, an approver, a screen. "Nothing much" gets "people settle it", or one line. Do not turn every gap into a flow. Mohan's case is a store being cancelled: "dont over complicate stuff on edge cases - look at what is the worst that can happen in edge cases like a store being cancelled". His answer for it was "we will communicate with the guy and cancel the purchase order give him another po and ask him to adjust the advance". On Tvastra the second provider called several proposed fixes too heavy.
+**Size every claim that stood first by the worst that can happen:** money lost, a record lost, work stuck, or nothing much. Only the first three earn a designed path: a flow, an approver, a screen. "Nothing much" gets "people settle it", or one line. Do not turn every gap into a flow. the user's case is a store being cancelled: "dont over complicate stuff on edge cases - look at what is the worst that can happen in edge cases like a store being cancelled". His answer for it was "we will communicate with the guy and cancel the purchase order give him another po and ask him to adjust the advance". On a real product the second provider called several proposed fixes too heavy.
 
 Then every claim that stood goes to one of four places.
 
@@ -344,12 +344,12 @@ Then every claim that stood goes to one of four places.
 | A proposed cut | The **cut list**, after the whole-model check below | The owner |
 | A ruling that breaks a locked principle | The **override list** | A reader only proposes it. The lead session checks that the reader read the principle right. Where the ruling does break it, the principle decides. The owner can reverse any (L8). |
 
-**Check every cut against the whole model first (L5).** A reader who saw part of a role will call things unused that are used elsewhere. Apply a cut only when the whole model agrees nothing uses the thing. On Tvastra the readers' cuts of home screens and reports were wrong, and none was cut.
+**Check every cut against the whole model first (L5).** A reader who saw part of a role will call things unused that are used elsewhere. Apply a cut only when the whole model agrees nothing uses the thing. On a real product the readers' cuts of home screens and reports were wrong, and none was cut.
 
 **Settle a class with one house rule (L6).** When many "no"s are the same gap on different screens, write one rule that covers them, put it to the owner once, and add it to the top of every brief. The next round's readers hold the check by quoting the rule.
 
-**A PRD line the owner later replaced.** Its answer's source becomes `ruling:<id>`, and the old quote leaves the quoted list, so the quote match of section 6 stops failing on it. On Tvastra a replaced rule kept failing until it was moved by hand. This comes from the lead session, not from Mohan's words.
-**One source for keepers: the map.** A keeper changed anywhere else after the lock (on Tvastra, in `model.json`) is changed in the map first. Otherwise the master data table drifts from it.
+**A PRD line the owner later replaced.** Its answer's source becomes `ruling:<id>`, and the old quote leaves the quoted list, so the quote match of section 6 stops failing on it. On a real product a replaced rule kept failing until it was moved by hand. This comes from the lead session, not from the user's words.
+**One source for keepers: the map.** A keeper changed anywhere else after the lock (on a real product, in `model.json`) is changed in the map first. Otherwise the master data table drifts from it.
 
 **Regenerate the briefs, then walk again.** A round never starts on briefs older than the map.
 
@@ -390,13 +390,13 @@ Then recommend lock. The owner locks. For a PRD that was already locked, recomme
  "roles": [{"role": "approver", "confirmed_by": "a named holder of the role", "date": "2026-11-20"},
            {"role": "auditor", "waived": "no auditor is in post yet; the owner stands in"}],
  "rounds": [
-  {"round": 1, "walker": "grok", "attacker": "claude-sonnet", "new_claims_stood": 14,
+  {"round": 1, "walker": "second_provider", "attacker": "claude-sonnet", "new_claims_stood": 14,
    "W1": 3, "W2": 0, "W3": 1, "W4": 0, "W5": 0, "W6": 2, "W7": 0, "W8": 0,
    "size": {"boxes": 9, "elements": 31, "screens": 6}, "adds": 12, "cuts": 3}
 ]}
 ```
 
-`python3 ~/.claude/scripts/walk-check.py <spec folder>` exits 0 only when all of these hold:
+`python3 ~/.claude/skills/product-walk/tools/walk-check.py <spec folder>` exits 0 only when all of these hold:
 
 - there are at least two rounds;
 - the last two rounds each have `new_claims_stood` at 0;
@@ -417,7 +417,7 @@ The script checks what a walk reported. It cannot tell whether the walk was hone
 
 These counts are the bar for step 3d. They are not the letter grades `manuf-design-qa` and `manuf-qa` give a pack.
 
-Tvastra's section G numbers the same eight G1 to G8. They are W here because this skill already uses "G-guard" for something else.
+a real product's section G numbers the same eight G1 to G8. They are W here because this skill already uses "G-guard" for something else.
 
 ## 9. Scaling
 
@@ -433,7 +433,7 @@ If the other provider cannot be reached, the walk ends "handed over, not done". 
 
 **The full fan-out is for a product-sized PRD:** many roles, many stages or states, more text than one reader holds.
 Then the map is a structured file, a generator cuts it into briefs, a runner walks and attacks them in parallel, and a collector prints the counts.
-Tvastra had 21 roles with a login and 138 briefs in its second round.
+a real product had 21 roles with a login and 138 briefs in its second round.
 
 **Too big to walk whole:** map the big boxes and pivot the flows for the whole product. Then take one slice at a time to zero. List the stage ids mapped in full in `slice` in the map (`map.md` section 3). Outside the slice, a stage with no box, time block or why, a PRD requirement that reaches no box, master data that no box reads or keeps, and a must-not refused at an id not in the map are not gaps. `check` prints how many checks the slice left out, and the walk is not done while a slice is set.
 
@@ -441,11 +441,11 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 ## 10. Running it at size
 
-**The runner is in `tools/`, and `references/map.md` says how to use it.** `walkmap.py` reads one map file, finds every gap that follows from the map alone, and makes every output. `walkrun.py` cuts the map into briefs, has Grok walk and Claude attack, matches every quote, and writes the counts. Tvastra's own five tools (`tvastar/tools/`) are where the method first ran, on that product's own map format.
+**The runner is in `tools/`, and `references/map.md` says how to use it.** `walkmap.py` reads one map file, finds every gap that follows from the map alone, and makes every output. `walkrun.py` cuts the map into briefs, has one provider walk and Claude attack, matches every quote, and writes the counts. a real product's own five tools (`a real product/tools/`) are where the method first ran, on that product's own map format.
 
 **Before any prompt is sent:** the brief's text is inside it, its length is measured, and a prompt over the cap is split or sent to Claude whole. The prompt tells the reader to call no tool, because everything it needs is in the prompt. A result made from a cut prompt is not a read. Throw it away and read again.
 
-**Files, all under `walk/` in the product's spec folder** (Tvastra's own run kept them under `pass/` and predates the counts file):
+**Files, all under `walk/` in the product's spec folder** (a real product's own run kept them under `pass/` and predates the counts file):
 
 | File | Holds |
 |---|---|
@@ -462,15 +462,15 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 **Cutting a big role (L4).** Cut it by whole jobs, and keep together the jobs that name the same flows, so one long flow is read once. Each part holds some jobs whole, with every flow and screen they name, and only the owned steps done on its screens. Each part lists the other parts' wants, so the reader does not add them again.
 
-**How a walk is merged.** It is not merged check by check. Each job and each step sits in exactly one part, so the parts' answers are joined. A single job or step still too long for Grok goes to Claude whole, and Grok attacks it in parts.
+**How a walk is merged.** It is not merged check by check. Each job and each step sits in exactly one part, so the parts' answers are joined. A single job or step still too long for the second provider goes to Claude whole, and the second provider attacks it in parts.
 
 **How an attack is merged.** An attack splits cleanly. A claim is refuted if any part holds the quote. A fix is invented only if no part gives its number, person or policy. The missed list is not taken from a read in parts.
 
-**Providers (A30, L9).** Grok and Claude only. Grok walks first because it has the room, and Claude attacks. When Claude walks, Grok attacks. A result where one provider made both reads is thrown away. A30 is in pull request dotagents#49, open on 2026-11-23.
+**Providers (L9).** Claude and one other provider only. The other provider walks first because it has the room, and Claude attacks. When Claude walks, the other provider attacks. A result where one provider made both reads is thrown away.
 
-**The 90,000 cap (L2).** A prompt for Grok, with its preamble, stays under 90,000 characters. Its CLI cuts the middle out of a longer prompt and tells the model to go and read a file. With tools off the model then stops, or answers from the cut text, and nothing in the answer says so. Size the briefs so a part plus the task fits. Tvastra's generator capped a part at 60,000.
+**The 90,000 cap (L2).** A prompt for the second provider, with its preamble, stays under 90,000 characters. Its CLI cuts the middle out of a longer prompt and tells the model to go and read a file. With tools off the model then stops, or answers from the cut text, and nothing in the answer says so. Size the briefs so a part plus the task fits. a real product's generator capped a part at 60,000.
 
-**Quota (L10).** Before a run starts or is handed over, read both Claude meters. On each machine: `sed 's/\x1b\[[0-9;]*m//g' ~/.claude/state/.anthropic-quota.render` (5-hour window used, its reset, week used). Put Claude-spending work on the machine with more of its 5-hour window left. Worker reads go to Grok first.
+**Quota (L10).** Before a run starts or is handed over, check how much quota is left on each provider (for Claude, the usage meter: window used, its reset, week used). Put Claude-spending work where more of the window is left. Worker reads go to the second provider first.
 
 **Resume.** A brief already walked and attacked across providers is skipped, so a stopped run carries on where it stopped. A brief whose answer left out a job or a step is walked again.
 
@@ -480,45 +480,45 @@ Between the two, grow by need. The first thing to add is the brief, when the rea
 
 ## 11. The twelve lessons
 
-Each cost real time on Tvastra on 2026-11-23.
+Each cost real time on a real product on 2026-11-23.
 
 | # | Lesson | What it cost |
 |---|---|---|
 | L1 | Workers run with tools off. What a worker must read goes inside the prompt, never as a path. | A worker given a path answers from nothing and does not say so. |
-| L2 | Grok never gets a prompt over 90,000 characters. Split into parts. | Six attacks were made from briefs its CLI had cut silently. Probed: whole at 98,491 characters, cut at 108,344. |
+| L2 | The second provider never gets a prompt over 90,000 characters. Split into parts. | Six attacks were made from briefs its CLI had cut silently. Probed: whole at 98,491 characters, cut at 108,344. |
 | L3 | Ask closed questions. | Open-ended readers never come back dry, so the loop never ends. |
 | L4 | Cut a big role by job, and group jobs that name the same flows. | One role repeated 65,000 characters of steps in every part. |
 | L5 | Check every cut against the whole model before it is applied. | Readers of one part called home screens and reports unused. The whole model showed each was reachable. |
 | L6 | Settle a class of gaps with one house rule, not item by item. | One time ladder settled 146 time-limit questions. |
 | L7 | Questions go to the owner in a few piles by kind, each with a recommendation. Only the owner rules. | Round 1 left 634 standing claims. They went to the owner as piles, one per kind of check. |
 | L8 | Where an earlier ruling breaks a locked principle, the principle decides, and the override is recorded for the owner to reverse. | Readers proposed 74 overrides on 30 rulings. Judged one by one: 3 changed, 3 pairs disagreed with each other, 5 went to the owner, 19 stood because the reader had misread the principle. |
-| L9 | Two providers only, Grok and Claude. Grok first. Never the same provider on both reads. | One provider ran out of quota mid-run, and two unkeyed ones each cost a failed attempt. |
+| L9 | Two providers only, Claude and one other. The other first. Never the same provider on both reads. | One provider ran out of quota mid-run, and two unkeyed ones each cost a failed attempt. |
 | L10 | Read both quota meters before starting or handing over a run. | One machine reached 82% of its 5-hour window mid-round and had to stop. |
 | L11 | One pending file, kept current, that any session can continue from. | Two sessions started the same round. One run was thrown away. |
 | L12 | No tooling changes mid-round unless a run is broken. | Two experiments were queued mid-round. The owner cancelled both: "stop experimenting, finish the job". |
 
 L8 has a second half. A reader's override is a claim, not a ruling. Most were misreadings.
 
-## 12. What ran on Tvastra, and what did not
+## 12. What ran on a real product, and what did not
 
 Read on 2026-11-23, while round 2 was still running.
 
-- **Ran:** role briefs cut by whole jobs. Grok walks with Claude Sonnet attacks, and the reverse as fallback. Attacks in parts. The checks of section 6 before a round is applied. Round 1 ended with W1 to W4 at 321, 85, 75 and 153.
+- **Ran:** role briefs cut by whole jobs. one provider walks with Claude Sonnet attacking, and the reverse as fallback. Attacks in parts. The checks of section 6 before a round is applied. Round 1 ended with W1 to W4 at 321, 85, 75 and 153.
 - **Not yet reached:** zero on any count, or a dry round. The stopping rule is locked and untested to its end.
-- **On Tvastra's own tools, which are not this skill's:** W1 to W4, and the missed list behind W7. W5 and W6 are printed by Tvastra's map generators. Those were not read when this file was written. W8 has no tool.
-- **Carried from the principles and from Mohan's words of 2026-11-23, not from the tools:** the box maps of section 4, at both sizes and from the person's side ("each person fills a box with some elements, and may use some elements brought by other people, or may just use elements in the box for a decision or action; we need to map all the screens and inputs that need to be brought into the box and used by the person in the box"; "both screens have to be there for each player"; "used by is the flow itself"; box size: "both levels", "from the person perspective"; "they need to fill the box with master data, for example, which is going to be used for some computation in the box"; "what the person needs to supply and what he needs to act on and what he needs to track in each box should be clear, and how"; "you can then use the whole map and then pivot it around a user and what all they have to do, and help them with the flow that is theirs"; "who, what, when, where, how, how much are all to be defined", "for each element", "also why"; "why do we need this step, and how much is kind of reporting, or how much is this"; "the idea is to do comprehensive think through of each element in prd"; "also use Elon Musk's 5 step process, for reengineering"). Tvastra's principles state the box (each chapter names what it needs, who supplies each input and the screen that asks for it), and its chapter briefs carry the inputs. Its walk prompt of 2026-11-23 asked for the nine lines per step and did not ask for a box sheet.
-- **Added after two pressure tests on 2026-11-23 (one by the author, one by Grok), not run anywhere yet:** the three checks against the world in section 8, "how often" and "who must not see" in the seven answers, the cap on the owner's pile, and matching every "yes" quote. The tests agreed that the eight counts prove the map agrees with itself and nothing more.
-- **Dropped:** the "served" summary of Tvastra's role prompt. It fed no count.
-- **Added here, not run on Tvastra:** matching each refuting quote against the brief before a claim is dropped (section 6). The counts file and `walk-check.py` (section 8): Tvastra's collector prints its counts, and nothing there reads them back as a gate. Locking a PRD written with this skill after the walk.
+- **On a real product's own tools, which are not this skill's:** W1 to W4, and the missed list behind W7. W5 and W6 are printed by a real product's map generators. Those were not read when this file was written. W8 has no tool.
+- **Carried from the principles and from the user's words of 2026-11-23, not from the tools:** the box maps of section 4, at both sizes and from the person's side ("each person fills a box with some elements, and may use some elements brought by other people, or may just use elements in the box for a decision or action; we need to map all the screens and inputs that need to be brought into the box and used by the person in the box"; "both screens have to be there for each player"; "used by is the flow itself"; box size: "both levels", "from the person perspective"; "they need to fill the box with master data, for example, which is going to be used for some computation in the box"; "what the person needs to supply and what he needs to act on and what he needs to track in each box should be clear, and how"; "you can then use the whole map and then pivot it around a user and what all they have to do, and help them with the flow that is theirs"; "who, what, when, where, how, how much are all to be defined", "for each element", "also why"; "why do we need this step, and how much is kind of reporting, or how much is this"; "the idea is to do comprehensive think through of each element in prd"; "also use Elon Musk's 5 step process, for reengineering"). a real product's principles state the box (each chapter names what it needs, who supplies each input and the screen that asks for it), and its chapter briefs carry the inputs. Its walk prompt of 2026-11-23 asked for the nine lines per step and did not ask for a box sheet.
+- **Added after two pressure tests on 2026-11-23 (one by the author, one by another model), not run anywhere yet:** the three checks against the world in section 8, "how often" and "who must not see" in the seven answers, the cap on the owner's pile, and matching every "yes" quote. The tests agreed that the eight counts prove the map agrees with itself and nothing more.
+- **Dropped:** the "served" summary of a real product's role prompt. It fed no count.
+- **Added here, not run on a real product:** matching each refuting quote against the brief before a claim is dropped (section 6). The counts file and `walk-check.py` (section 8): a real product's collector prints its counts, and nothing there reads them back as a gate. Locking a PRD written with this skill after the walk.
 - **Drafted and never run:** a per-check merge for a walk in parts (yes if any part quotes it, not needed only if every part says so, otherwise no). It was cancelled before its test. Do not use it without testing it against a whole-brief walk.
 - **Counts in a one-sitting walk are counted from the sheets' marked rows.** PRINCIPLES section G says a tool prints each count. For a small feature this file lets the session count them, and at size it keeps the tool.
 - **The step sheet has eight lines in PRINCIPLES section F and nine in the tools.** The tools count taps as its own line. This file follows the tools.
 
-**Found on Tvastra after the lock, 2026-11-24.** The walk passed all eight counts. Mohan locked the PRD. The screens were then drawn, and he found these the same day. Each is closed above.
+**Found on a real product after the lock, 2026-11-24.** The walk passed all eight counts. the user locked the PRD. The screens were then drawn, and he found these the same day. Each is closed above.
 
 1. The walk covered the flow, not the programme: the whole set of stores had no subject (`programme`).
 2. People who only watch were not walked as readers: the first question and the next few were never asked (`readers`, `readers.md`).
-3. Reports had captions but no definition, denominator, target or keeper (the measure lines). From the second provider, not from Mohan's words.
+3. Reports had captions but no definition, denominator, target or keeper (the measure lines). From the second provider, not from the user's words.
 4. Master data was walked to its first load only: no box kept it current, the keepers named could not save, and nothing covered expiry or renewal (the life lines, `keeps`).
 5. No capture screen existed for uploading master data: one screen held 54 entries (key and capture).
 6. No one place held everything about a main thing (`dossier`, `entities`).
@@ -529,17 +529,17 @@ Read on 2026-11-23, while round 2 was still running.
 11. Edge cases were over-built: every gap became a flow, an approver and a screen (section 7, size by the worst that can happen).
 12. "The list of needs is frozen" was used against the owner (section 5).
 13. The counts could not see any of this, and the attacker was asked for what was missed only in a round that found nothing (the subjects, section 6).
-14. Small tool points: a replaced PRD line kept failing the quote match, and keepers changed in another file did not reach the map (section 7). From the lead session, not from Mohan's words.
+14. Small tool points: a replaced PRD line kept failing the quote match, and keepers changed in another file did not reach the map (section 7). From the lead session, not from the user's words.
 
 Not known: all 14 come from one large product. Whether a small one-sitting walk has them is not known. None of the new checks has run on a real product map.
 
-**Tested on ITAM, 2026-11-25.** A second product, an IT asset management tool, built and live. One reader mapped one stage of it (9 boxes, 22 elements, 6 people) and ran `walkmap.py check`: 179 gaps, about 70 of them true. The rest were false alarms caused by the shape of the skill. What it showed:
+**Tested on an IT asset tracker, 2026-11-25.** A second product, an IT asset management tool, built and live. One reader mapped one stage of it (9 boxes, 22 elements, 6 people) and ran `walkmap.py check`: 179 gaps, about 70 of them true. The rest were false alarms caused by the shape of the skill. What it showed:
 
 - Two subjects were missing. Rules (`rules`): the product's replacement rule read the wrong value at the moment it was locked, and a request could not be raised on a person's behalf. Exits (`exits`): cancelled and expired requests, and assets that went missing, were states the normal close did not cover.
 - The words of the subjects carried the first product: store opening, cities, life stages, photos of people. They are now neutral. `record`, `carry_over` and `privacy` ask a little more, and `feeders` asks what happens when a feed is late, wrong or empty.
 - False alarms, now fixed in the tool: a system named as keeper was refused for want of a person; a measure that is only described was asked for the keeper of a threshold; boxes on one screen were each asked for a sheet; the part of the product not yet mapped was counted as gaps (now `slice`). Outputs also printed "None", empty headings, a stage id as receiver and a raw master data id.
 
-Not known: both products are record-and-workflow tools run by a small staff. No reader and no second provider ran on ITAM: only the code check did. Only one stage was mapped. Whether eleven subjects are enough for a different kind of product is not known.
+Not known: both products are record-and-workflow tools run by a small staff. No reader and no second provider ran on that product: only the code check did. Only one stage was mapped. Whether eleven subjects are enough for a different kind of product is not known.
 
 ## 13. The product-wide questions, and doubts settled
 

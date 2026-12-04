@@ -25,7 +25,7 @@ Emit:
 ```
 QUARANTINE: <path> — evidence (0-hit grep / superseded-by / canonical-5)
 REWRITE:    <path or wiki page> — OUTDATED-STAMP | CONTRADICTED: <what changes>
-OB-STALE:   <chunk_id> — contradicted claim + correction (≤10)
+INDEX-STALE:   <entry id> — contradicted claim + correction (≤10)
 KEEP:       <path> — why
 ```
 
@@ -56,17 +56,17 @@ the orchestrator verifies citations before writing to disk.
 
 - **Quarantine:** `mkdir -p .rebase-quarantine/<date>/` → `git mv` (or `mv` for untracked) each QUARANTINE
   path, preserving relative structure → write `RESTORE.sh` (one `mv` per line, back to origin).
-- **Wiki (STATE):** rewrite the project's engineering-hub wiki page to the snapshot (HEAD, versions, status,
+- **Wiki (STATE):** rewrite the project's code-workshop wiki page to the snapshot (HEAD, versions, status,
   gotchas), refresh its `## Latest` card, append a `## Path` entry ("rebased to <head>, <date>"), update
-  `wiki/index.md` line, remove wikilinks to quarantined docs. KnowledgeGarden refs: REPORT paths only — never edit
-  the peer vault from here.
-- **OB (INDEX):** `mark_chunk stale` (with reason) on the confirmed OB-STALE list (≤10). No re-capture spree —
+  `wiki/index.md` line, remove wikilinks to quarantined docs. References into other notes vaults: REPORT paths only — never edit
+  a peer vault from here.
+- **Notes index:** mark stale (with reason) the confirmed stale entries (≤10). No re-capture spree —
   the rewritten wiki page is the state; the ingest/compaction chain rebuilds the index.
-- **Global registry merge:** upsert this project's rows into `$engineering_hub/wiki/capability-registry.md`
+- **Global registry merge:** upsert this project's rows into `$CODE_WORKSHOP/wiki/capability-registry.md`
   (create if absent). **Schema + merge rules: `references/registry-schema.md` — read it before merging.**
   Three dedup-keyed sections, each with a *Used in* column: **Capabilities** (by slug; same slug elsewhere →
   append project + mark one impl canonical), **External services** (with *Key held?* yes/no — proven by key
-  NAME in code, never by value), **Keys/env vars** (names only, NEVER values; personal-vs-work `_org` flag;
+  NAME in code, never by value), **Keys/env vars** (names only, NEVER values; personal-vs-work flag;
   shared-key blast-radius flag). Upsert this project's rows only; never touch other projects' rows.
 - **Memory:** update `feedback_*`/`project_*` files citing dead HEADs/versions; refresh their MEMORY.md lines;
   quarantine-list flat-wrong ones for the user rather than deleting.
@@ -78,7 +78,7 @@ the orchestrator verifies citations before writing to disk.
 
 - Snapshot (local/vps HEADs, versions, clean/dirty, safety tag name).
 - **Handover score N/9** + gaps.
-- Generated 5 (paths + stamps) · Quarantined (count + `RESTORE.sh` path) · Wiki page + OB chunk_ids staled ·
+- Generated 5 (paths + stamps) · Quarantined (count + `RESTORE.sh` path) · Wiki page + index entry ids staled ·
   memory files touched.
 - Checks run: `ls docs/` (canonical 5 + exempt only) · dangling-ref grep = 0 · OB re-query (limit 5) shows no
   live-state chunk contradicting snapshot · `git tag` shows the safety tag.
@@ -115,7 +115,7 @@ state; the guard is what notices drift returning.
 **1 — "rebase knowledge for agent-copilot"** (previously rebased; snapshot exists → real run)
 Phase 0 tags `rebase-pre-20260729-1430`, snapshots HEAD `1b61df1`, ext `5.0.28`. Phase 1 → 3 workers via
 brain-router. Phase 2 manifest: 18 QUARANTINE (old release notes, `debug-match.js` 0-hit grep shown),
-6 REWRITE (2 CONTRADICTED, 4 OUTDATED-STAMP), 3 OB-STALE, 5 KEEP. Confirm. Phase 3 writes the 5;
+6 REWRITE (2 CONTRADICTED, 4 OUTDATED-STAMP), 3 INDEX-STALE, 5 KEEP. Confirm. Phase 3 writes the 5;
 CAPABILITIES.md lists 23 use cases (21 live, 2 dead-code → also quarantine candidates); HANDOVER score 7/9
 (`[GAP]` secrets location, DNS). Phase 4 executes; Phase 5 receipt + G-guard offer.
 

@@ -8,9 +8,9 @@
 
 A brief is one life stage (forward walk) or one person (backward walk), whole, with the product's principles and house
 rules on top. A reader gets the brief inside its prompt and nothing else: workers run with tools off.
-Grok walks and Claude attacks, or the other way round. One provider never makes both reads of a brief.
-A prompt for Grok is never over 90,000 characters: its CLI cuts a longer one and says nothing. A brief that does not
-fit goes to Claude to walk, and Grok attacks it in parts.
+One provider walks and a different one attacks, or the other way round. One provider never makes both reads of a brief.
+A prompt for the second provider is never over 90,000 characters: its CLI may cut a longer one and say nothing. A brief that does not
+fit goes to Claude to walk, and the second provider attacks it in parts.
 Every quote is matched against the brief by code. A "yes" whose quote is not in the brief becomes a "no". A refutation
 whose quote is not in the brief does not refute.
 A brief already walked and attacked across providers is skipped, so a stopped run carries on where it stopped.
@@ -19,7 +19,7 @@ What code can count, code counts (tools/walkmap.py): gaps in the map, drafts not
 What needs reading, the readers judge: whether each answer really answers its question, the nine lines, the five words.
 Exit: 0 ok · 1 the round is not fit to count, or a brief failed · 2 usage.
 """
-import concurrent.futures as cf, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile, time
+import concurrent.futures as cf, hashlib, importlib.util, json, os, re, shlex, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -27,8 +27,8 @@ _wm = importlib.util.spec_from_file_location("walkmap", HERE / "walkmap.py")
 walkmap = importlib.util.module_from_spec(_wm)
 _wm.loader.exec_module(walkmap)
 
-GROK_LIMIT = 90000
-LIMIT = 60000          # a brief's own size; with the task and the principles the prompt stays under GROK_LIMIT
+SECOND_PROVIDER_LIMIT = 90000
+LIMIT = 60000          # a brief's own size; with the task and the principles the prompt stays under SECOND_PROVIDER_LIMIT
 VIEW = {"act": ["trigger", "screen", "prefilled", "time_limit", "next"], "verify": ["proof", "claimant", "recourse"],
         "report": ["view", "period_and_date", "drill_down", "audience"]}
 SEVEN, LINES, WORDS = walkmap.SEVEN, walkmap.LINES, walkmap.WORDS
@@ -37,11 +37,19 @@ ALL_SUBJECTS = list(walkmap.SUBJECTS) + ["handoffs (the hand-offs inside a stage
 
 # ------------------------------------------------------------------ the two providers
 
-def grok(prompt):
-    if len(prompt) > GROK_LIMIT:
-        raise RuntimeError(f"configuration: prompt of {len(prompt)} characters is over the {GROK_LIMIT} the Grok CLI passes whole")
-    from mcp_brain_router import backends as B          # the rig's own call, so flags and homes match
-    return B.call_grok("Answer in one message. Do not call any tool: everything you need is in this prompt.\n\n" + prompt, os.environ.get("WALK_GROK_MODEL", "grok-4.5"))["content"]
+def second_provider(prompt):
+    """The second reader: any command that takes the prompt on stdin and prints one answer on stdout.
+    Optional: set WALK_SECOND_PROVIDER_CMD (e.g. "my-llm-cli --no-tools"). Unset, only Claude can read, and a run needs the command or --claude-walks to be of use."""
+    if len(prompt) > SECOND_PROVIDER_LIMIT:
+        raise RuntimeError(f"configuration: prompt of {len(prompt)} characters is over the {SECOND_PROVIDER_LIMIT} the second provider's CLI passes whole")
+    cmd = os.environ.get("WALK_SECOND_PROVIDER_CMD")
+    if not cmd:
+        raise RuntimeError("configuration: set WALK_SECOND_PROVIDER_CMD to a command that reads the prompt on stdin and prints the answer")
+    r = subprocess.run(shlex.split(cmd), input="Answer in one message. Do not call any tool: everything you need is in this prompt.\n\n" + prompt,
+                       capture_output=True, text=True, timeout=900)
+    if r.returncode:
+        raise RuntimeError((r.stderr or r.stdout)[-300:])
+    return r.stdout
 
 
 def claude(prompt):
@@ -55,13 +63,13 @@ def claude(prompt):
 
 
 def providers():
-    fake = os.environ.get("WALK_FAKE")                  # tests only: a python file that defines grok(prompt) and claude(prompt)
+    fake = os.environ.get("WALK_FAKE")                  # tests only: a python file that defines second_provider(prompt) and claude(prompt)
     if fake:
         spec = importlib.util.spec_from_file_location("walk_fake", fake)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return {"grok": mod.grok, "claude": mod.claude}
-    return {"grok": grok, "claude": claude}
+        return {"second_provider": mod.second_provider, "claude": mod.claude}
+    return {"second_provider": second_provider, "claude": claude}
 
 
 # ------------------------------------------------------------------ briefs
@@ -292,12 +300,12 @@ def attack(P, head, walker, cl, brief_text):
     """The second read, by the provider that did not walk. Returns (provider, verdict, errors, parts).
     A refutation is a quote from the brief, so a long brief is attacked part by part: a claim is refuted if any part holds
     the quote; a fix is invented only if every part says so; the missed list is not taken from a read in parts."""
-    chain = [(n, P[n]) for n in ("claude", "grok") if n != walker]
+    chain = [(n, P[n]) for n in ("claude", "second_provider") if n != walker]
     task, need = attack_task(head, [say(c) for c in cl]), ["refuted", "invented", "missed", "missing_subjects"]
-    if chain[0][0] != "grok" or len(task) + len(brief_text) + 300 <= GROK_LIMIT:
+    if chain[0][0] != "second_provider" or len(task) + len(brief_text) + 300 <= SECOND_PROVIDER_LIMIT:
         return (*ask(chain, task + "\n\nTHE BRIEF:\n" + brief_text, need), 1)
     fixed = len(json.dumps({k: v for k, v in json.loads(brief_text).items() if not isinstance(v, list)}, ensure_ascii=False, indent=1))
-    ps = split(brief_text, GROK_LIMIT - len(task) - fixed - 5000)
+    ps = split(brief_text, SECOND_PROVIDER_LIMIT - len(task) - fixed - 5000)
     note = "\n\nThe brief is long and comes in parts; this is part {i} of {n}. Refute a claim only with a quote from this part. A claim this part does not answer may be answered by another part: do not list it. List a claim under \"invented\" only if this part does not give the number, person or policy its fix uses. Leave \"missed\" and \"missing_subjects\" empty."
     got = [ask(chain, task + note.format(i=i, n=len(ps)) + f"\n\nTHE BRIEF (part {i} of {len(ps)}):\n" + p, need) for i, p in enumerate(ps, 1)]
     errs = [e for _, _, er in got for e in er]
@@ -323,7 +331,7 @@ def one(P, walk, rnd, name, head, claude_walks):
         return name, "kept"
     t0, stage = time.time(), name.startswith("stage-")
     task = (stage_task if stage else person_task)(head)
-    order = ["claude", "grok"] if claude_walks or len(task) + len(brief_text) + 300 > GROK_LIMIT else ["grok", "claude"]
+    order = ["claude", "second_provider"] if claude_walks or len(task) + len(brief_text) + 300 > SECOND_PROVIDER_LIMIT else ["second_provider", "claude"]
     if old.get("walker") and "walk" in old:
         wb, r, werr = old["walker"], old["walk"], []
     else:

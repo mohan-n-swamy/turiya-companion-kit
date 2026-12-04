@@ -1,18 +1,19 @@
 ---
 name: manuf-design-qa
+pillar: truth
 description: |
-  Plan-side QA for a manuf-product-design pack BEFORE assemble or merge of the pack PR. Reads PRD, PR-FAQ, TASTE-BRIEF, the exported design/, ui-flow, architecture (HLD), lld, components, risks, verification, manifest. Finds gaps in the plan itself: missing screens, design not cited in HLD/LLD, components that don't implement mocks, dummy data without STOP, incomplete journeys, incoherent DAG, verification recipes missing design/data checks. Use when: "/manuf-design-qa", "QA the design pack", "gaps in the plan", "is the pack ready to assemble", "design pack review", after product-design before `/manufacture assemble`. SKIP WHEN: code already built (use manuf-qa) or no pack yet.
+  Plan-side QA for a manuf-product-design pack BEFORE assemble or merge of the pack PR. Reads PRD, PR-FAQ, TASTE-BRIEF, auteur design/, ui-flow, architecture (HLD), lld, components, risks, verification, manifest. Finds gaps in the plan itself: missing screens, design not cited in HLD/LLD, components that don't implement mocks, dummy data without STOP, incomplete journeys, incoherent DAG, verification recipes missing design/data checks. Use when: "/manuf-design-qa", "QA the design pack", "gaps in the plan", "is the pack ready to assemble", "design pack review", after product-design before `/manufacture assemble`. SKIP WHEN: code already built (use manuf-qa) or no pack yet.
 ---
+
 
 # /manuf-design-qa — plan gaps in the manuf pack (pre-assemble)
 
-## What this is for
-
-A pack can pass the structural validator and still have holes: a journey with no screen, an architecture that never cites the design, a component that builds UI nobody drew. Those holes become improvised code at assemble time. This skill reads the whole pack and grades the plan itself, before anything is built. `manufacture assemble` will not start below grade A.
-
 > **Plan-side** complement to `manuf-qa` (build/runtime). Answers: **is the pack complete and coherent enough that assemble cannot invent UI or dummy data?** Mechanical structure is `manuf-pack-validate.sh`; this is judgment on **gaps in the plan itself**.
 
-**Progressive load:** gap tables → [`references/gap-checks.md`](references/gap-checks.md). Output/stamp/rubric → [`references/output-and-grades.md`](references/output-and-grades.md).
+**Progressive load:** gap tables → [`references/gap-checks.md`](references/gap-checks.md). Output/stamp/rubric → [`references/output-and-grades.md`](references/output-and-grades.md).  
+*2026-08-02 steal-ladder: tiered loader (LifeOS progressive-disclosure pattern).*
+
+**Install location:** `~/.claude/skills/manuf-design-qa/`.
 
 ## When manufacture/product-design must call this
 
@@ -25,7 +26,7 @@ A pack can pass the structural validator and still have holes: a journey with no
 ## Input
 
 - Pack path: `specs/NNN-feature/`
-- Optional: earlier packs in the same repo, for the seam check (gap check 6)
+- Optional: prior pack id for multi-pack coherence (`lint-pack-coherence.py`)
 
 ## Procedure (order fixed)
 
@@ -36,6 +37,14 @@ bash ~/.claude/hooks/manuf-pack-validate.sh specs/NNN-feature
 ```
 
 INVALID → overall **F**; list errors; stop (do not grade softer layers as PASS).
+
+If `specs/NNN-feature/walk/map.json` exists, also run:
+
+```bash
+python3 ~/.claude/skills/product-walk/tools/walk-check.py specs/NNN-feature
+```
+
+Non-zero exit (open product-walk counts > 0) → cap grade at **C** until walked to zero.
 
 ### 1–6. Gap checks
 
@@ -63,4 +72,4 @@ Stamp: `specs/NNN-feature/.qa/design-qa.json`. Assemble HALTs without ≥ A.
 ## Related
 
 - `manuf-product-design` · `manufacture` · `manuf-qa`  
-- `hooks/manuf-pack-validate.sh` · `hooks/manuf-qa-stamp.sh` · `workflows/manufacture.js` (reads the stamp at assemble start)
+- `hooks/manuf-pack-validate.sh` · `manuf-qa-stamp.sh` · `manuf-design-qa-gate.sh`
