@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# pdf — local PDF chores over Ghostscript. No uploads, no accounts, no watermark.
+# Motivation lifted via steal-ladder 2026-08-31 from ihatepdf.cv and
+# github.com/cu-sanjay/iHatePDF (client-side, privacy-first PDF tools);
+# implementation is original, Ghostscript-only. Attribution: MIT (iHatePDF).
+set -euo pipefail
+
+die() { echo "pdf: $*" >&2; exit 2; }
+
+inputs=()
+trap 'exit 143' TERM; trap 'exit 130' INT
+
+cmd="${1:-}"; shift || true
+
+same_file() {  # same_file OUT IN... — refuse to write over an input (gs truncates it before reading)
+  local o i; o=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"); shift
+  for i in "$@"; do [ "$o" = "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$i")" ] && return 0; done
+  return 1
+}
+
+case "$cmd" in
+  merge)  # pdf merge out.pdf in1.pdf in2.pdf ...
+    out="${1:-}"; shift || die "merge needs an output and at least 2 inputs"
+    [ $# -ge 2 ] || die "merge needs at least 2 input PDFs"
+    inputs=("$@")
+    same_file "$out" "$@" && die "output $out is also an input; write to a new file"
+    gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile="$out" "$@"
+    ;;
+  split)  # pdf split in.pdf out.pdf FIRST LAST   (1-based, inclusive)
+    in="${1:-}"; out="${2:-}"; first="${3:-}"; last="${4:-}"
+    [ -n "$in" ] && [ -n "$out" ] && [ -n "$first" ] && [ -n "$last" ] \
+      || die "split needs: in.pdf out.pdf FIRST LAST"
+    [[ "$first" =~ ^[1-9][0-9]*$ && "$last" =~ ^[1-9][0-9]*$ ]] && [ "$first" -le "$last" ] \
+      || die "split requires positive integers with FIRST <= LAST (got $first..$last)"
+    inputs=("$in")
+    same_file "$out" "$in" && die "output $out is also the input; write to a new file"
+    gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dFirstPage="$first" -dLastPage="$last" -sOutputFile="$out" "$in"
+    ;;
+  compress)  # pdf compress in.pdf out.pdf [screen|ebook|printer]  (default ebook)
+    in="${1:-}"; out="${2:-}"; level="${3:-ebook}"
+    [ -n "$in" ] && [ -n "$out" ] || die "compress needs: in.pdf out.pdf [level]"
+    inputs=("$in")
+    same_file "$out" "$in" && die "output $out is also the input; write to a new file"
+    case "$level" in screen|ebook|printer) ;; *) die "level must be screen|ebook|printer" ;; esac
+    gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dPDFSETTINGS="/$level" -sOutputFile="$out" "$in"
+    ;;
+  *) die "usage: pdf merge out.pdf in1.pdf in2.pdf... | pdf split in.pdf out.pdf FIRST LAST | pdf compress in.pdf out.pdf [screen|ebook|printer]" ;;
+esac
+
+[ -s "$out" ] || die "no output produced"
+echo "pdf: wrote $out ($(stat -f%z "$out" 2>/dev/null || stat -c%s "$out") bytes)"
