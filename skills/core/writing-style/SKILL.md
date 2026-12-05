@@ -172,6 +172,10 @@ A summary tells the reader what the grouped ideas mean together—not just that 
 
 ---
 
+### Processes: draw the shape, not the prose
+
+When a document holds a process whose steps combine inputs (a runbook, an SOP, a setup, a recipe), draw it in its own shape: inputs as rows with amount and unit, each step as a cell spanning the inputs it combines, order left to right, each step's exit condition and duration, one data source for the table and the plain-list / narrow-screen / screen-reader order, hairlines rather than a box per cell, and a one-line key on first use. Prose carries *why*; the table carries *what and when*. Steps that split or reuse an input are named where they happen ("reserve 1/3 → step 4"), never bent into a tree. Credit: the tabular recipe notation (see ATTRIBUTIONS.md).
+
 ## Mechanics
 
 ### Words

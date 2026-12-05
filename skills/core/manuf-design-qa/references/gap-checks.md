@@ -21,6 +21,7 @@ From locked `prd.md` (Impact · Problem · flow · non-goals):
 | Auteur orphan | design/ files not referenced by any ui_screen |
 | Lock #2 | ui-flow.md missing Locked stamp |
 | Data contract | Missing, or only dummy values with no `NEEDS_LIVE_WIRE` |
+| Process shape | A screen or doc showing a process with joins (SOP, setup, runbook, workflow) is numbered prose only, lacks per-step exit condition and duration, separates quantities from steps, or has no single data source that also renders a plain list and screen-reader order |
 
 ### 3. HLD / LLD fidelity to design (plan gaps)
 

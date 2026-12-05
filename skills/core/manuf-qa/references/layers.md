@@ -84,6 +84,7 @@ Beyond fidelity:
 - Mobile: no horizontal scroll on primary screens (`document.documentElement.scrollWidth <= window.innerWidth` at 375px)
 - Browser runtime health: 0 console errors, 0 uncaught pageerrors, 0 failed 4xx/5xx API requests across primary flows
 - frontend-taste dials from TASTE-BRIEF still respected (if you use that optional, unshipped skill)
+- Process surfaces: joins drawn as spanning rows or a flow; each step carries its inputs with units, its exit condition and its duration; table and plain list / mobile / screen-reader order render from one data source; hairlines, not a full cell grid; a key on first use
 
 ### 7. Troubleshoot (only on FAILs)
 

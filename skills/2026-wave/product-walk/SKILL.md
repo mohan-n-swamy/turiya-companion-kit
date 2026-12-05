@@ -125,6 +125,7 @@ The method is the same at every size. What changes is who reads.
 - Words only. No mock-up, schema or code for the product is made by this skill (principle B8).
 - The list of needs is frozen for readers, never the owner. His live words after the lock are a dated revision, walked like any other.
 - Nothing invented. A number, a name or a policy the owner has not given is a question, never map text (principle B7).
+- Every step on the map says when it is done and how long it takes. A step whose exit is unknown is a question for the owner, never a blank. Inputs that split or come back later are named where they happen.
 
 ## Related
 

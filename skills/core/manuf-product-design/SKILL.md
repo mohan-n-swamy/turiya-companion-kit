@@ -117,6 +117,8 @@ The failing pattern this kills: designing architecture off a fuzzy goal, generat
 
    Every flow names the screens that carry it, and a cross-check section proves both directions. Expect the count to grow through consolidation: fifty flows became fifty-nine on the second pass, and the nine were not new scope, they were things nobody had named.
 
+   **Write each flow step with its exit condition and duration, and name the inputs it joins.** A flow that combines inputs is the data a process screen renders from. Any screen that shows that process should draw it in its own shape: inputs as rows with amount and unit, each step as a cell spanning the inputs it combines, order left to right, each step's exit condition and duration, one data source for the table and the plain-list / narrow-screen / screen-reader order, hairlines rather than a box per cell, and a one-line key on first use.
+
    Only once the flows are MECE do you derive entities (3b) and actor catalogues (3c). Order matters: flows say what happens, entities say what it happens to, catalogues say who it happens for. Deriving entities first produces a data model with no verbs.
 
 3b. **ENTITY MODEL + SCENARIO MATRIX (HARD, before any screen is named).** A screen inventory written from the PRD narrative covers the moments the narrative happened to describe. That is recall, not coverage, and its gaps are findable only by someone happening to think of them. Derive the inventory instead. Two artifacts, both in the pack:

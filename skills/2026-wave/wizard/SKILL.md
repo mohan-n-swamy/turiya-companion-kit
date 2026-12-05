@@ -30,6 +30,7 @@ The wizard is a bash script where each step is: **describe → confirm → (opti
 
 1. **Read the procedure** the user provides (markdown steps, a runbook, or dictated). Number the steps.
 2. **Classify each step**: mandatory / optional / conditional; and safe-auto vs must-confirm (destructive, outward-facing, or irreversible → always confirm).
+2b. **Name each step's exit condition and expected duration**; print both before the confirm prompt. A step that reuses an earlier step's output names that step.
 3. **Write the idempotency check per step** — how does the script know this step is already done? (expected file content, required env var set, installed command succeeds). A state-file marker is not a done check.
 4. **Emit the bash script** using the skeleton below. Every destructive step gets a confirm gate + an idempotency guard.
 5. **Do NOT run it.** The wizard is for the human to run. Hand it over, tell them `bash <script>` to start, `bash <script> --status` to check progress.

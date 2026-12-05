@@ -1,7 +1,7 @@
 # turiya-companion-kit — STATUS
 
-**Updated:** 2026-12-04
-**Release:** v0.4.0 — 45 skills (32 core + 13 in `skills/2026-wave/`), 9 hooks, the manufacture workflow, `--update`, per-skill ZIPs for the Claude app. Homebrew: `mohan-n-swamy/tap/turiya-skills`.
+**Updated:** 2026-12-06
+**Release:** v0.4.1 (process tables: draw a process in its own shape) — 45 skills (32 core + 13 in `skills/2026-wave/`), 9 hooks, the manufacture workflow, `--update`, per-skill ZIPs for the Claude app. Homebrew: `mohan-n-swamy/tap/turiya-skills`.
 
 ## Current goal
 

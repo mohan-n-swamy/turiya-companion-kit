@@ -45,6 +45,7 @@ These are third-party or third-party-derived skills the book discusses. They shi
 - **narrate** — the non-blocking narration loop is adapted from [callebtc/sayit](https://github.com/callebtc/sayit), MIT. The app is not vendored.
 - **harness-stripping** — the strip-one-behind-a-flag loop is adapted from [Archive228/loopkit](https://github.com/Archive228/loopkit). License: not verified; the mechanism is re-written, no code is copied.
 - **pdf-tools** — the motive came from [cu-sanjay/iHatePDF](https://github.com/cu-sanjay/iHatePDF), MIT. The implementation (a Ghostscript wrapper) is original.
+- **Process tables** (writing-style, manuf-product-design, manuf-design-qa, manuf-qa, product-walk, wizard) — the idea of drawing a process as rows of inputs with steps spanning what they combine comes from Michael Chu's Tabular Recipe Notation, [Cooking For Engineers](https://www.cookingforengineers.com), 2004. The idea is credited; no content is copied.
 - **Slack workflows** — not shipped here. Install the official Slack plugin (MIT, Slack Technologies) from Claude Code's plugin marketplace instead.
 
 ## Unverified-license rule
