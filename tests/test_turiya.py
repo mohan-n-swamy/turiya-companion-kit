@@ -356,6 +356,130 @@ class Turiya(unittest.TestCase):
         self.run_it("undo", "--yes", kit=kit)
         self.assertEqual(snapshot(self.home), before)
 
+    # ── update ──
+
+    def new_kit(self):
+        """A copy of this kit, set up here, and then given a newer skill, hook and rules text."""
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        self.run_it("--yes", kit=kit)
+        (kit / "skills/core/bluf/SKILL.md").write_text("new bluf")
+        (kit / "skills/core/bluf/extra.md").write_text("new file")
+        (kit / "skills/core/spec/SKILL.md").write_text("new spec")
+        with open(kit / "hooks/claim-vgate.sh", "a") as f:
+            f.write("# a later release\n")
+        (kit / "rules/start.md").write_text("New rules")
+        return kit
+
+    def text(self, rel):
+        return (self.home / rel).read_text(encoding="utf-8")
+
+    def test_update_takes_the_new_version_and_undo_still_restores(self):
+        self.lived_in_home()
+        before = snapshot(self.home)
+        kit = self.new_kit()
+        old, settings = self.text(".claude/skills/bluf/SKILL.md"), (self.home / SETTINGS).read_bytes()
+        preview = self.run_it("update", "--dry-run", kit=kit)
+        was = snapshot(self.home)
+        out = self.run_it("update", "--yes", kit=kit)
+        self.assertIn('"Done" with no test was stopped', out)
+        now = snapshot(self.home)
+        changed = {rel for rel in now if now[rel] != was.get(rel) and now[rel][0] != "dir" and not rel.startswith(".turiya/")}
+        self.assertEqual(changed, set(re.findall(r"(?:create|change)  ~/(\S+)", preview)))
+        self.assertEqual(changed, {".claude/skills/bluf/SKILL.md", ".claude/skills/bluf/extra.md", ".claude/skills/spec/SKILL.md",
+                                   ".claude/hooks/claim-vgate.sh", ".claude/CLAUDE.md", ".codex/AGENTS.md"})
+        self.assertEqual((self.home / SETTINGS).read_bytes(), settings)
+        self.assertEqual(self.text(".turiya/previous/.claude/skills/bluf/SKILL.md"), old)
+        self.assertTrue(os.access(self.home / ".claude/hooks/claim-vgate.sh", os.X_OK))
+        doctor = self.run_it("doctor", kit=kit)
+        self.assertIn("All good", doctor)
+        self.assertNotRegex(doctor, "newer|differ|changed after")
+        self.run_it("undo", "--yes", kit=kit)
+        self.assertEqual(snapshot(self.home), before)
+
+    def test_update_writes_nothing_when_there_is_nothing_to_do_or_no_yes(self):
+        self.assertIn("nothing to update", self.run_it("update"))
+        self.assertFalse((self.home / ".turiya").exists())
+        kit = self.new_kit()
+        before = snapshot(self.home, times=True)
+        self.assertIn("Nothing was written", self.run_it("update", "--dry-run", kit=kit))
+        self.assertIn("no terminal", self.run_it("update", code=1, kit=kit))
+        self.assertEqual(snapshot(self.home, times=True), before)
+        self.run_it("update", "--yes", kit=kit)
+        before = snapshot(self.home, times=True)
+        self.assertIn("Nothing to update", self.run_it("update", "--yes", kit=kit))
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_update_keeps_edits_deletions_and_other_settings(self):
+        kit = self.new_kit()
+        self.put(SETTINGS, json.dumps(dict(self.settings(), model="opus")))
+        self.put(".claude/skills/spec/SKILL.md", "my edit")
+        self.put(".claude/skills/bluf/extra.md", "my own file")
+        self.put(".claude/hooks/claim-vgate.sh", "echo mine")
+        shutil.rmtree(self.home / ".claude/skills/council")
+        rules = self.home / ".claude/CLAUDE.md"
+        rules.write_text("Above\n" + rules.read_text(encoding="utf-8") + "Below\n", encoding="utf-8")
+        settings = (self.home / SETTINGS).read_bytes()
+        out = self.run_it("update", "--yes", kit=kit)
+        for kept in ("skills/spec/SKILL.md", "skills/bluf/extra.md", "hooks/claim-vgate.sh"):
+            self.assertIn(f"kept your own ~/.claude/{kept}", out)
+        self.assertEqual(self.text(".claude/skills/spec/SKILL.md"), "my edit")
+        self.assertEqual(self.text(".claude/skills/bluf/extra.md"), "my own file")
+        self.assertEqual(self.text(".claude/hooks/claim-vgate.sh"), "echo mine")
+        self.assertEqual(self.text(".claude/skills/bluf/SKILL.md"), "new bluf")
+        self.assertRegex(self.text(".claude/CLAUDE.md"), r"\AAbove\n<!-- turiya:start.*\nNew rules\n<!-- turiya:end -->\nBelow\n\Z")
+        self.assertFalse((self.home / ".claude/skills/council").exists())
+        self.assertEqual((self.home / SETTINGS).read_bytes(), settings)
+        self.run_it("undo", "--yes", kit=kit)
+        self.assertEqual(self.text(".claude/CLAUDE.md"), "Above\nBelow\n")
+        self.assertEqual(self.settings(), {"model": "opus"})
+        self.assertEqual(self.text(".claude/skills/spec/SKILL.md"), "my edit")
+
+    def test_update_keeps_rules_that_were_reworded_or_taken_out(self):
+        kit = self.new_kit()
+        whole = self.text(".claude/CLAUDE.md")
+        for mine in (whole.replace("Answer first", "Answer last"), "No block here\n"):
+            with self.subTest(mine=mine[:20]):
+                self.put(".claude/CLAUDE.md", mine)
+                self.assertIn("run turiya", self.run_it("update", "--yes", kit=kit))
+                self.assertEqual(self.text(".claude/CLAUDE.md"), mine)
+
+    def test_update_adds_no_piece_and_leaves_dropped_files(self):
+        kit = self.new_kit()
+        self.run_it("remove", "safety-checks", "--yes", kit=kit)
+        (kit / "skills/core/spec/SKILL.md").unlink()
+        out = self.run_it("update", "--yes", kit=kit)
+        self.assertIn("spec/SKILL.md is no longer in the kit", out)
+        self.assertTrue((self.home / ".claude/skills/spec/SKILL.md").exists())
+        self.assertFalse((self.home / ".claude/hooks").exists())
+        self.assertFalse((self.home / SETTINGS).exists())
+
+    def test_update_that_was_cut_short_can_be_finished_or_undone(self):
+        for finish in (True, False):
+            with self.subTest(finish=finish):
+                shutil.rmtree(self.tmp / "kit", ignore_errors=True)
+                before = snapshot(self.home)
+                kit = self.new_kit()
+                module = self.module()
+                module.KIT, module.YES, module.shown = kit, True, 0
+                real = module.write
+                def write(path, data, mode=None):      # the disk fills up at the second file of the person's
+                    if ".turiya" not in Path(path).parts:
+                        module.shown += 1
+                        if module.shown == 2:
+                            raise OSError("no space left")
+                    real(path, data, mode)
+                module.write = write
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(OSError):
+                    module.update()
+                if finish:
+                    self.assertNotIn("Left alone", self.run_it("update", "--yes", kit=kit))
+                    self.assertEqual(self.text(".claude/skills/spec/SKILL.md"), "new spec")
+                    self.assertEqual(self.text(".claude/skills/bluf/extra.md"), "new file")
+                    self.assertIn("All good", self.run_it("doctor", kit=kit))
+                self.run_it("undo", "--yes", kit=kit)
+                self.assertEqual(snapshot(self.home), before)
+
     # ── running hooks ──
 
     def module(self):
@@ -478,6 +602,7 @@ class Turiya(unittest.TestCase):
         self.assertTrue((self.home / ".turiya/backup" / SETTINGS).is_file())
         self.run_it("remove", "safety-checks", "--yes")
         self.assertFalse((self.home / ".turiya/backup" / SETTINGS).exists())
+        self.assertFalse((self.home / ".turiya/previous" / SETTINGS).exists())
         self.assertTrue((self.home / ".turiya/backup/.claude/CLAUDE.md").is_file(), "the rules are still set up")
 
     def test_odd_claude_json_is_not_a_crash(self):

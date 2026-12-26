@@ -5,14 +5,15 @@
   turiya list             every piece, what it does, and whether you can have it today
   turiya tour             five short exercises on a throwaway sample project
   turiya doctor           checks that what turiya set up is still there and working
+  turiya update           takes this kit's newer rules, skills and safety-checks; your own edits stay
   turiya add <piece>      the full card for one piece, and how to get it
   turiya remove <piece>   takes out one piece: rules, skills or safety-checks
   turiya undo             takes out everything and restores your old files
 
-  --dry-run   show what would change and write nothing (setup, remove, undo)
-  --yes       accept the recommended answers and do not wait (setup, remove, undo)
+  --dry-run   show what would change and write nothing (setup, update, remove, undo)
+  --yes       accept the recommended answers and do not wait (setup, update, remove, undo)
 
-After you update the kit, run `turiya` again to take the new version.
+After you get a newer kit, run `turiya update`. To add pieces you do not have yet, run `turiya`.
 turiya sends nothing over the network and collects no usage data.
 """
 import difflib
@@ -148,6 +149,20 @@ def load_state():
     return state
 
 
+def ours(record, data):
+    """True when these are bytes turiya wrote. `was`, the hash of the version being replaced, is in the
+    record only until every file is written, so that a run that was cut short can be finished or undone."""
+    return data is not None and sha(data) in (record["sha"], record.get("was"))
+
+
+def save_copy(kind, rel, data):
+    """Keep a file in ~/.turiya: `backup` is from before turiya, `previous` from before the last change."""
+    path = STATE / kind / rel
+    make_state_folder()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write(path, data)
+
+
 def save_state(state):
     make_state_folder()
     write(STATE / "state.json", json.dumps(state, indent=1).encode())
@@ -233,6 +248,13 @@ def find_block(text):
     return start, end + (text[end:end + 1] == "\n")
 
 
+def block_sha(raw):
+    """A hash of the turiya block alone, so that edits elsewhere in the file do not count. None if it is not there."""
+    text = raw.decode("utf-8")
+    at = find_block(text)
+    return sha(text[at[0]:at[1]].replace("\r\n", "\n").strip().encode("utf-8")) if at else None
+
+
 def add_block(raw):
     text = (raw or b"").decode("utf-8")
     at = find_block(text)
@@ -308,12 +330,7 @@ def consent(question):
     return ask(question, default=False)
 
 
-def plan_setup(cards, state, found):
-    """Ask at most five questions; return (changes, notes, hooks added to settings)."""
-    changes, notes, added = [], [], []
-    names = [t["name"] for t in found]
-    claude = "Claude Code" in names
-
+def queue_into(changes, notes, state):
     def want(piece, rel, new, kind="file", mode=0o644, what=""):
         """Queue one file. Returns False when the person's own version stays instead."""
         old, record = read(rel), state["files"].get(rel)
@@ -321,11 +338,27 @@ def plan_setup(cards, state, found):
             return True
         if old is None and (HOME / rel).is_symlink():
             raise Stop(f"~/{rel} is a link to a file that does not exist. Fix or delete the link first")
-        if kind == "file" and old is not None and not (record and record["sha"] == sha(old)):
+        if kind == "file" and old is not None and not (record and ours(record, old)):
             notes.append(f"kept your own ~/{rel}")
             return False
         changes.append({"piece": piece, "rel": rel, "old": old, "new": new, "kind": kind, "mode": mode, "what": what})
         return True
+
+    return want
+
+
+def skill_files(source):
+    """Where each file of a skill goes, and the kit's copy of it."""
+    return {f".claude/skills/{source.name}/{p.relative_to(source).as_posix()}": p for p in sorted(source.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts}
+
+
+def plan_setup(cards, state, found):
+    """Ask at most five questions; return (changes, notes, hooks added to settings)."""
+    changes, notes, added = [], [], []
+    names = [t["name"] for t in found]
+    claude = "Claude Code" in names
+    want = queue_into(changes, notes, state)
 
     print("\nQuestions (Enter takes the recommended answer)")
     lines = rules_block().count("\n") - 3
@@ -343,10 +376,8 @@ def plan_setup(cards, state, found):
     pack = cards["skills"]["includes"]
     if ask(f"Add {len(pack)} skills?"):
         for name in pack:
-            source = next(KIT.glob(f"skills/*/{name}"))
             folder = f".claude/skills/{name}"
-            files = {f"{folder}/{p.relative_to(source).as_posix()}": p for p in sorted(source.rglob("*"))
-                     if p.is_file() and "__pycache__" not in p.parts}
+            files = skill_files(next(KIT.glob(f"skills/*/{name}")))
             theirs = os.path.lexists(HOME / folder) and not any(rel in state["files"] for rel in files)
             if theirs:
                 if any(read(rel) != p.read_bytes() for rel, p in files.items()):
@@ -400,13 +431,14 @@ def apply(changes, added, state):
         if record is None:
             record = state["files"][c["rel"]] = {"piece": c["piece"], "kind": c["kind"], "orig": sha(c["old"]), "edited": False}
             if c["old"] is not None:
-                backup = STATE / "backup" / c["rel"]
-                make_state_folder()
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                write(backup, c["old"])
-        elif sha(c["old"]) not in (record["sha"], record["orig"]):
-            record["edited"] = True     # the person changed it since; undo must keep their edit
-        record["sha"] = sha(c["new"])
+                save_copy("backup", c["rel"], c["old"])
+        elif c["old"] is not None:
+            save_copy("previous", c["rel"], c["old"])
+            if not ours(record, c["old"]) and sha(c["old"]) != record["orig"]:
+                record["edited"] = True     # the person changed it since; undo must keep their edit
+        record["was"], record["sha"] = sha(c["old"]), sha(c["new"])
+        if c["kind"] == "block":
+            record["block"] = block_sha(c["new"])
         parent = Path(c["rel"]).parent
         for folder in [parent, *parent.parents]:
             if str(folder) != "." and not (HOME / folder).exists() and str(folder) not in state["dirs"]:
@@ -417,6 +449,17 @@ def apply(changes, added, state):
         path = HOME / c["rel"]
         path.parent.mkdir(parents=True, exist_ok=True)
         write(path, c["new"], c["mode"])
+    for record in state["files"].values():
+        record.pop("was", None)
+    save_state(state)
+
+
+def test_changes(changes, state):
+    """Returns True when what was written is right and the done-check still works."""
+    print("\nTest")
+    unread = [c["rel"] for c in changes if read(c["rel"]) != c["new"]]
+    print(f"  Read back {len(changes)} files: " + ("all correct" if not unread else "WRONG: " + ", ".join(unread)))
+    return prove_done_check(state) is not False and not unread
 
 
 def setup(cards):
@@ -448,15 +491,80 @@ def setup(cards):
         return 0
     apply(changes, added, state)
 
-    print("\nTest")
-    unread = [c["rel"] for c in changes if read(c["rel"]) != c["new"]]
-    print(f"  Read back {len(changes)} files: " + ("all correct" if not unread else "WRONG: " + ", ".join(unread)))
-    problem = bool(unread) or prove_done_check(state) is False
+    worked = test_changes(changes, state)
     print("\nWhat was set\n  " + "\n  ".join(f"{cards[p]['name']}" for p in dict.fromkeys(c["piece"] for c in changes)))
     print("\nNext\n  Start a new Claude Code session, so that it reads the changes.\n"
           "  See it work:   turiya tour\n  Check it:      turiya doctor\n"
           "  Change it:     turiya remove rules | skills | safety-checks\n  Undo it all:   turiya undo")
-    return int(problem)
+    return int(not worked)
+
+
+# ── update ────────────────────────────────────────────────────────────────
+
+def plan_update(state):
+    """What this kit has newer for the files turiya set up. Adds no piece and never touches settings.json."""
+    changes, notes, sources = [], [], {}
+    want = queue_into(changes, notes, state)
+    here = [rel for rel in state["files"] if read(rel) is not None]
+    for source in sorted(KIT.glob("skills/*/*")):
+        if any(rel.startswith(f".claude/skills/{source.name}/") for rel in here):
+            sources.update((rel, ("skills", p)) for rel, p in skill_files(source).items())
+    sources.update((f".claude/hooks/{p.name}", ("safety-checks", p)) for p in sorted(KIT.glob("hooks/*.sh"))
+                   if f".claude/hooks/{p.name}" in here)
+
+    for rel, record in state["files"].items():
+        if rel == CAREFUL or record["kind"] == "json":
+            continue
+        if rel not in here and "was" not in record:
+            notes.append(f"~/{rel} is missing. To put it back, run turiya")
+        elif record["kind"] == "file" and rel in here and rel not in sources:
+            notes.append(f"~/{rel} is no longer in the kit, so it stays as it is")
+        elif record["kind"] == "block":
+            now = read(rel) or b""
+            block = block_sha(now)
+            if block is None:
+                notes.append(f"the working rules are not in ~/{rel} any more. To add them again, run turiya")
+            elif block == block_sha(rules_block().encode("utf-8")):
+                continue
+            elif ours(record, now) or block == record.get("block"):
+                want("rules", rel, add_block(now), "block", what="replace the marked block. The rest of the file stays")
+            else:
+                notes.append(f"kept the rules in ~/{rel}, because they may have your own edits. "
+                             "To take the kit's, run turiya")
+    for rel, (piece, p) in sources.items():
+        if rel in here or "was" in state["files"].get(rel, {"was": None}):
+            want(piece, rel, p.read_bytes(), mode=0o755 if os.access(p, os.X_OK) else 0o644)
+    return changes, notes
+
+
+def update():
+    state = load_state()
+    if not state["files"]:
+        print("turiya has not set anything up here yet, so there is nothing to update. To start: turiya")
+        return 0
+    print(f"Comparing what turiya set up with the kit in {KIT}")
+    changes, notes = plan_update(state)
+    if notes:
+        print("\nLeft alone\n  " + "\n  ".join(dict.fromkeys(notes)))
+    if not changes:
+        print("\nNothing to update.")
+        if (KIT / ".git").exists():
+            print(f"To get a newer kit first: git -C {shlex.quote(str(KIT))} pull")
+        return 0
+    print("\nEvery file that will change")
+    show_changes(changes)
+    print("\n  The versions you have now are kept in ~/.turiya/previous. `turiya undo` still restores your files\n"
+          "  from before turiya.")
+    if DRY:
+        print("\nDry run. Nothing was written.")
+        return 0
+    if not consent("\n  Write these changes?"):
+        print("\nNothing was written.")
+        return 0
+    apply(changes, [], state)
+    worked = test_changes(changes, state)
+    print("\nNext\n  Start a new Claude Code session, so that it reads the changes.")
+    return int(not worked)
 
 
 # ── running a hook the way Claude Code does ───────────────────────────────
@@ -530,7 +638,7 @@ def plan_removal(state, pieces):
             continue
         if now is None:
             notes.append(f"~/{rel} is gone already; you deleted it")
-        elif sha(now) == record["sha"] and not record["edited"]:
+        elif ours(record, now) and not record["edited"]:
             old = None
             if record["orig"]:
                 old = (STATE / "backup" / rel).read_bytes()
@@ -598,9 +706,9 @@ def take_out(cards, pieces, everything):
     if state["files"]:
         save_state(state)
         for rel in removed:
-            backup = STATE / "backup" / rel
-            if backup.is_file():
-                backup.unlink()
+            for copy in (STATE / "backup" / rel, STATE / "previous" / rel):
+                if copy.is_file():
+                    copy.unlink()
     else:
         shutil.rmtree(STATE)
     print(f"\nDone. {len(steps)} files put back or removed, and each one was read back to check it.")
@@ -639,7 +747,7 @@ def doctor(cards):
          "Missing: " + ", ".join(f"~/{m}" for m in missing) + ". Run turiya to put them back")
     for rel, record in state["files"].items():
         now = read(rel)
-        if now is not None and record["kind"] == "file" and sha(now) != record["sha"]:
+        if now is not None and record["kind"] == "file" and not ours(record, now):
             note(f"~/{rel} was changed after setup. turiya will keep your version")
         if now is not None and record["kind"] == "block":
             text = now.decode("utf-8")
@@ -649,16 +757,16 @@ def doctor(cards):
                 note(f"the working rules in ~/{rel} differ from the kit's. Run turiya to take the kit's; it asks first")
         if record["piece"] == "safety-checks" and rel.startswith(".claude/hooks/"):
             source = KIT / "hooks" / Path(rel).name
-            if source.is_file() and record["sha"] == sha(now) != sha(source.read_bytes()):
-                note(f"the kit has a newer {source.name}. Run turiya to take it")
+            if source.is_file() and ours(record, now) and now != source.read_bytes():
+                note(f"the kit has a newer {source.name}. Run turiya update to take it")
         if now is not None and (HOME / rel).stat().st_mode & stat.S_IWOTH:
             line(False, f"~/{rel} can be changed by any user of this computer", f"Run: chmod o-w ~/{rel}")
     for name in cards["skills"]["includes"]:
         for source in next(KIT.glob(f"skills/*/{name}")).rglob("*.md"):
             rel = f".claude/skills/{name}/{source.relative_to(next(KIT.glob(f'skills/*/{name}'))).as_posix()}"
             record = state["files"].get(rel)
-            if record and record["sha"] == sha(read(rel)) != sha(source.read_bytes()):
-                note(f"the kit has a newer {name}. Run turiya to take it")
+            if record and ours(record, read(rel)) and read(rel) != source.read_bytes():
+                note(f"the kit has a newer {name}. Run turiya update to take it")
 
     if any(r["piece"] == "safety-checks" for r in state["files"].values()):
         print("\nSafety checks")
@@ -824,7 +932,7 @@ def main(argv):
     words = [a for a in argv if a not in ("--dry-run", "--yes", "--markdown")]
     command, rest = (words[0], words[1:]) if words else ("setup", [])
     needs_piece = command in ("add", "remove")
-    if command not in ("setup", "list", "tour", "doctor", "add", "remove", "undo") or len(rest) != needs_piece:
+    if command not in ("setup", "list", "tour", "doctor", "update", "add", "remove", "undo") or len(rest) != needs_piece:
         print(f"turiya does not know: {' '.join(argv) or command}\n\n{__doc__.strip()}", file=sys.stderr)
         return 2
     cards = load_cards()
@@ -839,6 +947,8 @@ def main(argv):
         return tour(cards)
     if command == "doctor":
         return doctor(cards)
+    if command == "update":
+        return update()
     if command == "add":
         return add(cards, cards[rest[0]])
     if command == "undo" or rest[0] == "setup":

@@ -21,7 +21,7 @@ bash scripts/leak-sweep.sh
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner

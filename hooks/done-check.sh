@@ -67,7 +67,16 @@ ruby php go cargo java javac dotnet swift bash sh make just cmake mvn gradle npm
 yarn docker Rscript terraform bats""".split())
 TESTERS = set("pytest unittest tox nox jest vitest mocha rspec phpunit ctest bats".split())
 MANAGERS = set("npm pnpm yarn bun cargo go deno docker dotnet make just mvn gradle swift terraform".split())
-WRAPPERS = {"time", "env", "sudo", "npx", "uv", "poetry", "pipenv", "bundle", "exec", "run", "command"}
+WRAPPERS = {"time", "sudo", "npx", "uv", "poetry", "pipenv", "bundle", "exec", "run"}
+# Wrappers with options of their own: (options that stand alone, options that take a value).
+# Any other option, such as command -v or --help, means that nothing we can name is run.
+WRAPPER_OPTIONS = {
+    "env": (set("i v --ignore-environment --debug --block-signal --default-signal --ignore-signal".split()),
+            set("u C P a --unset --chdir --argv0".split())),
+    "timeout": (set("f p v --foreground --preserve-status --verbose".split()), set("k s --kill-after --signal".split())),
+    "nice": (set(), {"n", "--adjustment"}),
+    "command": ({"p"}, set()),
+}
 NOT_A_CHECK = {"install", "add", "i", "ci", "get", "init", "pip", "fmt"}
 ASKS_ONLY = {"--version", "--help", "-version"}        # anywhere in the command
 ASKS_IF_ALONE = {"-v", "-V", "-h", "help"}             # elsewhere -v usually means "verbose"
@@ -98,9 +107,33 @@ def commands(line):
             part += match.group()
 
 
+def unwrap(words):
+    """The words after the first one and its own options, or [] when it runs nothing we can name."""
+    name, words = words[0], words[1:]
+    if name not in WRAPPER_OPTIONS:
+        return words
+    alone, valued = WRAPPER_OPTIONS[name]
+    while words and words[0].startswith("-"):
+        word, words = words[0], words[1:]
+        if word == "--":
+            break
+        if (name == "env" and word == "-") or (name == "nice" and re.fullmatch(r"-[-+]?\d+", word)):
+            continue                           # env - is env -i; nice -5 is nice -n 5
+        option, attached, _ = word.partition("=") if word.startswith("--") else (word[1:2], word[2:], "")
+        while option in alone and attached and not word.startswith("--"):
+            option, attached = attached[0], attached[1:]     # -iu NAME is -i -u NAME
+        if option in valued:
+            words = words if attached else words[1:]
+        elif option not in alone:
+            return []
+    if name == "timeout":                      # its first plain word is the time limit
+        return words[1:] if words and re.fullmatch(r"[\d.]+[smhd]?|\$.+", words[0]) else []
+    return words
+
+
 def runs_something(words):
-    while words and (words[0] in WRAPPERS or re.match(r"\w+=", words[0])):
-        words = words[1:]
+    while words and (words[0] in WRAPPERS or words[0] in WRAPPER_OPTIONS or re.match(r"\w+=", words[0])):
+        words = unwrap(words)
     if not words:
         return False
     first, args = words[0], words[1:]

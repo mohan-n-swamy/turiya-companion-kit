@@ -137,12 +137,20 @@ done_case "a claim inside a blockquote is ignored"   0 $'The ticket says:\n> fix
 for cmd in 'echo "step one; pytest"' "grep -E 'a|make' notes.txt" 'ls # && pytest' $'cat > n.txt <<EOF\npytest\nEOF' \
   'node -v' 'python3 --version' 'go version' 'pytest --help' 'make -h' 'ruff -V' 'npm --prefix web install' \
   'python3 -c "print(1)"' 'python3 -Ic "print(1)"' 'bash -lc "echo pytest"' 'node -e "1"' 'python3 -m json.tool package.json' 'python3 -m pip install x' \
-  'curl -s http://localhost' './install.sh --hooks' 'bash install.sh' 'sh -c "echo pytest"'; do
+  'curl -s http://localhost' './install.sh --hooks' 'bash install.sh' 'sh -c "echo pytest"' \
+  'timeout 60 echo pytest' 'env -u FOO echo ok' 'env -u pytest echo ok' 'env -u pytest' 'env -i' 'env --unset pytest ls' 'env FOO=pytest echo ok' \
+  'env --help pytest' 'timeout -k 5 60 echo pytest' 'timeout -s pytest 60 ls' 'timeout pytest' 'timeout echo pytest' 'timeout - pytest' \
+  'nice -n 10 echo pytest' 'nice -n pytest' 'command -v pytest' 'command -pV pytest' 'command echo pytest' \
+  'env -u FOO timeout 60 nice -n 5 echo pytest' 'timeout 60 bash -c "echo pytest"' 'env -u FOO npm install x'; do
   done_case "not a check: ${cmd//$'\n'/ }"            2 "Done." edit "run:$cmd"
 done
 # And commands that are.
 for cmd in 'pytest -v' 'go test -v ./...' 'pytest -k add' 'npm run build' 'bash -n install.sh' 'bash -c "cd app && pytest -q"' 'bash -lc "pytest -q"' 'node --check app.js' \
-  'python3 -B -m pytest 2>&1 | tail -3' './turiya tour' 'FOO="a b" pytest -q' 'docker compose run app pytest'; do
+  'python3 -B -m pytest 2>&1 | tail -3' './turiya tour' 'FOO="a b" pytest -q' 'docker compose run app pytest' \
+  'env -u CLAUDE_CONFIG_DIR bash tests/selftest.sh' 'env -i pytest' 'env - PATH=/bin pytest' 'env -iu FOO A=1 B="x y" pytest' 'env -uFOO pytest' \
+  'env --unset=FOO --chdir app -- pytest' 'env FOO=1 pytest' 'timeout 60 pytest' 'timeout -k 5 1.5m pytest' 'timeout -k5s --signal=KILL --foreground 60s pytest' \
+  'timeout --kill-after 5 "$LIMIT" npm test' 'nice pytest' 'nice -n 10 make test' 'nice -n -5 pytest' 'nice -10 pytest' 'nice --adjustment=5 pytest' \
+  'command pytest -q' 'command -p python3 -m pytest' 'cd app && env -u FOO timeout -k 5 60 nice -n 5 command pytest | tail -3'; do
   done_case "a check: $cmd"                           0 "Done." edit "run:$cmd"
 done
 

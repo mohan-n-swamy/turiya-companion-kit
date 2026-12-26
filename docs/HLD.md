@@ -31,6 +31,7 @@ Setup first works out every change in memory, so `--dry-run` and the preview sho
 | Bundle POSIX shell hooks alongside Markdown skills | Skills guide model behavior while hooks enforce hard boundaries deterministically. | Prompt-only instructions with zero runtime enforcement |
 | `turiya` merges `settings.json` after a preview and a yes | Hooks that wait for hand-pasted JSON stay switched off for most new people | Printing the JSON only (still what `install.sh` does) |
 | Undo compares each file with what setup wrote | An untouched file gets its exact old bytes back; a file edited since loses only our lines | Always copying the backup over, which would lose later edits |
+| `turiya update` keeps every edited file and leaves `settings.json` alone | An update should not cost anyone their own work, or switch on something new | Overwriting with the kit's version, or merging texts line by line |
 | Organize new skills in `skills/2026-wave/` | Preserves stable paths for book readers while exposing the newest Dec 2026 workflows. | Breaking book chapter URLs |
 
 ## 3. Data Flow and Failure Boundaries
