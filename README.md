@@ -52,13 +52,20 @@ The setup does six things, in this order:
 | **Executive Assistant - Turiya version** (`assistant`) | Will read your mail, calendar and chats, and write what matters into your own notes | Any | coming via turiya add |
 | **Idea-to-Product Workflow - Turiya version** (`manuf`) | Will take a product from idea to checked release, one stage at a time | Build | coming via turiya add |
 | **Personal AI Memory - Turiya version** (`memory`) | Will let your AI search your own notes and show where each answer came from | Full | coming via turiya add |
-| **Corporate Training Tracker and Dashboard - Turiya version** (`gurukul`) | Will track courses, learners, trainers, scores and reminders in one place | Work app | coming via turiya add |
+| **Corporate Training Tracker and Dashboard - Turiya version** (`training`) | Will track courses, learners, trainers, scores and reminders in one place | Work app | coming via turiya add |
 
 This table comes from the cards in [`catalog/`](catalog/), and a test fails if the two differ.
 
 ### What you cannot copy
 
-You get the same machinery and habits as the author. You do not get his notes, mail, contacts, logins or paid plans, or any employer's systems. Tools made by other people are installed from their own source. Results grow as you add your own notes and rules.
+You get the same machinery and habits as the author. You do not get:
+
+- his notes, mail, memory contents, contacts or family data
+- his logins or paid plans; you bring your own
+- any employer's systems or data
+- scheduled jobs that only make sense for his accounts or machines
+
+Tools made by other people are installed from their own source. Results grow as you add your own notes and rules.
 
 ## The book
 

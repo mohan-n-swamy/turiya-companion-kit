@@ -88,5 +88,5 @@ The Start level is in: rules, 12 skills, 4 checks, tour, doctor and undo. The Bu
 
 ## Next actions
 
-- [ ] Review and lock this page | owner: Mohan | due: 2027-01-05 | proof: `Locked:` line added here
-- [ ] Try the Homebrew install on a clean Mac and a clean Linux machine | owner: Mohan | due: 2027-01-12 | proof: commands and exit codes in the portfolio ledger
+- [ ] Review and lock this page | owner: Maintainer | due: 2027-01-05 | proof: `Locked:` line added here
+- [ ] Try the Homebrew install on a clean Mac and a clean Linux machine | owner: Maintainer | due: 2027-01-12 | proof: commands and exit codes in the portfolio ledger

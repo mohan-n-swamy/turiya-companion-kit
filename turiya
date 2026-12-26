@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -108,18 +109,47 @@ def write(path, data, mode=None):
         raise
 
 
+def check_state_folder():
+    """turiya writes and deletes inside ~/.turiya, so neither it nor anything in it may be a link."""
+    links = [STATE] if STATE.is_symlink() else [p for p in STATE.rglob("*") if p.is_symlink()]
+    if links:
+        raise Stop(f"{links[0]} is a link. turiya will not read, write or delete through it; remove the link first")
+
+
+def make_state_folder():
+    STATE.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(STATE, 0o700)      # also when the folder was there already
+
+
+def inside_home(rel):
+    """A path relative to HOME that cannot climb out of it."""
+    if not isinstance(rel, str):
+        return False
+    path = Path(rel)
+    return bool(path.parts) and not path.is_absolute() and ".." not in path.parts
+
+
 def load_state():
+    check_state_folder()
     path = STATE / "state.json"
     if not path.exists():
         return {"version": 1, "files": {}, "dirs": [], "hooks": []}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        state = json.loads(path.read_text(encoding="utf-8"))
     except ValueError:
         raise Stop(f"{path} cannot be read. Your backups are in {STATE / 'backup'}")
+    keys = {"piece", "kind", "orig", "sha", "edited"}
+    if not (isinstance(state, dict) and isinstance(state.get("files"), dict)
+            and isinstance(state.get("dirs"), list) and isinstance(state.get("hooks"), list)
+            and all(inside_home(rel) and isinstance(r, dict) and keys <= set(r) for rel, r in state["files"].items())
+            and all(inside_home(folder) for folder in state["dirs"])
+            and all(isinstance(pair, list) and len(pair) == 2 for pair in state["hooks"])):
+        raise Stop(f"{path} is not a list turiya wrote, so nothing was changed. Your backups are in {STATE / 'backup'}")
+    return state
 
 
 def save_state(state):
-    STATE.mkdir(mode=0o700, exist_ok=True)
+    make_state_folder()
     write(STATE / "state.json", json.dumps(state, indent=1).encode())
 
 
@@ -156,7 +186,8 @@ def handlers(settings, event):
 
 
 def wired(settings, hook):
-    return any(f"/{hook['file']}" in str(h.get("command", "")) for h in handlers(settings, hook["event"]))
+    script = re.compile("/" + re.escape(hook["file"]) + r"(?![\w.~-])")     # not done-check.sh.bak or .disabled
+    return any(script.search(str(h.get("command", ""))) for h in handlers(settings, hook["event"]))
 
 
 def wire(raw, hooks):
@@ -228,9 +259,10 @@ def tools():
     """AI tools on this computer. Login is judged by whether a login file exists; it is never opened,
     except ~/.claude.json, where only the presence of an account entry is looked at."""
     try:
-        account = "oauthAccount" in json.loads(read(".claude.json") or b"{}")
-    except ValueError:
-        account = False
+        parsed = json.loads(read(".claude.json") or b"{}")
+    except (ValueError, OSError, UnicodeError):
+        parsed = None
+    account = isinstance(parsed, dict) and "oauthAccount" in parsed
     env = os.environ
     found = []
     for name, binary, folder, login, rules in (
@@ -334,10 +366,12 @@ def plan_setup(cards, state, found):
     ready = [h for h in chosen
              if want("safety-checks", f".claude/hooks/{h['file']}", (KIT / "hooks" / h["file"]).read_bytes(),
                      mode=0o755, what=h["does"])]
+    installer = KIT / "install.sh"
+    command = shlex.quote(str(installer)) if installer.is_file() else "turiya-skills"
     for h in chosen:
         if h not in ready:
-            notes.append(f"{h['file']} differs from the kit's, so it was not switched on. To take the kit's hooks: "
-                         "turiya-skills --hooks-only --update, then turiya")
+            notes.append(f"{h['file']} differs from the kit's, so it was not switched on. To take the kit's hooks "
+                         f"(this replaces your copies): {command} --hooks-only --update, then turiya")
     raw = read(SETTINGS)
     new, added = wire(raw, ready)
     if added:
@@ -367,7 +401,7 @@ def apply(changes, added, state):
             record = state["files"][c["rel"]] = {"piece": c["piece"], "kind": c["kind"], "orig": sha(c["old"]), "edited": False}
             if c["old"] is not None:
                 backup = STATE / "backup" / c["rel"]
-                STATE.mkdir(mode=0o700, exist_ok=True)
+                make_state_folder()
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 write(backup, c["old"])
         elif sha(c["old"]) not in (record["sha"], record["orig"]):
@@ -417,7 +451,7 @@ def setup(cards):
     print("\nTest")
     unread = [c["rel"] for c in changes if read(c["rel"]) != c["new"]]
     print(f"  Read back {len(changes)} files: " + ("all correct" if not unread else "WRONG: " + ", ".join(unread)))
-    problem = bool(unread) or prove_done_check() is False
+    problem = bool(unread) or prove_done_check(state) is False
     print("\nWhat was set\n  " + "\n  ".join(f"{cards[p]['name']}" for p in dict.fromkeys(c["piece"] for c in changes)))
     print("\nNext\n  Start a new Claude Code session, so that it reads the changes.\n"
           "  See it work:   turiya tour\n  Check it:      turiya doctor\n"
@@ -445,10 +479,12 @@ def transcript(folder, *events):
     return str(path)
 
 
-def run_hook(command, payload, home=HOME):
-    """Returns (stopped, first line of the reason)."""
-    done = subprocess.run(["bash", "-c", command], input=json.dumps(payload), stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL, universal_newlines=True, timeout=30, env=dict(os.environ, HOME=str(home)))
+def run_hook(script, payload, home):
+    """Returns (stopped, first line of the reason). The script path is one argument, never shell text."""
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+    env["HOME"] = str(home)
+    done = subprocess.run(["bash", str(script)], input=json.dumps(payload), stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, universal_newlines=True, timeout=30, env=env)
     reason = ""
     if done.stdout.strip():
         reason = json.loads(done.stdout)["reason"].strip().splitlines()[0]
@@ -459,20 +495,26 @@ EDIT = ("tool", "Edit", {"file_path": "price.py"})
 TEST = ("tool", "Bash", {"command": "python3 -m unittest"})
 
 
-def prove_done_check():
-    """Run the check that settings.json really points to. None when it is not switched on."""
-    commands = [h["command"] for h in handlers(parse_settings(read(SETTINGS)), "Stop")
-                if "/done-check.sh" in str(h.get("command", ""))]
-    if not commands:
+def prove_done_check(state):
+    """Run the done-check that turiya switched on. Nothing else that settings.json names is ever run.
+    None when turiya's done-check is not on."""
+    name = "done-check.sh"
+    if ["Stop", name] not in state["hooks"] or not any(
+            h.get("command") == hook_command(name) for h in handlers(parse_settings(read(SETTINGS)), "Stop")):
         return None
-    with tempfile.TemporaryDirectory() as tmp:
-        bad, _ = run_hook(commands[0], {"transcript_path": transcript(tmp, ("user", "fix it"), EDIT, ("ai", "Done."))})
-        good, _ = run_hook(commands[0], {"transcript_path": transcript(
-            tmp, ("user", "fix it"), EDIT, TEST, ("result", False), ("ai", "Done."))})
-    ok = bad and not good
+    script = HOME / ".claude/hooks" / name
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad, _ = run_hook(script, {"transcript_path": transcript(tmp, ("user", "fix it"), EDIT, ("ai", "Done."))}, HOME)
+            good, _ = run_hook(script, {"transcript_path": transcript(
+                tmp, ("user", "fix it"), EDIT, TEST, ("result", False), ("ai", "Done."))}, HOME)
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, subprocess.TimeoutExpired) as err:
+        why = "it took too long" if isinstance(err, subprocess.TimeoutExpired) else "its answer could not be read"
+        print(f"  Ran your installed done-check: {why}")
+        return False
     print(f"  Ran your installed done-check: \"Done\" with no test was {'stopped' if bad else 'NOT STOPPED'}; "
           f"\"Done\" after a passing test was {'STOPPED' if good else 'allowed'}")
-    return ok
+    return bad and not good
 
 
 # ── remove and undo ───────────────────────────────────────────────────────
@@ -499,8 +541,11 @@ def plan_removal(state, pieces):
             notes.append(f"kept ~/{rel}, because you changed it")
         else:
             new = unwire(now, state["hooks"]) if record["kind"] == "json" else cut_block(now)
+            if not new.strip():
+                # A file turiya made is deleted. One that was there before stays, and settings stay valid JSON.
+                new = None if not record["orig"] else b"{}\n" if record["kind"] == "json" else new
             if new != now:
-                steps.append({"rel": rel, "old": now, "new": new if new.strip() or record["orig"] else None,
+                steps.append({"rel": rel, "old": now, "new": new,
                               "what": "take out only what turiya added, because you changed this file since"})
     return steps, notes
 
@@ -523,7 +568,15 @@ def take_out(cards, pieces, everything):
     if not consent("\n  Go ahead?"):
         print("\nNothing was written.")
         return 0
+    def unchanged(step):
+        if read(step["rel"]) != step["old"]:
+            raise Stop(f"~/{step['rel']} changed after the list above was made, so it was left as it is. "
+                       "Run the same command again to see a new list")
+
     for s in steps:
+        unchanged(s)          # all of them first, so that usually nothing at all is written
+    for s in steps:
+        unchanged(s)          # and each one again, right before it is replaced or deleted
         if s["new"] is None:
             (HOME / s["rel"]).unlink()
         else:
@@ -532,6 +585,7 @@ def take_out(cards, pieces, everything):
     if wrong:
         raise Stop(f"these files did not come back as expected: {', '.join(wrong)}. Your backups are in ~/.turiya/backup")
 
+    removed = [rel for rel, r in state["files"].items() if r["piece"] in pieces]
     state["files"] = {rel: r for rel, r in state["files"].items() if r["piece"] not in pieces}
     if "safety-checks" in pieces:
         state["hooks"] = []
@@ -543,6 +597,10 @@ def take_out(cards, pieces, everything):
         state["dirs"].remove(folder)
     if state["files"]:
         save_state(state)
+        for rel in removed:
+            backup = STATE / "backup" / rel
+            if backup.is_file():
+                backup.unlink()
     else:
         shutil.rmtree(STATE)
     print(f"\nDone. {len(steps)} files put back or removed, and each one was read back to check it.")
@@ -584,7 +642,15 @@ def doctor(cards):
         if now is not None and record["kind"] == "file" and sha(now) != record["sha"]:
             note(f"~/{rel} was changed after setup. turiya will keep your version")
         if now is not None and record["kind"] == "block":
-            line(find_block(now.decode("utf-8")) is not None, f"the working rules are in ~/{rel}", "Run turiya to add them again")
+            text = now.decode("utf-8")
+            at = find_block(text)
+            line(at is not None, f"the working rules are in ~/{rel}", "Run turiya to add them again")
+            if at and text[at[0]:at[1]].replace("\r\n", "\n").strip() != rules_block().strip():
+                note(f"the working rules in ~/{rel} differ from the kit's. Run turiya to take the kit's; it asks first")
+        if record["piece"] == "safety-checks" and rel.startswith(".claude/hooks/"):
+            source = KIT / "hooks" / Path(rel).name
+            if source.is_file() and record["sha"] == sha(now) != sha(source.read_bytes()):
+                note(f"the kit has a newer {source.name}. Run turiya to take it")
         if now is not None and (HOME / rel).stat().st_mode & stat.S_IWOTH:
             line(False, f"~/{rel} can be changed by any user of this computer", f"Run: chmod o-w ~/{rel}")
     for name in cards["skills"]["includes"]:
@@ -606,7 +672,7 @@ def doctor(cards):
             note("Claude Code is set to act without asking you (bypassPermissions). The checks still run")
         if CAREFUL in state["files"] and read(CAREFUL) is None:
             note("the pause before commands that cannot be undone is off, because its switch file is gone")
-        if prove_done_check() is False:
+        if prove_done_check(state) is False:
             line(False, "the done-check works", "Run turiya undo, then turiya")
 
     print(f"\n{'All good.' if not problems else str(len(problems)) + ' to fix.'}")
@@ -625,7 +691,7 @@ def tour(cards):
     passed = 0
 
     def hook(name, payload):
-        return run_hook(f'bash "{KIT}/hooks/{name}"', payload, home)
+        return run_hook(KIT / "hooks" / name, payload, home)
 
     def result(number, title, ok, *seen):
         nonlocal passed

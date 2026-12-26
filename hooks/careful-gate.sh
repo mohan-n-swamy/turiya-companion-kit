@@ -45,11 +45,12 @@ Confirm it is intended and necessary. Then either:
   1. Re-run with literal '# careful: ignore' appended, OR
   2. Disable the mode: rm ~/.claude/state/careful.flag"
 
-python3 - <<PYEOF
-import json
+# The command goes in as an argument and the heredoc is quoted, so nothing in it is ever run.
+python3 - "$reason" <<'PYEOF'
+import json, sys
 print(json.dumps({
   "decision":"block",
-  "reason":"""$reason""",
+  "reason":sys.argv[1],
   "systemMessage":"[careful-gate] irreversible op paused — confirm or rm the careful flag"
 }))
 PYEOF

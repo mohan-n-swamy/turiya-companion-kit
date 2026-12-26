@@ -1,4 +1,4 @@
-# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add gurukul`.
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add training`.
 order: 10
 name: "Corporate Training Tracker and Dashboard - Turiya version"
 one_line: "Will track courses, learners, trainers, scores and reminders in one place"

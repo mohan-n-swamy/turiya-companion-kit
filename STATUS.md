@@ -32,4 +32,4 @@ _none_
 ## Next actions
 
 - [ ] Review the `turiya` pull request with another provider | owner: Gemini | due: 2026-12-31 | proof: review verdict on the PR
-- [ ] Approve the release and the Homebrew formula named `turiya` | owner: Mohan | due: 2027-01-12 | proof: `brew install` and `turiya tour` pass on a clean Mac and a clean Linux machine
+- [ ] Approve the release and the Homebrew formula named `turiya` | owner: Maintainer | due: 2027-01-12 | proof: `brew install` and `turiya tour` pass on a clean Mac and a clean Linux machine

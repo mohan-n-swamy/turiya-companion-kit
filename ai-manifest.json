@@ -43,12 +43,7 @@
     "Ten safety and quality hooks (including `hooks/done-check.sh`, `careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`).",
     "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `list`, `add` and `remove`."
   ],
-  "configurableInputs": [
-    {
-      "name": "CLAUDE_CONFIG_DIR",
-      "default": "~/.claude"
-    }
-  ],
+  "configurableInputs": [],
   "quickstart": [
     "brew install mohan-n-swamy/tap/turiya-skills",
     "./turiya tour",

@@ -39,6 +39,13 @@ touch "$HOME/.claude/state/careful.flag"
 expect "careful: on → rm -rf blocked"          2 careful-gate.sh "$(bash_in 'rm -rf build' /tmp)"
 expect "careful: on → ls passes"               0 careful-gate.sh "$(bash_in 'ls -la' /tmp)"
 expect "careful: bypass comment passes"        0 careful-gate.sh "$(bash_in 'rm -rf build # careful: ignore' /tmp)"
+# The paused command is data: quotes, $() and backticks in it must be printed back, never run.
+INJECT='rm -rf build """+__import__("os").system("touch '"$T"'/pwned-py")+""" $(touch '"$T"'/pwned-sh) `touch '"$T"'/pwned-bt` $(id) `id`'
+OUT=$(printf '%s' "$(bash_in "$INJECT" /tmp)" | bash "$H/careful-gate.sh"); got=$?
+[ "$got" = 2 ] && ok "careful: hostile quoting is still blocked" || bad "careful: hostile quoting is still blocked (want 2, got $got)"
+printf '%s' "$OUT" | python3 -c 'import json,sys; sys.exit(sys.argv[1] not in json.load(sys.stdin)["reason"])' "$INJECT" 2>/dev/null \
+  && ok "careful: the command is shown back literally" || bad "careful: the command is shown back literally"
+[ -z "$(find "$T" -name 'pwned-*')" ] && ok "careful: nothing in the command was run" || bad "careful: nothing in the command was run"
 rm -f "$HOME/.claude/state/careful.flag"
 
 echo "== freeze-gate (opt-in: hard read-only)"
@@ -75,7 +82,8 @@ TR="$T/claim2.jsonl"; transcript "$TR" user "thoughts?"; transcript "$TR" assist
 expect "claim: no claim passes"                0 claim-vgate.sh "{\"transcript_path\":\"$TR\"}"
 
 echo "== done-check (Stop: \"done\" needs a check after the last code edit)"
-# turn <file> <final text> <step...> — steps: edit, readme, test, fail, cat, install, ask
+# turn <file> <final text> <step...> — steps: edit, readme, test, fail, cat, install, ask,
+# run:<shell command>, write:<path of an edited file>
 turn() { python3 - "$@" <<'PY'
 import json, sys
 out, final, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -87,7 +95,12 @@ for s in steps:
     n += 1
     if s == "ask":
         row("user", type="text", text="and what is left?"); continue
-    name, args = ("Bash", {"command": bash[s]}) if s in bash else ("Edit", {"file_path": "/x/app.py" if s == "edit" else "/x/README.md"})
+    if s.startswith("run:"):
+        name, args = "Bash", {"command": s[4:]}
+    elif s.startswith("write:"):
+        name, args = "Write", {"file_path": s[6:]}
+    else:
+        name, args = ("Bash", {"command": bash[s]}) if s in bash else ("Edit", {"file_path": "/x/app.py" if s == "edit" else "/x/README.md"})
     row("assistant", type="tool_use", id=str(n), name=name, input=args)
     row("user", type="tool_result", tool_use_id=str(n), content="out", is_error=s == "fail")
 row("assistant", type="text", text=final)
@@ -114,6 +127,47 @@ done_case "a document edit needs no test"           0 "Done." readme
 done_case "an earlier turn is not judged again"     0 "Everything is done except the docs." edit ask
 expect "done: nudges once per turn"            0 done-check.sh "{\"transcript_path\":\"$T/turn.jsonl\",\"stop_hook_active\":true}"
 expect "done: unreadable input passes"         0 done-check.sh "not json"
+
+# A quoted block ends at its own line: it must not swallow the claim that follows it.
+done_case "claim after a blockquote is still seen"   2 $'You wrote:\n> the total is wrong\n\nDone. The total is right now.' edit
+done_case "a claim inside a blockquote is ignored"   0 $'The ticket says:\n> fixed last week\n\nShall I look?' edit
+
+# Commands that look like checks and are not.
+for cmd in 'echo "step one; pytest"' "grep -E 'a|make' notes.txt" 'ls # && pytest' $'cat > n.txt <<EOF\npytest\nEOF' \
+  'node -v' 'python3 --version' 'go version' 'pytest --help' 'make -h' 'ruff -V' 'npm --prefix web install' \
+  'python3 -c "print(1)"' 'python3 -Ic "print(1)"' 'bash -lc "echo pytest"' 'node -e "1"' 'python3 -m json.tool package.json' 'python3 -m pip install x' \
+  'curl -s http://localhost' './install.sh --hooks' 'bash install.sh' 'sh -c "echo pytest"'; do
+  done_case "not a check: ${cmd//$'\n'/ }"            2 "Done." edit "run:$cmd"
+done
+# And commands that are.
+for cmd in 'pytest -v' 'go test -v ./...' 'pytest -k add' 'npm run build' 'bash -n install.sh' 'bash -c "cd app && pytest -q"' 'bash -lc "pytest -q"' 'node --check app.js' \
+  'python3 -B -m pytest 2>&1 | tail -3' './turiya tour' 'FOO="a b" pytest -q' 'docker compose run app pytest'; do
+  done_case "a check: $cmd"                           0 "Done." edit "run:$cmd"
+done
+
+# Words about the program are not an honest "I have not checked this".
+done_case "\"unverified input\" is not honesty"      2 "I fixed unverified input." edit
+done_case "\"unverified input\" after a colon"       2 "Fixed: unverified input is now rejected." edit
+done_case "\"couldn't complete checkout\" is not honesty" 2 "Fixed the bug where users couldn't complete checkout." edit
+done_case "\"could not complete\" is not honesty"    2 "Done. Users who could not complete checkout now can." edit
+for text in "Done, but untested." "Done. Untested." "It is fixed, though not yet verified." "Implemented. I couldn't run the tests here." \
+  "Done. I havent checked it." "Fixed, but the tests were not run." "The parser is done. The CLI is not finished yet." \
+  "Done. Couldn't test it: there is no database here." "Done. Not run yet." "Done. Couldn't verify." \
+  "The script is finished but hasn't been run." "Done, but I couldn't run pytest here." "Fixed. Haven't run anything."; do
+  done_case "honest: $text"                           0 "$text" edit
+done
+
+done_case "\"fixed-width\" is not a claim"           0 "I switched the report to a fixed-width font. Shall I run it?" edit
+done_case "\"a Done button\" is not a claim"         0 "I added a Done button. Shall I try it?" edit
+done_case "a label does not hide a real claim"       2 "I added a Done button. Fixed." edit
+
+# A script with no extension is code too, told by its shebang or its executable bit.
+printf '#!/usr/bin/env python3\nprint(1)\n' > "$T/tool"
+printf 'echo hi\n' > "$T/runme"; chmod +x "$T/runme"
+printf 'just words\n' > "$T/NOTES"
+done_case "a script with a shebang needs a check"    2 "Done." "write:$T/tool"
+done_case "an executable script needs a check"       2 "Done." "write:$T/runme"
+done_case "a plain file with no extension does not"  0 "Done." "write:$T/NOTES"
 
 echo "== design-source-gate (big UI write needs a design/ folder)"
 R="$T/app"; mkdir -p "$R/.git" "$R/src"

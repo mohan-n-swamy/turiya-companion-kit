@@ -89,5 +89,5 @@ All of these are in `tests/test_turiya.py`.
 
 ## Next actions
 
-- [ ] Review and lock this PRD, including the name "AI Working Rules" | owner: Mohan | due: 2027-01-05 | proof: `Locked:` line added here
-- [ ] Name the three trial users | owner: Mohan | due: 2027-01-12 | proof: names in the private plan, and trial notes
+- [ ] Review and lock this PRD, including the name "AI Working Rules" | owner: Maintainer | due: 2027-01-05 | proof: `Locked:` line added here
+- [ ] Name the three trial users | owner: Maintainer | due: 2027-01-12 | proof: names in the private plan, and trial notes

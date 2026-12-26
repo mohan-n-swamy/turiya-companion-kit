@@ -5,6 +5,11 @@ Every test runs the real command in a throwaway HOME. The environment is built f
 nothing, so CLAUDE_CONFIG_DIR and logins from your own shell cannot leak in, and your
 own ~/.claude is never read or written.
 """
+import contextlib
+import hashlib
+import importlib.machinery
+import importlib.util
+import io
 import json
 import os
 import re
@@ -15,7 +20,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+sys.dont_write_bytecode = True
 KIT = Path(__file__).resolve().parent.parent
 SETTINGS = ".claude/settings.json"
 # Odd spacing, no final newline, non-ASCII text, unknown keys, a hook of the person's own.
@@ -349,6 +356,157 @@ class Turiya(unittest.TestCase):
         self.run_it("undo", "--yes", kit=kit)
         self.assertEqual(snapshot(self.home), before)
 
+    # ── running hooks ──
+
+    def module(self):
+        """turiya loaded into this process, pointed at the throwaway HOME."""
+        loader = importlib.machinery.SourceFileLoader("turiya_under_test", str(KIT / "turiya"))
+        module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        loader.exec_module(module)
+        module.HOME, module.STATE = self.home, self.home / ".turiya"
+        return module
+
+    def test_kit_path_is_never_read_as_shell_text(self):
+        kit = self.tmp / 'kit "$(touch pwned)" `touch pwned2`'
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        self.assertIn("5 of 5", self.run_it("tour", kit=kit))
+        self.assertEqual(list(self.tmp.rglob("pwned*")) + list(Path.cwd().glob("pwned*")), [])
+
+    def test_someone_elses_done_check_is_never_run(self):
+        marker = self.tmp / "ran"
+        theirs = f"touch {marker}; bash /opt/theirs/done-check.sh"
+        self.put(SETTINGS, json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": theirs}]}]}}))
+        for args in (("--yes",), ("doctor",)):
+            self.assertNotIn("Ran your installed done-check", self.run_it(*args))
+        self.assertFalse(marker.exists())
+
+    def test_a_backup_copy_of_a_hook_does_not_count_as_switched_on(self):
+        old = [{"type": "command", "command": f"bash ~/.claude/hooks/done-check.sh{end}"} for end in (".bak", ".disabled")]
+        self.put(SETTINGS, json.dumps({"hooks": {"Stop": [{"hooks": old}]}}))
+        self.run_it("--yes")
+        self.assertIn("bash ~/.claude/hooks/done-check.sh", self.commands("Stop"))
+
+    def test_a_broken_done_check_is_reported_not_crashed_on(self):
+        self.run_it("--yes")
+        for body in ("echo not json; exit 2", "echo '{}'; exit 2", "echo '[1]'"):
+            self.put(".claude/hooks/done-check.sh", body)
+            out = self.run_it("doctor", code=1)
+            self.assertIn("could not be read", out)
+            self.assertNotIn("Traceback", out)
+
+    def test_a_done_check_that_hangs_is_reported(self):
+        self.run_it("--yes")
+        module = self.module()
+        def hang(*args, **kwargs):
+            raise subprocess.TimeoutExpired("bash", 30)
+        module.run_hook = hang
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertIs(module.prove_done_check(module.load_state()), False)
+        self.assertIn("too long", out.getvalue())
+
+    def test_hooks_do_not_see_the_other_config_folder(self):
+        script = self.put("probe.sh", 'echo "{\\"reason\\": \\"${CLAUDE_CONFIG_DIR:-unset}\\"}"')
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": "/elsewhere"}):
+            self.assertEqual(self.module().run_hook(script, {}, self.home), (False, "unset"))
+
+    # ── nothing outside the list, nothing lost ──
+
+    def test_undo_stops_if_a_file_changes_after_the_preview(self):
+        self.put(SETTINGS, '{"model": "opus"}')
+        self.run_it("--yes")
+        module = self.module()
+        late = b'{"model": "typed while undo was asking"}'
+        def consent(question):
+            self.put(SETTINGS, late)
+            return True
+        module.consent = consent
+        before = snapshot(self.home / ".claude/skills")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(module.Stop, "changed after"):
+            module.take_out(module.load_cards(), ("rules", "skills", "safety-checks"), True)
+        self.assertEqual((self.home / SETTINGS).read_bytes(), late)
+        self.assertEqual(snapshot(self.home / ".claude/skills"), before)
+
+    def test_emptied_settings_that_were_there_before_stay_valid_json(self):
+        for original in (b"{}", b""):
+            with self.subTest(original=original):
+                self.put(SETTINGS, original)
+                self.run_it("--yes")
+                self.put(SETTINGS, json.dumps(self.settings()))      # any change since setup
+                self.run_it("undo", "--yes")
+                self.assertEqual((self.home / SETTINGS).read_bytes(), b"{}\n")
+
+    def test_links_inside_the_state_folder_are_refused(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (self.home / ".turiya").symlink_to(outside)
+        self.assertIn("is a link", self.run_it("--yes", code=1))
+        self.assertEqual(list(outside.iterdir()), [])
+        (self.home / ".turiya").unlink()
+        self.put(SETTINGS, "{}")
+        self.run_it("--yes")
+        shutil.rmtree(self.home / ".turiya/backup")
+        (self.home / ".turiya/backup").symlink_to(outside)
+        for args in (("undo", "--yes"), ("--yes",), ("doctor",)):
+            self.assertIn("is a link", self.run_it(*args, code=1))
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_state_folder_is_private_even_if_it_was_there_already(self):
+        (self.home / ".turiya").mkdir()
+        (self.home / ".turiya").chmod(0o777)
+        self.run_it("--yes")
+        self.assertEqual(stat.S_IMODE((self.home / ".turiya").stat().st_mode), 0o700)
+
+    def test_a_tampered_list_cannot_reach_outside_home(self):
+        victim = self.tmp / "victim"
+        victim.write_text("keep me")
+        record = {"piece": "skills", "kind": "file", "orig": None, "edited": False,
+                  "sha": hashlib.sha256(b"keep me").hexdigest()}
+        for files, dirs in (({str(victim): record}, []), ({"../victim": record}, []), ({}, ["../outside"]), ({"a": 1}, [])):
+            with self.subTest(files=files, dirs=dirs):
+                self.put(".turiya/state.json", json.dumps({"version": 1, "files": files, "dirs": dirs, "hooks": []}))
+                self.assertIn("not a list turiya wrote", self.run_it("undo", "--yes", code=1))
+                self.assertEqual(victim.read_text(), "keep me")
+        for hooks in ([["Stop"]], ["Stop"]):
+            with self.subTest(hooks=hooks):
+                self.put(".turiya/state.json", json.dumps({"version": 1, "files": {}, "dirs": [], "hooks": hooks}))
+                self.assertIn("not a list turiya wrote", self.run_it("undo", "--yes", code=1))
+                self.assertEqual(victim.read_text(), "keep me")
+
+    def test_removing_a_piece_removes_its_backups(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        self.assertTrue((self.home / ".turiya/backup" / SETTINGS).is_file())
+        self.run_it("remove", "safety-checks", "--yes")
+        self.assertFalse((self.home / ".turiya/backup" / SETTINGS).exists())
+        self.assertTrue((self.home / ".turiya/backup/.claude/CLAUDE.md").is_file(), "the rules are still set up")
+
+    def test_odd_claude_json_is_not_a_crash(self):
+        for odd in (b"[1]", b"3", b'"oauthAccount"', b"null", b"\xff\xfe", b"{"):
+            with self.subTest(odd=odd):
+                self.put(".claude.json", odd)
+                self.assertIn("no login found", self.run_it("doctor"))
+        (self.home / ".claude.json").unlink()
+        (self.home / ".claude.json").mkdir()
+        self.assertIn("no login found", self.run_it("doctor"))
+
+    def test_doctor_notices_older_hooks_and_rules(self):
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        self.run_it("--yes", kit=kit)
+        self.assertNotIn("newer", self.run_it("doctor", kit=kit))
+        with open(kit / "hooks/claim-vgate.sh", "a") as f:
+            f.write("# a later release\n")
+        (kit / "rules/start.md").write_text("New rules")
+        out = self.run_it("doctor", kit=kit)
+        self.assertIn("newer claim-vgate.sh", out)
+        self.assertIn("differ from the kit's", out)
+        self.run_it("--yes", kit=kit)
+        self.assertNotRegex(self.run_it("doctor", kit=kit), "newer|differ")
+
+    def test_hint_for_an_own_hook_names_the_installer_here(self):
+        self.put(".claude/hooks/done-check.sh", "echo my own hook")
+        self.assertIn(f"{KIT / 'install.sh'} --hooks-only --update", self.run_it("--yes"))
+
     # ── cards ──
 
     def test_list_is_built_from_the_cards(self):
@@ -356,16 +514,16 @@ class Turiya(unittest.TestCase):
         shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
         card = (kit / "catalog/router.yaml").read_text(encoding="utf-8")
         (kit / "catalog/extra.yaml").write_text(card.replace("AI Model Router", "Brand New Thing"), encoding="utf-8")
-        (kit / "catalog/gurukul.yaml").unlink()
+        (kit / "catalog/training.yaml").unlink()
         out = self.run_it("list", kit=kit)
         self.assertIn("Brand New Thing - Turiya version", out)
-        self.assertNotIn("gurukul", out)
+        self.assertNotIn("Corporate Training Tracker", out)
 
     def test_cards_are_complete_and_honest(self):
         names = {"setup": "Complete AI Work Setup", "skills": "AI Skills Pack", "safety-checks": "AI Safety Checks",
                  "rigor": "Plan and Proof Checker", "router": "AI Model Router", "assistant": "Executive Assistant",
                  "manuf": "Idea-to-Product Workflow", "memory": "Personal AI Memory",
-                 "gurukul": "Corporate Training Tracker and Dashboard", "rules": "AI Working Rules"}
+                 "training": "Corporate Training Tracker and Dashboard", "rules": "AI Working Rules"}
         ids = {p.stem for p in (KIT / "catalog").glob("*.yaml")}
         self.assertEqual(ids, set(names))
         for piece in ids:
@@ -377,7 +535,7 @@ class Turiya(unittest.TestCase):
             self.assertNotRegex(text, r"pip install|promptlab")
             out = self.run_it("add", piece)
             self.assertIn(card["name"], out)
-            if piece in ("router", "assistant", "memory", "gurukul", "manuf"):
+            if piece in ("router", "assistant", "memory", "training", "manuf"):
                 self.assertEqual(card["status"], "coming via turiya add")
                 self.assertEqual(card["install"], [])
                 self.assertIn("Not yet released", out)
