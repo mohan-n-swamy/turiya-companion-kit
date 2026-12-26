@@ -3,7 +3,7 @@
 **Updated:** 2026-12-26
 **Release:** v0.4.1 (process tables: draw a process in its own shape) — 45 skills (32 core + 13 in `skills/2026-wave/`), 9 hooks, the manufacture workflow, `--update`, per-skill ZIPs for the Claude app. Homebrew: `mohan-n-swamy/tap/turiya-skills`.
 
-**Not released yet:** the `turiya` front door (guided setup, tour, doctor, undo, cards) and a tenth hook, `done-check.sh`.
+**Not released yet:** the `turiya` front door (guided setup, tour, doctor, update, undo, cards) and a tenth hook, `done-check.sh`.
 
 ## Current goal
 
@@ -13,7 +13,7 @@ Release `turiya`, Start level: a stranger sets up rules, skills and safety check
 
 ```sh
 bash tests/selftest.sh                         # every hook denies, passes and bypasses; install; turiya; leak/refs/counts sweeps
-python3 tests/test_turiya.py                   # setup, merge, undo, tour, doctor and cards, each in a throwaway HOME
+python3 tests/test_turiya.py                   # setup, merge, update, undo, tour, doctor and cards, each in a throwaway HOME
 (cd workflows && node ./manufacture.test.mjs)  # runs the real workflow script with stubbed agents
 brew test mohan-n-swamy/tap/turiya-skills      # the published formula
 ```

@@ -19,6 +19,7 @@ For a person who is new to this, use `turiya`. It adds 12 skills, working rules 
 2. Show the person the full list of changes from `--dry-run`, and ask for a yes. Your own yes does not count.
 3. After their yes, run `~/turiya-companion-kit/turiya --yes`, then `~/turiya-companion-kit/turiya doctor`. If they want to choose piece by piece, ask them to run `~/turiya-companion-kit/turiya` in their own terminal.
 4. Tell them how to go back: `~/turiya-companion-kit/turiya undo`.
+5. Updating later: `git -C ~/turiya-companion-kit pull`, then `~/turiya-companion-kit/turiya update --dry-run`. Show them the list, and run `~/turiya-companion-kit/turiya update --yes` only after their yes. Files they edited stay as they are.
 
 If they want all 45 skills or the build pipeline, use Path A.
 

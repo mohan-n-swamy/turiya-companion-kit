@@ -18,7 +18,7 @@ capabilities:
   - "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates)."
   - "13 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
   - "Ten safety and quality hooks (including `hooks/done-check.sh`, `careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
-  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `list`, `add` and `remove`."
+  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `update`, `list`, `add` and `remove`."
 when_to_use:
   - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, and `pdf-tools`)."
   - "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification."
@@ -46,7 +46,7 @@ Key modules and entry points in this repository:
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
@@ -108,7 +108,7 @@ bash scripts/leak-sweep.sh
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
@@ -173,11 +173,11 @@ All of these are in `tests/test_turiya.py`.
 
 | Works today, from a clone | Not released yet |
 |---|---|
-| `turiya`, `list`, `tour`, `doctor`, `add`, `remove`, `undo` | The Homebrew formula named `turiya` |
+| `turiya`, `list`, `tour`, `doctor`, `update`, `add`, `remove`, `undo` | The Homebrew formula named `turiya` |
 | Rules for Claude Code, Codex and Gemini CLI | Skills and safety checks for tools other than Claude Code |
 | 12 Start skills and 4 safety checks | `turiya add` for the router, assistant, workflow, memory and training tracker. Today it shows the card and says so |
 | Cards for 10 pieces | A clip for each card, and the website pages |
-| `turiya-skills`, unchanged, for all 45 skills | `turiya update`. Until then, update the kit and run `turiya` again |
+| `turiya-skills`, unchanged, for all 45 skills | |
 
 ## 5. When things are not tidy
 
@@ -297,7 +297,7 @@ It should edit the file, after a preview and a yes. Printing is safer for the fi
 `claim-vgate.sh` covers only claims about releases. It once covered every claim and sent the AI into loops. `done-check.sh` looks only at turns where code was edited, and nudges once.
 
 **5. What is in the first release, and what is not?**
-The Start level is in: rules, 12 skills, 4 checks, tour, doctor and undo. The Build and Full levels, other products, videos and website pages are not.
+The Start level is in: rules, 12 skills, 4 checks, guided setup, tour, doctor, update, remove and undo. The Build and Full levels, other products, videos and website pages are not.
 
 ## Which test proves which promise
 
@@ -354,6 +354,7 @@ Setup first works out every change in memory, so `--dry-run` and the preview sho
 | Bundle POSIX shell hooks alongside Markdown skills | Skills guide model behavior while hooks enforce hard boundaries deterministically. | Prompt-only instructions with zero runtime enforcement |
 | `turiya` merges `settings.json` after a preview and a yes | Hooks that wait for hand-pasted JSON stay switched off for most new people | Printing the JSON only (still what `install.sh` does) |
 | Undo compares each file with what setup wrote | An untouched file gets its exact old bytes back; a file edited since loses only our lines | Always copying the backup over, which would lose later edits |
+| `turiya update` keeps every edited file and leaves `settings.json` alone | An update should not cost anyone their own work, or switch on something new | Overwriting with the kit's version, or merging texts line by line |
 | Organize new skills in `skills/2026-wave/` | Preserves stable paths for book readers while exposing the newest Dec 2026 workflows. | Breaking book chapter URLs |
 
 ## 3. Data Flow and Failure Boundaries
@@ -376,7 +377,7 @@ This document defines the module responsibilities, environment contract, and ope
 |---|---|
 | `skills/core/` | Foundational skills referenced in *Same Starting Line* |
 | `skills/2026-wave/` | 13 late-2026 operational, lean, investigation, and open-source publishing skills |
-| `turiya` | Guided setup, list, tour, doctor, add, remove, undo. One Python 3.8+ file, standard library only |
+| `turiya` | Guided setup, list, tour, doctor, update, add, remove, undo. One Python 3.8+ file, standard library only |
 | `catalog/<id>.yaml` | One card per piece. Each line is `key: <JSON value>`. `skills.yaml` also lists the Start skills (`includes`); `safety-checks.yaml` lists the hooks and their events (`hooks`) |
 | `rules/start.md` | Text of the marked block that setup adds to rules files |
 | `hooks/` | PreToolUse, PostToolUse and Stop shell gates |
@@ -394,11 +395,14 @@ This document defines the module responsibilities, environment contract, and ope
 
 | Path | Content |
 |---|---|
-| `state.json` → `files` | For each changed file: its piece, its kind (`file`, `block` or `json`), a hash of the old content (`orig`), a hash of what setup wrote (`sha`), and whether the person edited it between two setups (`edited`) |
+| `state.json` → `files` | For each changed file: its piece, its kind (`file`, `block` or `json`), a hash of the old content (`orig`), a hash of what setup wrote (`sha`), and whether the person edited it between two setups (`edited`). Rules files also have a hash of the marked block alone (`block`). `was` is the hash of the version being replaced; it is there only while files are being written |
 | `state.json` → `dirs`, `hooks` | Folders that setup created, and hook entries that it added |
 | `backup/<path>` | The exact old file. The folder is readable only by its owner, because settings can hold tokens |
+| `previous/<path>` | The version before the last change to a file that was already set up. Undo does not use it |
 
 Undo reads this record. If the file still matches `sha`, the old bytes come back. If it does not, only the marked block or the added hook entries are taken out. A skill or hook file that the person edited stays. `~/.turiya` is deleted when nothing is left to undo.
+
+Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has. If an earlier run was cut short and left files that update does not write, it lists them and says to run `turiya`.
 
 Exit codes: 0 worked, 1 stopped or found a problem, 2 command not known, 130 interrupted.
 
@@ -427,6 +431,7 @@ bash scripts/leak-sweep.sh
 ./turiya --dry-run
 ./turiya
 ./turiya doctor
+./turiya update
 ./turiya undo
 ```
 

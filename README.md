@@ -33,11 +33,22 @@ The setup does six things, in this order:
 | `turiya list` | Every piece, and whether you can have it today |
 | `turiya tour` | Five exercises. In the first, an AI says "done" without running a test, and is stopped |
 | `turiya doctor` | Checks that what was set up is still there and working |
+| `turiya update` | Shows what is newer in the kit, waits for your yes, and takes it. Files you edited stay as they are |
 | `turiya add <piece>` | The full card for one piece, and how to get it |
 | `turiya remove <piece>` | Takes out `rules`, `skills` or `safety-checks` |
 | `turiya undo` | Takes out everything and restores your old files. If you changed a file since, your change stays |
 
 `--dry-run` shows and writes nothing. `--yes` accepts the recommended answers. `turiya` sends nothing over the network and collects no usage data.
+
+To update, get the newer kit first, then let `turiya` compare it with what you have:
+
+```sh
+git pull
+./turiya update --dry-run   # shows what would change, and writes nothing
+./turiya update
+```
+
+`turiya update` refreshes only what the guided setup installed. It never touches `settings.json`, and it keeps the replaced versions in `~/.turiya/previous`. To add pieces you do not have yet, run `turiya`.
 
 ### The pieces
 

@@ -8,7 +8,7 @@ This document defines the module responsibilities, environment contract, and ope
 |---|---|
 | `skills/core/` | Foundational skills referenced in *Same Starting Line* |
 | `skills/2026-wave/` | 13 late-2026 operational, lean, investigation, and open-source publishing skills |
-| `turiya` | Guided setup, list, tour, doctor, add, remove, undo. One Python 3.8+ file, standard library only |
+| `turiya` | Guided setup, list, tour, doctor, update, add, remove, undo. One Python 3.8+ file, standard library only |
 | `catalog/<id>.yaml` | One card per piece. Each line is `key: <JSON value>`. `skills.yaml` also lists the Start skills (`includes`); `safety-checks.yaml` lists the hooks and their events (`hooks`) |
 | `rules/start.md` | Text of the marked block that setup adds to rules files |
 | `hooks/` | PreToolUse, PostToolUse and Stop shell gates |
@@ -26,11 +26,14 @@ This document defines the module responsibilities, environment contract, and ope
 
 | Path | Content |
 |---|---|
-| `state.json` → `files` | For each changed file: its piece, its kind (`file`, `block` or `json`), a hash of the old content (`orig`), a hash of what setup wrote (`sha`), and whether the person edited it between two setups (`edited`) |
+| `state.json` → `files` | For each changed file: its piece, its kind (`file`, `block` or `json`), a hash of the old content (`orig`), a hash of what setup wrote (`sha`), and whether the person edited it between two setups (`edited`). Rules files also have a hash of the marked block alone (`block`). `was` is the hash of the version being replaced; it is there only while files are being written |
 | `state.json` → `dirs`, `hooks` | Folders that setup created, and hook entries that it added |
 | `backup/<path>` | The exact old file. The folder is readable only by its owner, because settings can hold tokens |
+| `previous/<path>` | The version before the last change to a file that was already set up. Undo does not use it |
 
 Undo reads this record. If the file still matches `sha`, the old bytes come back. If it does not, only the marked block or the added hook entries are taken out. A skill or hook file that the person edited stays. `~/.turiya` is deleted when nothing is left to undo.
+
+Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has. If an earlier run was cut short and left files that update does not write, it lists them and says to run `turiya`.
 
 Exit codes: 0 worked, 1 stopped or found a problem, 2 command not known, 130 interrupted.
 
@@ -59,6 +62,7 @@ bash scripts/leak-sweep.sh
 ./turiya --dry-run
 ./turiya
 ./turiya doctor
+./turiya update
 ./turiya undo
 ```
 
