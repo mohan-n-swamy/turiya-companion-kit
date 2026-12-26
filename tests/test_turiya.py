@@ -868,12 +868,27 @@ class Turiya(unittest.TestCase):
             self.assertNotRegex(text, r"pip install|promptlab")
             out = self.run_it("add", piece)
             self.assertIn(card["name"], out)
-            if piece in ("router", "assistant", "memory", "training", "manuf"):
+            if piece in ("router", "memory", "training", "manuf"):
                 self.assertEqual(card["status"], "coming via turiya add")
                 self.assertEqual(card["install"], [])
                 self.assertIn("Not yet released", out)
         for name in json.loads(re.search(r"^includes: (.*)$", (KIT / "catalog/skills.yaml").read_text(), re.M).group(1)):
             self.assertEqual(len(list(KIT.glob(f"skills/*/{name}/SKILL.md"))), 1, name)
+
+    def test_every_card_is_listed(self):
+        out = self.run_it("list")
+        for path in (KIT / "catalog").glob("*.yaml"):
+            self.assertRegex(out, rf"(?m)^  {path.stem} ", "a status that `list` does not know hides the card")
+
+    def test_assistant_runs_from_a_clone_and_claims_no_formula(self):
+        out = self.run_it("add", "assistant")
+        self.assertIn("run this yourself:\n  git clone https://github.com/mohan-n-swamy/grok-ea-bot-public.git && "
+                      "cd grok-ea-bot-public && bin/turiya-assistant demo\n", out)
+        self.assertIn("nothing was changed", out)
+        self.assertIn("bin/turiya-assistant setup --dry-run", out)
+        self.assertNotIn("Not yet released", out)
+        self.assertNotRegex(out, r"brew install|mohan-n-swamy/tap")
+        self.assertIn("Its own command is: bin/turiya-assistant undo", self.run_it("remove", "assistant"))
 
     def test_card_mistake_names_the_line(self):
         kit = self.tmp / "kit"

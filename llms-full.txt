@@ -175,7 +175,7 @@ All of these are in `tests/test_turiya.py`.
 |---|---|
 | `turiya`, `list`, `tour`, `doctor`, `update`, `add`, `remove`, `undo` | The Homebrew formula named `turiya` |
 | Rules for Claude Code, Codex and Gemini CLI | Skills and safety checks for tools other than Claude Code |
-| 12 Start skills and 4 safety checks | `turiya add` for the router, assistant, workflow, memory and training tracker. Today it shows the card and says so |
+| 12 Start skills and 4 safety checks | `turiya add` for the router, workflow, memory and training tracker. Today it shows the card and says so. The assistant runs from its own clone, and `turiya add assistant` shows the commands |
 | Cards for 10 pieces | A clip for each card, and the website pages |
 | `turiya-skills`, unchanged, for all 45 skills | |
 
@@ -266,7 +266,7 @@ No, they read and can stop the AI, but they do not edit your files. They are scr
 No. The check knows that something ran after the last edit, not that it was a good test. It does not see files changed by a shell command or by a helper agent. It stops the most common case, once per turn.
 
 **8. Can I install the model router, the assistant, the memory or the training tracker?**
-Not through `turiya` yet. `turiya add <piece>` shows what each one is for and says that it is not released.
+Not through `turiya` yet. `turiya add <piece>` shows what each one is for and says that it is not released. The assistant is further along: it has no Homebrew formula yet, but you can run its demo and setup from a clone. `turiya add assistant` shows the commands.
 
 **9. What do I not get?**
 You do not get the author's results, only the same machinery and habits. These cannot be copied:

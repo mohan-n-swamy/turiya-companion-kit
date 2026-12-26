@@ -38,6 +38,7 @@ BLOCK = ("<!-- turiya:start (managed by turiya; `turiya remove rules` takes it o
 FIELDS = ("order name one_line for_who not_for before after needs changes level status "
           "try_it install remove video source licence").split()
 AVAILABLE, COMING = "available", "coming via turiya add"
+SOURCE = "demo & source ready (no Homebrew formula yet)"  # runs from a clone; turiya installs nothing
 DRY = YES = False
 
 
@@ -970,7 +971,7 @@ def show_list(cards, markdown):
             today = f"`{' && '.join(c['install'])}`" if c["status"] == AVAILABLE else c["status"]
             print(f"| **{c['name']}** (`{c['id']}`) | {c['one_line']} | {c['level']} | {today} |")
         return 0
-    for status, title in ((AVAILABLE, "Ready today"), (COMING, f"Not released yet: {COMING}")):
+    for status, title in ((AVAILABLE, "Ready today"), (SOURCE, f"Try it from a clone: {SOURCE}"), (COMING, f"Not released yet: {COMING}")):
         print(title)
         for c in cards.values():
             if c["status"] == status:
@@ -985,7 +986,9 @@ def add(cards, card):
     binary = card.get("binary")
     if binary and shutil.which(binary):
         print(f"`{binary}` is already on this computer.")
-    if card["status"] != AVAILABLE:
+    if card["status"] == SOURCE:
+        print(f"turiya does not install this one yet, and nothing was changed. To try it, run this yourself:\n  {card['try_it']}")
+    elif card["status"] != AVAILABLE:
         print("Not yet released. There is nothing to install through turiya today, and nothing was changed.")
     elif card["install"] == ["turiya"]:
         state = load_state()

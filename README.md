@@ -60,7 +60,7 @@ git pull
 | **AI Safety Checks - Turiya version** (`safety-checks`) | Stops an AI from saying "done" before it has run a check | Start | `turiya` |
 | **Plan and Proof Checker - Turiya version** (`rigor`) | Asks for a short written plan before big work, and for proof before "done" | Start | `brew install mohan-n-swamy/tap/rigor && rigor install` |
 | **AI Model Router - Turiya version** (`router`) | Will send each job to the right AI tool, and move to the next one when a tool fails or runs out | Build | coming via turiya add |
-| **Executive Assistant - Turiya version** (`assistant`) | Will read your mail, calendar and chats, and write what matters into your own notes | Any | coming via turiya add |
+| **Executive Assistant - Turiya version** (`assistant`) | Reads your mail, calendar and chats, and writes what matters into your own notes | Any | demo & source ready (no Homebrew formula yet) |
 | **Idea-to-Product Workflow - Turiya version** (`manuf`) | Will take a product from idea to checked release, one stage at a time | Build | coming via turiya add |
 | **Personal AI Memory - Turiya version** (`memory`) | Will let your AI search your own notes and show where each answer came from | Full | coming via turiya add |
 | **Corporate Training Tracker and Dashboard - Turiya version** (`training`) | Will track courses, learners, trainers, scores and reminders in one place | Work app | coming via turiya add |
