@@ -40,8 +40,9 @@ expect "careful: on → rm -rf blocked"          2 careful-gate.sh "$(bash_in 'r
 expect "careful: on → ls passes"               0 careful-gate.sh "$(bash_in 'ls -la' /tmp)"
 expect "careful: bypass comment passes"        0 careful-gate.sh "$(bash_in 'rm -rf build # careful: ignore' /tmp)"
 # The paused command is data: quotes, $() and backticks in it must be printed back, never run.
-INJECT='rm -rf build """+__import__("os").system("touch '"$T"'/pwned-py")+""" $(touch '"$T"'/pwned-sh) `touch '"$T"'/pwned-bt` $(id) `id`'
-OUT=$(printf '%s' "$(bash_in "$INJECT" /tmp)" | bash "$H/careful-gate.sh"); got=$?
+# Kept under the 200 characters the hook shows, so it runs from $T instead of naming it.
+INJECT='rm -rf x """+__import__("os").system("touch pwned-py")+""" $(touch pwned-sh) `touch pwned-bt` $(id) `id`'
+OUT=$(cd "$T" && printf '%s' "$(bash_in "$INJECT" /tmp)" | bash "$H/careful-gate.sh"); got=$?
 [ "$got" = 2 ] && ok "careful: hostile quoting is still blocked" || bad "careful: hostile quoting is still blocked (want 2, got $got)"
 printf '%s' "$OUT" | python3 -c 'import json,sys; sys.exit(sys.argv[1] not in json.load(sys.stdin)["reason"])' "$INJECT" 2>/dev/null \
   && ok "careful: the command is shown back literally" || bad "careful: the command is shown back literally"
