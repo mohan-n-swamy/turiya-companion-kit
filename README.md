@@ -1,5 +1,7 @@
 # Complete AI Work Setup - Turiya version
 
+[![Start](https://github.com/mohan-n-swamy/turiya-companion-kit/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/turiya-companion-kit/actions/workflows/start.yml)
+
 Give your AI tools working rules, useful skills and safety checks in one guided setup. You see every change before it is made, and one command puts your computer back.
 
 This repo is `turiya-companion-kit`, the companion to the book *Same Starting Line*. It holds the actual files, not screenshots of them.
@@ -99,6 +101,18 @@ The skills are advice the model chooses to follow. The hooks are not: they are s
 - [Claude Code](https://claude.com/claude-code) installed and working (`claude` on your PATH)
 - A terminal. No plugins, no MCP servers, no note-taking app required. The daily-ritual skills assume only "a folder of markdown notes, one per day."
 - For the hooks: `python3` (most hooks are a few lines of shell around Python). For the build pipeline also `jq` (the pack validator refuses to pass a pack it cannot parse) and `node` if you want to run the workflow tests. The Homebrew formula installs `jq` for you; from source, `brew install jq` (or your package manager) if missing.
+
+## Try it first
+
+```sh
+git clone https://github.com/mohan-n-swamy/turiya-companion-kit.git && cd turiya-companion-kit && make start
+```
+
+When it works, you see five tour exercises pass, the dry-run setup plan, the selftest and Python test suites pass under a temporary `HOME`, and the install command on the last line.
+
+Prerequisites: Python 3.8+, `bash`, `make` (`jq` and `node` for full workflow checks).
+
+Next: install for real with `./turiya` (guided setup) or `./install.sh` (skills), described below.
 
 ## Install
 
