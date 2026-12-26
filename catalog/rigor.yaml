@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add rigor`.
+order: 5
+name: "Plan and Proof Checker - Turiya version"
+one_line: "Asks for a short written plan before big work, and for proof before \"done\""
+for_who: "People who give an AI jobs that touch many files"
+not_for: "Quick questions and one-file edits"
+before: "The AI starts typing before anyone has agreed what finished means"
+after: "Six short answers come first, and the work is checked against them"
+needs: "Claude Code, Homebrew and python3"
+changes: "Its own installer adds 3 entries to ~/.claude/settings.json and a marked block to ~/.claude/CLAUDE.md. turiya undo does not remove it; rigor uninstall does"
+level: "Start"
+status: "available"
+try_it: "rigor self-test"
+install: ["brew install mohan-n-swamy/tap/rigor", "rigor install"]
+remove: "rigor uninstall"
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/rigor"
+licence: "MIT"
+binary: "rigor"

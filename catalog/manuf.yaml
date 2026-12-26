@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add manuf`.
+order: 8
+name: "Idea-to-Product Workflow - Turiya version"
+one_line: "Will take a product from idea to checked release, one stage at a time"
+for_who: "People who build software or documents with AI"
+not_for: "Small fixes"
+before: "Planning, design and building happen in one breath"
+after: "Each stage has its own check before the next one starts"
+needs: "Claude Code"
+changes: "Not decided yet. The card will list every file before release"
+level: "Build"
+status: "coming via turiya add"
+try_it: ""
+install: []
+remove: ""
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/manuf-public"
+licence: "MIT"
+note: "An earlier build pipeline is in this kit today: turiya-skills --harness"

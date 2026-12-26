@@ -1,6 +1,71 @@
-# turiya-companion-kit
+# Complete AI Work Setup - Turiya version
 
-Working Claude Code skills and hooks from the book — the actual files, not screenshots of them.
+Give your AI tools working rules, useful skills and safety checks in one guided setup. You see every change before it is made, and one command puts your computer back.
+
+This repo is `turiya-companion-kit`, the companion to the book *Same Starting Line*. It holds the actual files, not screenshots of them.
+
+## Start here
+
+You need [Claude Code](https://claude.com/claude-code), Python 3.8 or later, and macOS or Linux.
+
+```sh
+git clone https://github.com/mohan-n-swamy/turiya-companion-kit.git
+cd turiya-companion-kit
+./turiya tour        # five short exercises on a throwaway sample; changes nothing of yours
+./turiya --dry-run   # shows every file that setup would change, and writes nothing
+./turiya             # the guided setup
+```
+
+The Homebrew formula named `turiya` is not released yet. Today Homebrew has `turiya-skills`, described under [Install](#install).
+
+The setup does six things, in this order:
+
+1. It looks for the AI tools you have.
+2. It asks at most five questions, and recommends an answer to each.
+3. It lists every file it will create or change.
+4. It waits for your yes, keeps a copy of your old files, and adds to `settings.json` without replacing it.
+5. It runs one of the installed checks for real and shows you the result.
+6. It tells you how to change or undo what it did.
+
+| Command | What it does |
+|---|---|
+| `turiya` | Guided setup. Run it again at any time; if nothing is new, it changes nothing |
+| `turiya list` | Every piece, and whether you can have it today |
+| `turiya tour` | Five exercises. In the first, an AI says "done" without running a test, and is stopped |
+| `turiya doctor` | Checks that what was set up is still there and working |
+| `turiya add <piece>` | The full card for one piece, and how to get it |
+| `turiya remove <piece>` | Takes out `rules`, `skills` or `safety-checks` |
+| `turiya undo` | Takes out everything and restores your old files. If you changed a file since, your change stays |
+
+`--dry-run` shows and writes nothing. `--yes` accepts the recommended answers. `turiya` sends nothing over the network and collects no usage data.
+
+### The pieces
+
+| Piece | What it does | Level | Today |
+|---|---|---|---|
+| **Complete AI Work Setup - Turiya version** (`setup`) | Sets up your AI tools with working rules, useful skills and safety checks, and can undo all of it | Start | `turiya` |
+| **AI Working Rules - Turiya version** (`rules`) | Seven short rules your AI reads at the start of every session | Start | `turiya` |
+| **AI Skills Pack - Turiya version** (`skills`) | Twelve ready-made ways of working, such as five advisors who argue about your decision | Start | `turiya` |
+| **AI Safety Checks - Turiya version** (`safety-checks`) | Stops an AI from saying "done" before it has run a check | Start | `turiya` |
+| **Plan and Proof Checker - Turiya version** (`rigor`) | Asks for a short written plan before big work, and for proof before "done" | Start | `brew install mohan-n-swamy/tap/rigor && rigor install` |
+| **AI Model Router - Turiya version** (`router`) | Will send each job to the right AI tool, and move to the next one when a tool fails or runs out | Build | coming via turiya add |
+| **Executive Assistant - Turiya version** (`assistant`) | Will read your mail, calendar and chats, and write what matters into your own notes | Any | coming via turiya add |
+| **Idea-to-Product Workflow - Turiya version** (`manuf`) | Will take a product from idea to checked release, one stage at a time | Build | coming via turiya add |
+| **Personal AI Memory - Turiya version** (`memory`) | Will let your AI search your own notes and show where each answer came from | Full | coming via turiya add |
+| **Corporate Training Tracker and Dashboard - Turiya version** (`training`) | Will track courses, learners, trainers, scores and reminders in one place | Work app | coming via turiya add |
+
+This table comes from the cards in [`catalog/`](catalog/), and a test fails if the two differ.
+
+### What you cannot copy
+
+You get the same machinery and habits as the author. You do not get:
+
+- his notes, mail, memory contents, contacts or family data
+- his logins or paid plans; you bring your own
+- any employer's systems or data
+- scheduled jobs that only make sense for his accounts or machines
+
+Tools made by other people are installed from their own source. Results grow as you add your own notes and rules.
 
 ## The book
 
@@ -12,7 +77,7 @@ You do not need the book to use this repo; the skills stand on their own. The bo
 
 ## What this is
 
-The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **45 skills, 9 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
+The companion kit to the book. Chapter 8 shows two of these skills being built, chapter 25 tells you to stop reading and install them, and Appendix B is the install itself. This repo is the install: **45 skills, 10 hooks and a build workflow**, sanitized from the author's daily rig, that turn Claude Code from a code generator into a working partner with opinions, rituals, memory — and a build pipeline with gates it cannot talk its way past.
 
 These are not demos. Every skill here ran (and runs) in the author's setup daily. What you get is the generic version — the machinery without the author's vault paths, employer references, and home-grown automation glued to it.
 
@@ -26,7 +91,9 @@ The skills are advice the model chooses to follow. The hooks are not: they are s
 
 ## Install
 
-**With Homebrew (macOS / Linux) — recommended:**
+This section covers `turiya-skills` (the same script as `install.sh`), which copies files and leaves `settings.json` to you. Use it for all 45 skills or for the build pipeline. It works next to `turiya`. For a first setup, [start here](#start-here).
+
+**With Homebrew (macOS / Linux):**
 
 ```sh
 brew install mohan-n-swamy/tap/turiya-skills
@@ -186,13 +253,14 @@ The Workflow scripts need Claude Code's Workflow tool. Without it, the skills st
 
 ## The hooks
 
-A skill is a rule the model may follow. A hook is a rule it cannot route around — the harness runs the script, reads the exit code, and blocks on 2. 9 hooks ship here.
+A skill is a rule the model may follow. A hook is a rule it cannot route around — the harness runs the script, reads the exit code, and blocks on 2. 10 hooks ship here.
 
-Install with `turiya-skills --hooks` (or `./install.sh --hooks`). The installer copies the files and **prints** the `settings.json` wiring for you to paste. It does not edit your settings — a hook that installs itself into your config without asking is precisely the behaviour these hooks exist to stop.
+`turiya` installs four of them (`done-check.sh`, `claim-vgate.sh`, `config-protection.sh` and `careful-gate.sh`) and adds them to `settings.json` after it shows you the change and you say yes. `turiya-skills --hooks` (or `./install.sh --hooks`) copies all ten and **prints** the wiring for you to paste. Neither switches a hook on without asking, because that is the behaviour these hooks exist to stop.
 
 | Hook | Event | What it does |
 |---|---|---|
-| `claim-vgate.sh` | Stop | Blocks the turn if you claimed something is deployed, verified, works, or exists in the data and the session transcript contains no evidence for it. Four claim categories, each with its own evidence pattern. |
+| `done-check.sh` | Stop | Blocks the turn if the AI edited code, says it is done, fixed or working, and ran no test, build or program after the last edit, or the last one failed. It nudges once per turn. "Not tested yet" passes. |
+| `claim-vgate.sh` | Stop | Blocks the turn if you claimed something is deployed, released or live and the session transcript contains no evidence for it. |
 | `dep-gate.sh` | PreToolUse (Write/Edit) | Blocks an edit that adds a line to a dependency manifest until you reply `dep-ok`. Rung 5 of the YAGNI ladder can't be taken on autopilot. |
 | `config-protection.sh` | PreToolUse (Write/Edit) | Blocks edits to linter, formatter, and typecheck config — the "make the check pass by weakening the check" move. Bypass with `config-ok`. |
 | `careful-gate.sh` | PreToolUse (Bash) | Opt-in mode. Pauses genuinely irreversible commands (`rm -rf`, force-push, `reset --hard`, `DROP`, `dd`) for a confirmation. Inert until you create the flag. |
@@ -212,7 +280,7 @@ rm    ~/.claude/state/freeze.flag      # off again
 
 Every gate has an escape hatch, by design — an unsilenceable warning is a warning people learn to route around. `careful-gate` and `freeze-gate` take a literal `# careful: ignore` / `# freeze: ignore` in the command; `dep-gate` and `config-protection` take a `dep-ok` / `config-ok` in your next message.
 
-Two honest limits. `claim-vgate` counts quoted output in your own message as evidence, so a claim that recites its own proof text can satisfy it — it raises the cost of an unbacked claim, it does not make one impossible. And `dep-gate`'s block message lists every dependency it can see in the manifest, not only the added one; the block is correct, the list is noisy.
+Three honest limits. `done-check` knows that a check ran, not that it was a good one, and it does not see files changed by a shell command or a subagent. `claim-vgate` counts quoted output in your own message as evidence, so a claim that recites its own proof text can satisfy it — it raises the cost of an unbacked claim, it does not make one impossible. And `dep-gate`'s block message lists every dependency it can see in the manifest, not only the added one; the block is correct, the list is noisy.
 
 ## Rigor — the protocol behind the hooks
 

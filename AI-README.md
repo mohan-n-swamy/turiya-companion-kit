@@ -6,14 +6,18 @@ keywords: [claude-code, claude-skills, agent-skills, ai-agents, agent-harness, p
 capabilities:
   - "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates)."
   - "13 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
-  - "Nine drop-in safety and quality hooks (`hooks/careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
+  - "Ten safety and quality hooks (including `hooks/done-check.sh`, `careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
+  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `list`, `add` and `remove`."
 when_to_use:
   - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, and `pdf-tools`)."
   - "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification."
 inputs_required:
-  - "CLAUDE_CONFIG_DIR: Target harness directory where `./install.sh` links skills and hooks"
+  - "None. Setup asks its questions and always uses `~/.claude`"
 quickstart:
   - "brew install mohan-n-swamy/tap/turiya-skills"
+  - "./turiya tour"
+  - "./turiya --dry-run"
+  - "./turiya"
   - "./install.sh"
   - "bash scripts/leak-sweep.sh"
 ---
@@ -31,16 +35,20 @@ Key modules and entry points in this repository:
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
+  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
+  - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
 </architecture_map>
 
 <inputs_and_configuration>
-Every organization-specific value enters through `.env` (copied from `.env.example`) or external adapter files. No source edit is needed to change organization names, endpoints, database URLs, webhook secrets, or thresholds.
+The kit reads no `.env` file. `turiya` asks its questions when it runs. The two optional modes are switch files in `~/.claude/state/`.
 </inputs_and_configuration>
 
 <adaptation_playbook>
 When a human asks an AI coding agent to deploy or adapt `turiya-companion-kit` into their stack:
-  1. Run `./install.sh` to wire core skills, or run `./install.sh --update` to refresh them after an upgrade.
+  1. Run `./turiya --dry-run`, show the person every change it lists, and run `./turiya --yes` only after they agree. `./turiya undo --yes` reverses it.
+  2. For all 45 skills, run `./install.sh`, or run `./install.sh --update` to refresh them after an upgrade.
 </adaptation_playbook>
 
 <reference_docs>

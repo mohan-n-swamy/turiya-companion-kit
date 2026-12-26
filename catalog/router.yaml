@@ -1,0 +1,20 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add router`.
+order: 6
+name: "AI Model Router - Turiya version"
+one_line: "Will send each job to the right AI tool, and move to the next one when a tool fails or runs out"
+for_who: "People who pay for more than one AI tool"
+not_for: "People with a single AI tool"
+before: "A job stops when one tool reaches its limit"
+after: "The next tool picks the job up, and the reply says so"
+needs: "Two or more AI tools that you are already logged in to"
+changes: "Not decided yet. The card will list every file before release"
+level: "Build"
+status: "coming via turiya add"
+try_it: ""
+install: []
+remove: ""
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/mcp-brain-router"
+licence: "MIT"
+binary: "mcp-brain-router"
+note: "Version 0.1.1 on Homebrew still expects parts of the author's own computer. Wait for 0.2.0, which adds a guided setup."

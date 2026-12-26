@@ -1,0 +1,20 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add assistant`.
+order: 7
+name: "Executive Assistant - Turiya version"
+one_line: "Will read your mail, calendar and chats, and write what matters into your own notes"
+for_who: "People whose work arrives through many channels and who lose track of who owes what"
+not_for: "People who want an AI to send mail for them, or who do not want an AI to read their mail"
+before: "You search four places before each meeting"
+after: "One daily note holds the people, the promises and the next steps"
+needs: "Not decided yet. The planned demo needs no login"
+changes: "Not decided yet. The card will list every file before release"
+level: "Any"
+status: "coming via turiya add"
+try_it: ""
+install: []
+remove: ""
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/grok-ea-bot-public"
+licence: "MIT"
+binary: "turiya-assistant"
+note: "The turiya-assistant command does not exist yet. The linked repo holds an early part of it."

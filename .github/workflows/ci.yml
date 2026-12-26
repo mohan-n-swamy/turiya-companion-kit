@@ -1,0 +1,30 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Versions
+        run: python3 --version; bash --version | head -1; node --version; jq --version
+      - name: Every hook, the installer and the turiya tests
+        run: bash tests/selftest.sh
+      - name: The commands a new person types
+        run: |
+          export HOME="$(mktemp -d)" && mkdir "$HOME/.claude"
+          ./turiya tour
+          ./turiya --dry-run
+          ./turiya --yes
+          ./turiya doctor
+          ./turiya undo --yes
+          test -z "$(ls -A "$HOME/.claude")" && test ! -e "$HOME/.turiya"

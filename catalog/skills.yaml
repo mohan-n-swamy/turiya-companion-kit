@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add skills`.
+order: 3
+name: "AI Skills Pack - Turiya version"
+one_line: "Twelve ready-made ways of working, such as five advisors who argue about your decision"
+for_who: "People who use Claude Code to think, write, plan or build"
+not_for: "People who want every skill at once. The full set of 45 is one command away: turiya-skills"
+before: "You write a long prompt each time you want a second opinion or a plan for the day"
+after: "You type /council or /morning and the AI follows a tested method"
+needs: "Claude Code"
+changes: "Adds 12 folders to ~/.claude/skills. It never replaces a skill you already have"
+level: "Start"
+status: "available"
+try_it: "Start a new Claude Code session and type: /council Should I take this job?"
+install: ["turiya"]
+remove: "turiya remove skills"
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/turiya-companion-kit. Credits for adapted ideas are in ATTRIBUTIONS.md"
+licence: "MIT"
+includes: ["brutal-honesty", "bluf", "human-proofing", "council", "stress-test", "deep-research", "five-step", "spec", "capture-lesson", "session-ladder", "morning", "nightly"]

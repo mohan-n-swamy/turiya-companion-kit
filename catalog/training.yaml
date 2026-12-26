@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add training`.
+order: 10
+name: "Corporate Training Tracker and Dashboard - Turiya version"
+one_line: "Will track courses, learners, trainers, scores and reminders in one place"
+for_who: "Teams that train their own staff"
+not_for: "Single learners"
+before: "Training records sit in several spreadsheets"
+after: "One screen shows who is trained and who is due"
+needs: "Not decided yet"
+changes: "Not decided yet. The card will list every file before release"
+level: "Work app"
+status: "coming via turiya add"
+try_it: ""
+install: []
+remove: ""
+video: ""
+source: "Mohan Narayanaswamy Natarajan, no public repo yet"
+licence: "MIT planned"
+note: "There is nothing to download yet."
