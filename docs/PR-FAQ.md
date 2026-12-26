@@ -40,7 +40,7 @@ No, they read and can stop the AI, but they do not edit your files. They are scr
 No. The check knows that something ran after the last edit, not that it was a good test. It does not see files changed by a shell command or by a helper agent. It stops the most common case, once per turn.
 
 **8. Can I install the model router, the assistant, the memory or the training tracker?**
-Not through `turiya` yet. `turiya add <piece>` shows what each one is for and says that it is not released.
+Not through `turiya` yet. `turiya add <piece>` shows what each one is for and says that it is not released. The assistant is further along: it has no Homebrew formula yet, but you can run its demo and setup from a clone. `turiya add assistant` shows the commands.
 
 **9. What do I not get?**
 You do not get the author's results, only the same machinery and habits. These cannot be copied:

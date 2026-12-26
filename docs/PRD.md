@@ -47,7 +47,7 @@ All of these are in `tests/test_turiya.py`.
 |---|---|
 | `turiya`, `list`, `tour`, `doctor`, `update`, `add`, `remove`, `undo` | The Homebrew formula named `turiya` |
 | Rules for Claude Code, Codex and Gemini CLI | Skills and safety checks for tools other than Claude Code |
-| 12 Start skills and 4 safety checks | `turiya add` for the router, assistant, workflow, memory and training tracker. Today it shows the card and says so |
+| 12 Start skills and 4 safety checks | `turiya add` for the router, workflow, memory and training tracker. Today it shows the card and says so. The assistant runs from its own clone, and `turiya add assistant` shows the commands |
 | Cards for 10 pieces | A clip for each card, and the website pages |
 | `turiya-skills`, unchanged, for all 45 skills | |
 
