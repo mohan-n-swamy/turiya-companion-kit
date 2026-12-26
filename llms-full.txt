@@ -18,7 +18,7 @@ capabilities:
   - "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates)."
   - "13 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
   - "Ten safety and quality hooks (including `hooks/done-check.sh`, `careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
-  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `list`, `add` and `remove`."
+  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `update`, `list`, `add` and `remove`."
 when_to_use:
   - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, and `pdf-tools`)."
   - "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification."
@@ -46,7 +46,7 @@ Key modules and entry points in this repository:
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
@@ -108,7 +108,7 @@ bash scripts/leak-sweep.sh
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner
@@ -297,7 +297,7 @@ It should edit the file, after a preview and a yes. Printing is safer for the fi
 `claim-vgate.sh` covers only claims about releases. It once covered every claim and sent the AI into loops. `done-check.sh` looks only at turns where code was edited, and nudges once.
 
 **5. What is in the first release, and what is not?**
-The Start level is in: rules, 12 skills, 4 checks, tour, doctor and undo. The Build and Full levels, other products, videos and website pages are not.
+The Start level is in: rules, 12 skills, 4 checks, guided setup, tour, doctor, update, remove and undo. The Build and Full levels, other products, videos and website pages are not.
 
 ## Which test proves which promise
 
@@ -402,7 +402,7 @@ This document defines the module responsibilities, environment contract, and ope
 
 Undo reads this record. If the file still matches `sha`, the old bytes come back. If it does not, only the marked block or the added hook entries are taken out. A skill or hook file that the person edited stays. `~/.turiya` is deleted when nothing is left to undo.
 
-Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has.
+Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has. If an earlier run was cut short and left files that update does not write, it lists them and says to run `turiya`.
 
 Exit codes: 0 worked, 1 stopped or found a problem, 2 command not known, 130 interrupted.
 

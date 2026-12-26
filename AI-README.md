@@ -7,7 +7,7 @@ capabilities:
   - "Core book skills (`council`, `brutal-honesty`, `bluf`, `book-distill`, `capture-lesson`, `antifragile-advisor`, manufacturing gates)."
   - "13 late-2026 wave skills under `skills/2026-wave/` including `product-walk`, `harness-stripping`, `wayfinder`, `wizard`, and `oss-publish`."
   - "Ten safety and quality hooks (including `hooks/done-check.sh`, `careful-gate.sh`, `freeze-gate.sh`, `claim-vgate.sh`, `dep-gate.sh`, `manuf-pack-validate.sh`)."
-  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `list`, `add` and `remove`."
+  - "Guided setup with preview, backup, merge into `settings.json` and full undo (`./turiya`), plus `turiya tour`, `doctor`, `update`, `list`, `add` and `remove`."
 when_to_use:
   - "The official open-source skill and hook companion repository for *Same Starting Line*, updated with the late-2026 wave of cross-provider skills (`product-walk`, `five-step`, `harness-stripping`, `ponytail`, `caveman`, `rebase-to-latest`, `ship-verify`, `to-questionnaire`, `wizard`, `wayfinder`, `oss-publish`, `narrate`, and `pdf-tools`)."
   - "Most prompt collections fail on real operational software because they lack blocking pre-tool hooks, multi-provider adversarial verification, and structured product-discovery gates. `turiya-companion-kit` packages tested skills alongside POSIX shell hooks that enforce safety and verification."
@@ -35,7 +35,7 @@ Key modules and entry points in this repository:
   - `skills/core/`: Foundational skills referenced in *Same Starting Line*
   - `skills/2026-wave/`: 13 late-2026 operational, lean, investigation, and open-source publishing skills
   - `hooks/`: PreToolUse and Stop shell gates
-  - `turiya`: Guided setup, tour, doctor, remove and undo (one Python file, standard library only)
+  - `turiya`: Guided setup, tour, doctor, update, remove and undo (one Python file, standard library only)
   - `catalog/`: One card per piece, as `key: <JSON value>` lines; `turiya list` and the README table are built from it
   - `rules/start.md`: The working rules that setup adds to a person's rules file
   - `install.sh & scripts/leak-sweep.sh`: Idempotent installer and secret/PII scanner

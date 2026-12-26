@@ -71,7 +71,7 @@ It should edit the file, after a preview and a yes. Printing is safer for the fi
 `claim-vgate.sh` covers only claims about releases. It once covered every claim and sent the AI into loops. `done-check.sh` looks only at turns where code was edited, and nudges once.
 
 **5. What is in the first release, and what is not?**
-The Start level is in: rules, 12 skills, 4 checks, tour, doctor and undo. The Build and Full levels, other products, videos and website pages are not.
+The Start level is in: rules, 12 skills, 4 checks, guided setup, tour, doctor, update, remove and undo. The Build and Full levels, other products, videos and website pages are not.
 
 ## Which test proves which promise
 

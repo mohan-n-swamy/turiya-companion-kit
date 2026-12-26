@@ -480,6 +480,214 @@ class Turiya(unittest.TestCase):
                 self.run_it("undo", "--yes", kit=kit)
                 self.assertEqual(snapshot(self.home), before)
 
+    # ── links made while turiya waits, files that change mid-write ──
+
+    def refused_update(self, kit, during):
+        """Run update in this process, call `during` while it asks, and return its refusal."""
+        module = self.module()
+        module.KIT = kit
+        def consent(question):
+            during()
+            return True
+        module.consent = consent
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(module.Stop) as stopped:
+            module.update()
+        return str(stopped.exception)
+
+    def test_update_refuses_a_linked_previous_folder(self):
+        kit = self.new_kit()
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        previous = self.home / ".turiya/previous"
+        before = snapshot(self.home, times=True)
+        self.assertIn("is a link", self.refused_update(kit, lambda: previous.symlink_to(outside)))     # made while asking
+        self.assertEqual(list(outside.iterdir()), [])
+        previous.unlink()
+        self.assertEqual({k: v[:2] for k, v in snapshot(self.home).items()},
+                         {k: v[:2] for k, v in before.items()}, "nothing may be written")
+        previous.symlink_to(outside)                                                                    # there before
+        self.assertIn("is a link", self.run_it("update", "--yes", code=1, kit=kit))
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_a_state_folder_swapped_for_a_link_is_not_followed(self):
+        kit = self.new_kit()
+        state, moved = self.home / ".turiya", self.tmp / "moved"
+        def swap():
+            state.rename(moved)
+            moved.chmod(0o755)
+            state.symlink_to(moved)
+        files = snapshot(self.home / ".claude")
+        self.assertIn("is a link", self.refused_update(kit, swap))
+        self.assertEqual(stat.S_IMODE(moved.stat().st_mode), 0o755, "not even the mode is changed through a link")
+        self.assertFalse((moved / "previous").exists())
+        self.assertEqual(snapshot(self.home / ".claude"), files)
+
+    def test_nothing_is_saved_through_a_link_inside_the_state_folder(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        self.run_it("--yes")
+        module = self.module()
+        (self.home / ".turiya/previous").symlink_to(outside)
+        with self.assertRaisesRegex(module.Stop, "is a link"):
+            module.save_copy("previous", ".claude/CLAUDE.md", b"private")
+        (self.home / ".turiya/previous").unlink()
+        (self.home / ".turiya/state.json").unlink()
+        (self.home / ".turiya/state.json").symlink_to(outside / "leaf")
+        with self.assertRaisesRegex(module.Stop, "is a link"):
+            module.save_state({"version": 1, "files": {}, "dirs": [], "hooks": []})
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_remove_refuses_a_link_made_while_it_asks(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        module = self.module()
+        outside = self.tmp / "outside"
+        def consent(question):
+            (self.home / ".turiya/backup").rename(outside)
+            (self.home / ".turiya/backup").symlink_to(outside)
+            return True
+        module.consent = consent
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(module.Stop, "is a link"):
+            module.take_out(module.load_cards(), ("safety-checks",), False)
+        self.assertEqual((outside / SETTINGS).read_bytes(), ODD_SETTINGS)
+
+    def test_update_writes_nothing_if_a_file_changes_after_the_preview(self):
+        kit = self.new_kit()
+        late = self.home / ".claude/skills/spec/SKILL.md"
+        before = snapshot(self.home)
+        out = self.refused_update(kit, lambda: late.write_text("typed while update was asking"))
+        self.assertIn("Nothing was written", out)
+        self.assertEqual(late.read_text(), "typed while update was asking")
+        after = snapshot(self.home)
+        del before[".claude/skills/spec/SKILL.md"], after[".claude/skills/spec/SKILL.md"]
+        self.assertEqual(after, before)
+
+    def test_update_keeps_an_edit_made_between_two_writes(self):
+        kit = self.new_kit()
+        late = self.home / ".claude/skills/spec/SKILL.md"
+        module = self.module()
+        module.KIT, module.YES = kit, True
+        real = module.save_state
+        def save_state(state):          # runs after the first check and before the first write
+            real(state)
+            late.write_text("typed while update was writing")
+        module.save_state = save_state
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(module.Stop, "while turiya was writing"):
+            module.update()
+        self.assertEqual(late.read_text(), "typed while update was writing")
+        self.assertIn("kept your own ~/.claude/skills/spec/SKILL.md", self.run_it("update", "--yes", kit=kit))
+        self.assertEqual(late.read_text(), "typed while update was writing")
+
+    # ── the done-check after an update ──
+
+    def test_update_works_after_the_done_check_was_deleted(self):
+        kit = self.new_kit()
+        (self.home / ".claude/hooks/done-check.sh").unlink()
+        out = self.run_it("update", "--yes", kit=kit)
+        self.assertIn("done-check.sh is missing", out)
+        self.assertIn("Did not run the done-check", out)
+        self.assertNotIn("NOT STOPPED", out)
+        self.assertEqual(self.text(".claude/skills/bluf/SKILL.md"), "new bluf")
+        self.assertFalse((self.home / ".claude/hooks/done-check.sh").exists())
+        self.assertIn("done-check.sh", self.run_it("doctor", code=1, kit=kit))
+
+    def test_update_works_with_settings_it_cannot_read(self):
+        kit = self.new_kit()
+        settings = self.home / SETTINGS
+        for number, bad in enumerate((b'{"a": 1,}', b"[]", b"\xff\xfe", None)):
+            with self.subTest(bad=bad):
+                settings.unlink() if settings.is_file() else None
+                settings.mkdir() if bad is None else settings.write_bytes(bad)
+                (kit / "skills/core/bluf/SKILL.md").write_text(f"release {number}")
+                out = self.run_it("update", "--yes", kit=kit)
+                self.assertIn("Did not run the done-check", out)
+                self.assertEqual(self.text(".claude/skills/bluf/SKILL.md"), f"release {number}")
+                if bad is not None:
+                    self.assertEqual(settings.read_bytes(), bad)
+
+    # ── doctor and update agree ──
+
+    def test_doctor_finds_a_deleted_done_check_that_setup_did_not_write(self):
+        self.put(".claude/hooks/done-check.sh", (KIT / "hooks/done-check.sh").read_bytes(), 0o755)
+        self.run_it("--yes")
+        (self.home / ".claude/hooks/done-check.sh").unlink()
+        self.assertIn("FIX  ~/.claude/hooks/done-check.sh is there", self.run_it("doctor", code=1))
+        self.run_it("--yes")
+        self.run_it("doctor")
+
+    def test_doctor_names_each_newer_skill_once(self):
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        self.run_it("--yes", kit=kit)
+        (kit / "skills/core/council/SKILL.md").write_text("new")
+        (kit / "skills/core/council/advisors/outsider.md").write_text("new")
+        (kit / "skills/core/bluf/helper.py").write_text("print()")      # added by the kit, not Markdown
+        out = self.run_it("doctor", kit=kit)
+        self.assertEqual((out.count("newer council"), out.count("newer bluf")), (1, 1), out)
+        self.run_it("update", "--yes", kit=kit)
+        self.assertNotIn("newer", self.run_it("doctor", kit=kit))
+        (kit / "skills/core/bluf/helper.py").write_text("print(1)")     # changed, not Markdown
+        self.assertIn("newer bluf", self.run_it("doctor", kit=kit))
+
+    def test_doctor_points_to_update_only_for_rules_update_would_take(self):
+        kit = self.new_kit()
+        self.assertIn("Run turiya update to take the kit's", self.run_it("doctor", kit=kit))
+        rules = self.home / ".claude/CLAUDE.md"
+        rules.write_text(rules.read_text(encoding="utf-8").replace("Answer first", "Answer last"), encoding="utf-8")
+        self.assertIn("turiya update keeps them", self.run_it("doctor", kit=kit))
+
+    def test_setup_that_was_cut_short_is_not_called_up_to_date(self):
+        self.lived_in_home()
+        (self.home / ".claude/skills/council/SKILL.md").unlink()
+        (self.home / ".claude/skills/council").rmdir()
+        start = snapshot(self.home)
+        for stop_at in ("first", "middle", "last"):
+            with self.subTest(stop_at=stop_at):
+                module = self.module()
+                module.YES, module.count = True, 0
+                real = module.write
+                def write(path, data, mode=None):
+                    if ".turiya" not in Path(path).parts:
+                        module.count += 1
+                        if (stop_at == "first" and module.count == 1 or stop_at == "middle" and module.count == 8
+                                or stop_at == "last" and Path(path).name == "settings.json"):
+                            raise OSError("no space left")
+                    real(path, data, mode)
+                module.write = write
+                with mock.patch.dict(os.environ, self.env, clear=True), contextlib.redirect_stdout(io.StringIO()), \
+                        self.assertRaises(OSError):
+                    module.setup(module.load_cards())
+                for _ in range(2):      # still said the second time, after update has finished what it can
+                    out = self.run_it("update", "--yes")
+                    self.assertIn("To finish, run turiya", out)
+                    self.assertNotIn("Nothing to update", out)
+                    self.assertNotIn("any more", out)
+                self.run_it("--yes")
+                self.assertTrue((self.home / ".claude/state/careful.flag").exists())
+                self.assertIn("All good", self.run_it("doctor"))
+                self.assertIn("Nothing to update", self.run_it("update", "--yes"))
+                self.run_it("undo", "--yes")
+                self.assertEqual(snapshot(self.home), start)
+
+    # ── the docs agents read ──
+
+    def test_agent_docs_match_their_sources(self):
+        corpus = KIT / "llms-full.txt"
+        if not corpus.exists() or not (KIT / "AGENTS.md").exists():
+            self.skipTest("no agent docs here (not a clone of the repo)")
+        parts = re.split(r"^## File: `([^`]+)`.*$", corpus.read_text(encoding="utf-8"), flags=re.M)
+        self.assertIn("AGENTS.md", parts[1::2])
+        for name, body in zip(parts[1::2], parts[2::2]):
+            with self.subTest(file=name):
+                body = re.sub(r"\n---\Z", "", body.strip()).strip()
+                if name == ".env.example":      # quoted inside a code fence
+                    body = re.sub(r"\A```\w*\n|\n```\Z", "", body)
+                self.assertEqual(body.strip(), (KIT / name).read_text(encoding="utf-8").strip())
+        line = re.search(r"^  - `turiya`: .*$", (KIT / "AGENTS.md").read_text(encoding="utf-8"), re.M).group(0)
+        self.assertIn(line, (KIT / "AI-README.md").read_text(encoding="utf-8").splitlines())
+        for name in ("ai-manifest.json", ".well-known/agent.json"):
+            self.assertIn("`update`", " ".join(json.loads((KIT / name).read_text(encoding="utf-8"))["capabilities"]), name)
+
     # ── running hooks ──
 
     def module(self):

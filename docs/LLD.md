@@ -33,7 +33,7 @@ This document defines the module responsibilities, environment contract, and ope
 
 Undo reads this record. If the file still matches `sha`, the old bytes come back. If it does not, only the marked block or the added hook entries are taken out. A skill or hook file that the person edited stays. `~/.turiya` is deleted when nothing is left to undo.
 
-Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has.
+Update reads the same record. It replaces a file only if the file still matches `sha` (or `was`), and a rules block only if the block matches `block`. Everything else stays and is listed. It does not change `settings.json`, does not put deleted files back, and does not delete files that the kit no longer has. If an earlier run was cut short and left files that update does not write, it lists them and says to run `turiya`.
 
 Exit codes: 0 worked, 1 stopped or found a problem, 2 command not known, 130 interrupted.
 
