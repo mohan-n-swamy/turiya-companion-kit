@@ -1,0 +1,18 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add setup`.
+order: 1
+name: "Complete AI Work Setup - Turiya version"
+one_line: "Sets up your AI tools with working rules, useful skills and safety checks, and can undo all of it"
+for_who: "Anyone with one computer and Claude Code who wants better habits from their AI without editing settings by hand"
+not_for: "People who only use AI chat in a browser, or who already keep their own hooks and rules"
+before: "You copy tips from posts into settings files and hope you can find your way back"
+after: "You see every change first, say yes once, and one command puts your computer back"
+needs: "Python 3.8 or later, bash, and Claude Code. macOS or Linux"
+changes: "Everything listed on the AI Working Rules, AI Skills Pack and AI Safety Checks cards, plus its own backup folder ~/.turiya"
+level: "Start"
+status: "available"
+try_it: "turiya --dry-run"
+install: ["turiya"]
+remove: "turiya undo"
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/turiya-companion-kit"
+licence: "MIT"

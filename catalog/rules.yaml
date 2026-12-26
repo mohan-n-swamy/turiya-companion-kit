@@ -1,0 +1,18 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add rules`.
+order: 2
+name: "AI Working Rules - Turiya version"
+one_line: "Seven short rules your AI reads at the start of every session"
+for_who: "Anyone who repeats the same instructions to an AI every day"
+not_for: "People who already have a rules file they are happy with"
+before: "You remind the AI to be honest, brief and careful in each new chat"
+after: "The rules are there from the first message. The AI may still miss one, because rules are advice"
+needs: "Claude Code. Codex and Gemini CLI can use the same rules"
+changes: "Adds one marked block to ~/.claude/CLAUDE.md, and to ~/.codex/AGENTS.md and ~/.gemini/GEMINI.md if you say yes"
+level: "Start"
+status: "available"
+try_it: "Start a new Claude Code session and ask: which working rules are you following?"
+install: ["turiya"]
+remove: "turiya remove rules"
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/turiya-companion-kit"
+licence: "MIT"

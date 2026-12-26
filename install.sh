@@ -15,6 +15,9 @@
 # then every kit skill, hook and workflow replaces your copy of the same
 # name (your other skills are never touched). Use it after brew upgrade.
 #
+# New here? Run ./turiya instead: a guided setup that shows every change,
+# merges settings.json for you after a yes, and can undo all of it.
+#
 # Usage:
 #   ./install.sh              # skills only
 #   ./install.sh --hooks      # skills + hooks
@@ -47,7 +50,7 @@ for arg in "$@"; do
         --hooks-only) DO_HOOKS=1; DO_SKILLS=0 ;;
         --update)     UPDATE=1 ;;
         --help|-h)
-            sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *)
             echo "error: unknown option '$arg' (try --help)" >&2
@@ -146,7 +149,8 @@ if [ "$DO_HOOKS" -eq 1 ]; then
   ],
   "Stop": [
     { "matcher": "",
-      "hooks": [ { "type": "command", "command": "bash ~/.claude/hooks/claim-vgate.sh" } ] }
+      "hooks": [ { "type": "command", "command": "bash ~/.claude/hooks/done-check.sh" },
+                 { "type": "command", "command": "bash ~/.claude/hooks/claim-vgate.sh" } ] }
   ]
 
 JSON

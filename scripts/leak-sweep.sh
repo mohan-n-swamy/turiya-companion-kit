@@ -13,7 +13,7 @@ KIT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$KIT"
 
 # Author credit is allowed in these files only.
-CREDIT_OK='^(README\.md|LICENSE|ATTRIBUTIONS\.md|ai-manifest\.json|\.well-known/agent\.json)$'
+CREDIT_OK='^(README\.md|LICENSE|ATTRIBUTIONS\.md|ai-manifest\.json|catalog/[a-z-]+\.yaml|\.well-known/agent\.json)$'
 
 # Generic classes only. This file is public, so it must not itself list the
 # private names it guards against. Put those in a file outside the repo (one

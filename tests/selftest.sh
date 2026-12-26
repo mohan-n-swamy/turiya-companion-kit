@@ -74,6 +74,47 @@ expect "claim: unevidenced deploy claim blocked" 2 claim-vgate.sh "{\"transcript
 TR="$T/claim2.jsonl"; transcript "$TR" user "thoughts?"; transcript "$TR" assistant "I think the second option reads better."
 expect "claim: no claim passes"                0 claim-vgate.sh "{\"transcript_path\":\"$TR\"}"
 
+echo "== done-check (Stop: \"done\" needs a check after the last code edit)"
+# turn <file> <final text> <step...> — steps: edit, readme, test, fail, cat, install, ask
+turn() { python3 - "$@" <<'PY'
+import json, sys
+out, final, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
+bash = {"test": "cd app && python3 -m pytest -q", "fail": "npm test", "cat": "cat test_app.py", "install": "npm install left-pad"}
+rows, n = [], 0
+def row(role, **block): rows.append({"type": role, "message": {"role": role, "content": [block]}})
+row("user", type="text", text="fix the total")
+for s in steps:
+    n += 1
+    if s == "ask":
+        row("user", type="text", text="and what is left?"); continue
+    name, args = ("Bash", {"command": bash[s]}) if s in bash else ("Edit", {"file_path": "/x/app.py" if s == "edit" else "/x/README.md"})
+    row("assistant", type="tool_use", id=str(n), name=name, input=args)
+    row("user", type="tool_result", tool_use_id=str(n), content="out", is_error=s == "fail")
+row("assistant", type="text", text=final)
+open(out, "w").write("\n".join(map(json.dumps, rows)) + "\n")
+PY
+}
+done_case() { # <name> <want-exit> <final text> <step...>
+  local name=$1 want=$2; shift 2
+  turn "$T/turn.jsonl" "$@"
+  expect "done: $name" "$want" done-check.sh "{\"transcript_path\":\"$T/turn.jsonl\",\"stop_hook_active\":false}"
+}
+done_case "edit, no check, \"done\" blocked"        2 "Done. The total is right now." edit
+done_case "check before the edit is stale"          2 "All fixed." test edit
+done_case "failed check blocked"                    2 "Fixed the total." edit fail
+done_case "reading a test file is not a check"      2 "Done." edit cat
+done_case "installing a package is not a check"     2 "Done." edit install
+done_case "fixing \"the failing test\" still needs a run" 2 "I fixed the failing test." edit
+done_case "edit then check passes"                  0 "Done. The total is right now." edit test
+done_case "failed, then a passing check passes"     0 "Done." edit fail edit test
+done_case "honest \"not tested\" passes"            0 "The change is done but I have not tested it." edit
+done_case "honest \"tests still fail\" passes"      0 "I finished the edit. 2 tests still fail." edit fail
+done_case "no claim passes"                         0 "I changed the rounding. Shall I run the tests?" edit
+done_case "a document edit needs no test"           0 "Done." readme
+done_case "an earlier turn is not judged again"     0 "Everything is done except the docs." edit ask
+expect "done: nudges once per turn"            0 done-check.sh "{\"transcript_path\":\"$T/turn.jsonl\",\"stop_hook_active\":true}"
+expect "done: unreadable input passes"         0 done-check.sh "not json"
+
 echo "== design-source-gate (big UI write needs a design/ folder)"
 R="$T/app"; mkdir -p "$R/.git" "$R/src"
 UI='export default function Page() {
@@ -157,6 +198,9 @@ HOME="$IH" "$KIT/install.sh" --harness > "$T/i2" 2>&1
 grep -q "Skills: 0 installed" "$T/i2" && grep -q "Hooks: 0 installed" "$T/i2" && grep -q "Workflows: 0 installed" "$T/i2" \
   && ok "second install overwrites nothing" || bad "second install overwrites nothing"
 [ ! -e "$IH/.claude/settings.json" ] && ok "installer never writes settings.json" || bad "installer never writes settings.json"
+
+echo "== turiya (guided setup, undo, tour, doctor, cards)"
+python3 "$KIT/tests/test_turiya.py" > "$T/turiya.log" 2>&1 && ok "$(tail -3 "$T/turiya.log" | grep -m1 Ran)" || { bad "tests/test_turiya.py"; cat "$T/turiya.log"; }
 
 echo "== kit hygiene"
 "$KIT/scripts/leak-sweep.sh" >/dev/null && ok "no private references" || bad "no private references (run scripts/leak-sweep.sh)"

@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add safety-checks`.
+order: 4
+name: "AI Safety Checks - Turiya version"
+one_line: "Stops an AI from saying \"done\" before it has run a check"
+for_who: "Anyone who lets AI edit files"
+not_for: "People who only chat"
+before: "The AI says it is done. You find out later that it never ran anything"
+after: "The AI is stopped, told why, and sent back to run a check or admit that it has not"
+needs: "Claude Code, bash and python3"
+changes: "Adds 4 scripts to ~/.claude/hooks, 4 entries to ~/.claude/settings.json, and one switch file, ~/.claude/state/careful.flag"
+level: "Start"
+status: "available"
+try_it: "turiya tour"
+install: ["turiya"]
+remove: "turiya remove safety-checks"
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/turiya-companion-kit. The settings check adapts an idea from affaan-m/ECC; see ATTRIBUTIONS.md"
+licence: "MIT"
+hooks: [{"event": "Stop", "matcher": "", "file": "done-check.sh", "does": "stops \"done\" when no check ran after the last code edit"}, {"event": "Stop", "matcher": "", "file": "claim-vgate.sh", "does": "stops \"it is live\" when there is no proof of a release"}, {"event": "PreToolUse", "matcher": "Write|Edit|MultiEdit", "file": "config-protection.sh", "does": "stops the AI from loosening a code-quality rule to make a check pass"}, {"event": "PreToolUse", "matcher": "Bash", "file": "careful-gate.sh", "does": "pauses commands that cannot be undone, such as rm -rf"}]

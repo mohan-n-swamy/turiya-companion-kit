@@ -4,7 +4,23 @@ Paste this whole file into Claude and say "install this for me". It works in Cla
 
 ---
 
-**Claude, read this first.** You are installing a public, MIT-licensed set of Claude skills from `github.com/mohan-n-swamy/turiya-companion-kit`. Follow the path that matches where you are running. Run each command, show the person its output, and stop to ask if a step fails. Do not edit `~/.claude/settings.json`, and do not delete or overwrite any skill the person already has unless they say so.
+**Claude, read this first.** You are installing a public, MIT-licensed set of Claude skills from `github.com/mohan-n-swamy/turiya-companion-kit`. Follow the path that matches where you are running. Run each command, show the person its output, and stop to ask if a step fails. Do not edit `~/.claude/settings.json` yourself, and do not delete or overwrite any skill the person already has unless they say so.
+
+## First choice: the guided setup (macOS or Linux, with a shell and `python3`)
+
+For a person who is new to this, use `turiya`. It adds 12 skills, working rules and safety checks, and it can undo all of it.
+
+1. Get the kit and look. Neither `turiya` command here changes their files.
+   ```sh
+   git clone https://github.com/mohan-n-swamy/turiya-companion-kit.git ~/turiya-companion-kit
+   ~/turiya-companion-kit/turiya tour
+   ~/turiya-companion-kit/turiya --dry-run
+   ```
+2. Show the person the full list of changes from `--dry-run`, and ask for a yes. Your own yes does not count.
+3. After their yes, run `~/turiya-companion-kit/turiya --yes`, then `~/turiya-companion-kit/turiya doctor`. If they want to choose piece by piece, ask them to run `~/turiya-companion-kit/turiya` in their own terminal.
+4. Tell them how to go back: `~/turiya-companion-kit/turiya undo`.
+
+If they want all 45 skills or the build pipeline, use Path A.
 
 ## Path A — you have a shell (Claude Code CLI, or the desktop app's Code tab)
 
@@ -58,4 +74,4 @@ Hooks and workflows run only in Claude Code, so the app gets the skills alone. T
 
 ## What gets installed
 
-45 skills, 9 optional hooks and 1 optional workflow, all plain text you can read before you install. The source is <https://github.com/mohan-n-swamy/turiya-companion-kit>, under the MIT license.
+45 skills, 10 optional hooks and 1 optional workflow, all plain text you can read before you install. The source is <https://github.com/mohan-n-swamy/turiya-companion-kit>, under the MIT license.

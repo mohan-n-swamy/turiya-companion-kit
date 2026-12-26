@@ -1,0 +1,19 @@
+# One card. Each line is `key: <JSON value>`, which is also valid YAML. Shown by `turiya list` and `turiya add memory`.
+order: 9
+name: "Personal AI Memory - Turiya version"
+one_line: "Will let your AI search your own notes and show where each answer came from"
+for_who: "People with years of notes"
+not_for: "People who do not keep notes, or do not want to run a database"
+before: "The AI forgets everything between sessions"
+after: "It finds what you wrote and links to the source"
+needs: "PostgreSQL and a folder of notes"
+changes: "Not decided yet. The card will list every file before release"
+level: "Full"
+status: "coming via turiya add"
+try_it: ""
+install: []
+remove: ""
+video: ""
+source: "Mohan Narayanaswamy Natarajan, https://github.com/mohan-n-swamy/open-brain-public"
+licence: "MIT"
+note: "The code is public and can be set up by hand from its README. The guided setup is not released."

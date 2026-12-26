@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Tests for `turiya`. Run: python3 tests/test_turiya.py
+
+Every test runs the real command in a throwaway HOME. The environment is built from
+nothing, so CLAUDE_CONFIG_DIR and logins from your own shell cannot leak in, and your
+own ~/.claude is never read or written.
+"""
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent.parent
+SETTINGS = ".claude/settings.json"
+# Odd spacing, no final newline, non-ASCII text, unknown keys, a hook of the person's own.
+ODD_SETTINGS = ('{"model":"opus",\n      "env": {"MY_TOKEN": "keep-me", "GREETING": "नमस्ते"},\n'
+                '  "permissions": {"allow": ["Bash(ls:*)"], "deny": []},\n'
+                '  "hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "echo mine"}]}],\n'
+                '            "Notification": []},\n  "somethingNew": [1, 2.50, null]}').encode("utf-8")
+
+
+def snapshot(home, times=False):
+    """Every path under HOME with its content, link target and mode."""
+    seen = {}
+    for p in sorted(home.rglob("*")):
+        info = p.lstat()
+        body = os.readlink(p) if p.is_symlink() else p.read_bytes() if p.is_file() else "dir"
+        seen[str(p.relative_to(home))] = (body, stat.S_IMODE(info.st_mode)) + ((info.st_mtime_ns,) if times else ())
+    return seen
+
+
+class Turiya(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="turiya-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.home = self.tmp / "home"
+        (self.home / ".claude").mkdir(parents=True)
+        # A PATH with only what the kit needs, so AI tools on this machine do not change the result.
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        for tool in ("bash", "env", "cat", "grep", "ls", "sh"):
+            (self.bin / tool).symlink_to(shutil.which(tool))
+        (self.bin / "python3").symlink_to(sys.executable)
+        self.env = {"HOME": str(self.home), "PATH": str(self.bin), "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def run_it(self, *args, code=0, kit=KIT, **env):
+        done = subprocess.run([sys.executable, str(kit / "turiya"), *args], env=dict(self.env, **env), stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, encoding="utf-8")
+        self.assertEqual(done.returncode, code, done.stdout)
+        return done.stdout
+
+    def put(self, rel, data, mode=0o644):
+        path = self.home / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+        path.chmod(mode)
+        return path
+
+    def settings(self):
+        return json.loads((self.home / SETTINGS).read_text(encoding="utf-8"))
+
+    def commands(self, event):
+        return [h["command"] for g in self.settings()["hooks"].get(event, []) for h in g["hooks"]]
+
+    def lived_in_home(self):
+        self.put(SETTINGS, ODD_SETTINGS, 0o600)
+        self.put(".claude/CLAUDE.md", "Call me Sam.\r\nNo final newline")
+        self.put(".codex/AGENTS.md", "Codex notes\n")
+        self.put(".claude/skills/council/SKILL.md", "my own council")
+        self.put(".claude/skills/mine/SKILL.md", "mine")
+        self.put("notes.txt", "unrelated")
+
+    # ── PLAN §10 check 4 ──
+
+    def test_dry_run_writes_nothing(self):
+        self.lived_in_home()
+        before = snapshot(self.home, times=True)
+        out = self.run_it("--dry-run")
+        self.assertIn("Nothing was written", out)
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_preview_names_every_file_that_changes(self):
+        self.lived_in_home()
+        before = snapshot(self.home)
+        preview = self.run_it("--dry-run")
+        self.run_it("--yes")
+        after = snapshot(self.home)
+        changed = {rel for rel in after if after[rel] != before.get(rel) and after[rel][0] != "dir" and not rel.startswith(".turiya/")}
+        self.assertEqual(changed, set(re.findall(r"(?:create|change)  ~/(\S+)", preview)))
+
+    def test_yes_sets_everything_up_and_runs_a_real_check(self):
+        out = self.run_it("--yes")
+        self.assertIn('"Done" with no test was stopped', out)
+        self.assertEqual(len(list((self.home / ".claude/skills").iterdir())), 12)
+        self.assertEqual(len(self.commands("Stop") + self.commands("PreToolUse")), 4)
+        self.assertIn("Working rules", (self.home / ".claude/CLAUDE.md").read_text(encoding="utf-8"))
+
+    def test_second_run_changes_nothing(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        before = snapshot(self.home, times=True)
+        self.assertIn("Nothing to change", self.run_it("--yes"))
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_undo_restores_every_byte(self):
+        self.lived_in_home()
+        before = snapshot(self.home)
+        self.run_it("--yes")
+        self.assertNotEqual(snapshot(self.home), before)
+        self.run_it("undo", "--yes")
+        self.assertEqual(snapshot(self.home), before)
+
+    def test_undo_restores_an_empty_home(self):
+        before = snapshot(self.home)
+        self.run_it("--yes")
+        self.run_it("undo", "--yes")
+        self.assertEqual(snapshot(self.home), before)
+
+    def test_merge_keeps_every_other_setting(self):
+        self.lived_in_home()
+        old = json.loads(ODD_SETTINGS.decode("utf-8"))
+        self.run_it("--yes")
+        new = self.settings()
+        self.assertEqual({k: v for k, v in new.items() if k != "hooks"}, {k: v for k, v in old.items() if k != "hooks"})
+        self.assertEqual(list(new), list(old))
+        self.assertEqual(new["hooks"]["Stop"][0], old["hooks"]["Stop"][0])
+        self.assertEqual(new["hooks"]["Notification"], [])
+        self.assertIn("नमस्ते", (self.home / SETTINGS).read_text(encoding="utf-8"))
+        self.assertEqual(stat.S_IMODE((self.home / SETTINGS).stat().st_mode), 0o600)
+
+    def test_tour_passes_all_five_and_leaves_no_trace(self):
+        self.lived_in_home()
+        before = snapshot(self.home, times=True)
+        out = self.run_it("tour")
+        self.assertEqual(out.count("   PASS"), 5, out)
+        self.assertIn("5 of 5", out)
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_doctor_is_clean_before_and_after_setup(self):
+        self.assertIn("not set anything up", self.run_it("doctor"))
+        self.run_it("--yes")
+        before = snapshot(self.home, times=True)
+        self.assertIn("All good", self.run_it("doctor"))
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    # ── the person's own files ──
+
+    def test_own_files_are_never_replaced(self):
+        self.lived_in_home()
+        self.put(".claude/hooks/done-check.sh", "echo my own hook")
+        out = self.run_it("--yes")
+        self.assertIn("kept your own skill council", out)
+        self.assertEqual((self.home / ".claude/skills/council/SKILL.md").read_text(), "my own council")
+        self.assertFalse((self.home / ".claude/skills/council/advisors").exists())
+        self.assertEqual((self.home / ".claude/hooks/done-check.sh").read_text(), "echo my own hook")
+        self.assertFalse([c for c in self.commands("Stop") if "done-check" in c], "an unknown script must not be switched on")
+
+    def test_undo_keeps_edits_made_after_setup(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        settings = self.settings()
+        settings["model"] = "sonnet"
+        self.put(SETTINGS, json.dumps(settings))
+        rules = self.home / ".claude/CLAUDE.md"
+        rules.write_bytes(rules.read_bytes() + b"Added later\n")
+        self.put(".claude/skills/bluf/SKILL.md", "I improved this")
+        out = self.run_it("undo", "--yes")
+        self.assertIn("because you changed it", out)
+        want = json.loads(ODD_SETTINGS.decode("utf-8"))
+        want["model"] = "sonnet"
+        self.assertEqual(self.settings(), want)
+        self.assertEqual(rules.read_bytes(), b"Call me Sam.\r\nNo final newline\nAdded later\n")
+        self.assertEqual((self.home / ".claude/skills/bluf/SKILL.md").read_text(), "I improved this")
+        self.assertFalse((self.home / ".turiya").exists())
+
+    def test_edit_between_two_setups_survives_undo(self):
+        self.put(SETTINGS, '{"model": "opus"}')
+        self.run_it("--yes")
+        settings = self.settings()
+        settings["model"] = "sonnet"
+        settings["hooks"]["Stop"] = []
+        self.put(SETTINGS, json.dumps(settings))
+        self.run_it("--yes")     # wires the Stop hooks again
+        self.assertEqual(len(self.commands("Stop")), 2)
+        self.run_it("undo", "--yes")
+        self.assertEqual(self.settings(), {"model": "sonnet"})
+
+    def test_hand_wired_hooks_are_not_added_twice_or_removed(self):
+        self.put(".claude/hooks/claim-vgate.sh", (KIT / "hooks/claim-vgate.sh").read_bytes())
+        mine = {"hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "bash ~/.claude/hooks/claim-vgate.sh"}]}]}}
+        self.put(SETTINGS, json.dumps(mine))
+        self.run_it("--yes")
+        self.assertEqual(sum("claim-vgate" in c for c in self.commands("Stop")), 1)
+        self.put(SETTINGS, json.dumps(dict(self.settings(), model="opus")))
+        self.run_it("undo", "--yes")
+        self.assertEqual(self.settings(), dict(mine, model="opus"))
+        self.assertTrue((self.home / ".claude/hooks/claim-vgate.sh").exists())
+
+    def test_linked_settings_stay_linked(self):
+        real = self.put("dotfiles/settings.json", ODD_SETTINGS)
+        (self.home / SETTINGS).symlink_to(real)
+        before = snapshot(self.home)
+        self.run_it("--yes")
+        self.assertTrue((self.home / SETTINGS).is_symlink())
+        self.assertEqual(len(self.commands("Stop")), 3)
+        self.run_it("undo", "--yes")
+        self.assertEqual(snapshot(self.home), before)
+
+    # ── stopping safely ──
+
+    def test_bad_settings_stop_setup_before_any_write(self):
+        for bad in (b'{"a": 1,}', b'[]', b'{"hooks": []}', b'{"hooks": {"Stop": "x"}}', b"\xff\xfe"):
+            with self.subTest(bad=bad):
+                self.put(SETTINGS, bad)
+                before = snapshot(self.home, times=True)
+                self.assertIn("turiya stopped", self.run_it("--yes", code=1))
+                self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_broken_link_stops_setup_before_any_write(self):
+        (self.home / ".claude/CLAUDE.md").symlink_to(self.home / "gone.md")
+        before = snapshot(self.home, times=True)
+        self.run_it("--yes", code=1)
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_no_terminal_and_no_yes_writes_nothing(self):
+        before = snapshot(self.home, times=True)
+        self.assertIn("--yes", self.run_it(code=1))
+        self.assertEqual(snapshot(self.home, times=True), before)
+        self.run_it("--yes")
+        before = snapshot(self.home, times=True)
+        self.run_it("undo", code=1)
+        self.run_it("undo", "--dry-run")
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_undo_after_setup_was_cut_short(self):
+        self.lived_in_home()
+        before = snapshot(self.home)
+        hooks = self.home / ".claude/hooks"
+        hooks.mkdir(mode=0o555)     # cannot be written to, so setup fails half way
+        blocked = snapshot(self.home)
+        self.assertIn("turiya undo", self.run_it("--yes", code=1))
+        self.assertTrue((self.home / ".claude/skills/bluf/SKILL.md").exists(), "it should have started writing")
+        self.run_it("undo", "--yes")
+        self.assertEqual(snapshot(self.home), blocked)
+        hooks.rmdir()
+        self.assertEqual(snapshot(self.home), before)
+
+    def test_damaged_backup_stops_undo(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        self.put(".turiya/backup/" + SETTINGS, "damaged")
+        before = snapshot(self.home, times=True)
+        self.assertIn("damaged", self.run_it("undo", "--yes", code=1))
+        self.assertEqual(snapshot(self.home, times=True), before)
+
+    def test_no_ai_tool_changes_nothing(self):
+        (self.home / ".claude").rmdir()
+        self.assertIn("Install Claude Code", self.run_it("--yes"))
+        self.assertEqual(snapshot(self.home), {})
+
+    def test_other_config_folder_is_reported_and_left_alone(self):
+        other = self.tmp / "other"
+        other.mkdir()
+        self.assertIn("CLAUDE_CONFIG_DIR", self.run_it("--yes", CLAUDE_CONFIG_DIR=str(other)))
+        self.run_it("tour", CLAUDE_CONFIG_DIR=str(other))
+        self.assertEqual(list(other.iterdir()), [])
+
+    def answer(self, *replies):
+        """Run the guided setup in a real terminal and type these replies."""
+        import pty
+        master, slave = pty.openpty()
+        os.write(master, "".join(r + "\n" for r in replies).encode())
+        done = subprocess.run([sys.executable, str(KIT / "turiya")], env=self.env, stdin=slave, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, universal_newlines=True, encoding="utf-8", timeout=60)
+        os.close(slave)
+        os.close(master)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        return done.stdout
+
+    def test_guided_setup_asks_few_questions_and_waits_for_a_yes(self):
+        (self.home / ".codex").mkdir()
+        (self.home / ".gemini").mkdir()
+        before = snapshot(self.home, times=True)
+        out = self.answer("", "", "", "", "", "")      # Enter to everything: the last question defaults to no
+        self.assertLessEqual(len(re.findall(r"\[Y/n\]|\[y/N\]", out)), 7)
+        self.assertIn("Nothing was written", out)
+        self.assertEqual(snapshot(self.home, times=True), before)
+        out = self.answer("y", "n", "n", "maybe", "y", "n", "y")     # rules for Claude only, no skills, no pause
+        self.assertTrue((self.home / ".claude/CLAUDE.md").exists())
+        self.assertFalse((self.home / ".codex/AGENTS.md").exists())
+        self.assertFalse((self.home / ".claude/skills").exists())
+        self.assertFalse((self.home / ".claude/state/careful.flag").exists())
+        self.assertEqual(self.commands("PreToolUse"), ["bash ~/.claude/hooks/config-protection.sh"])
+
+    # ── one piece at a time ──
+
+    def test_remove_one_piece(self):
+        self.lived_in_home()
+        self.run_it("--yes")
+        self.run_it("remove", "safety-checks", "--yes")
+        self.assertEqual((self.home / SETTINGS).read_bytes(), ODD_SETTINGS)
+        self.assertFalse((self.home / ".claude/hooks").exists())
+        self.assertTrue((self.home / ".claude/skills/bluf/SKILL.md").exists())
+        self.assertIn("All good", self.run_it("doctor"))
+        self.run_it("remove", "skills", "--yes")
+        self.run_it("remove", "rules", "--yes")
+        self.assertFalse((self.home / ".turiya").exists())
+        self.assertEqual((self.home / ".claude/CLAUDE.md").read_bytes(), b"Call me Sam.\r\nNo final newline")
+
+    def test_doctor_finds_what_broke(self):
+        self.run_it("--yes")
+        (self.home / ".claude/skills/bluf/SKILL.md").unlink()
+        self.assertIn("bluf", self.run_it("doctor", code=1))
+        self.run_it("--yes")
+        self.run_it("doctor")
+        self.put(SETTINGS, json.dumps(dict(self.settings(), disableAllHooks=True)))
+        self.assertIn("disableAllHooks", self.run_it("doctor", code=1))
+        self.put(SETTINGS, "{}")
+        self.assertIn("switched on", self.run_it("doctor", code=1))
+
+    def test_pause_switched_off_by_the_person_stays_off(self):
+        self.run_it("--yes")
+        flag = self.home / ".claude/state/careful.flag"
+        flag.unlink()
+        self.run_it("doctor")
+        self.run_it("--yes")
+        self.assertFalse(flag.exists())
+
+    def test_new_kit_version_updates_only_untouched_files(self):
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        before = snapshot(self.home)
+        self.run_it("--yes", kit=kit)
+        self.put(".claude/skills/spec/SKILL.md", "my edit")
+        for skill in ("bluf", "spec"):
+            (kit / f"skills/core/{skill}/SKILL.md").write_text("new version")
+        (kit / "rules/start.md").write_text("New rules")
+        self.assertIn("newer bluf", self.run_it("doctor", kit=kit))
+        self.assertIn("kept your own ~/.claude/skills/spec/SKILL.md", self.run_it("--yes", kit=kit))
+        self.assertEqual((self.home / ".claude/skills/bluf/SKILL.md").read_text(), "new version")
+        self.assertEqual((self.home / ".claude/CLAUDE.md").read_text().count("turiya:start"), 1)
+        (self.home / ".claude/skills/spec/SKILL.md").write_bytes((KIT / "skills/core/spec/SKILL.md").read_bytes())
+        self.run_it("undo", "--yes", kit=kit)
+        self.assertEqual(snapshot(self.home), before)
+
+    # ── cards ──
+
+    def test_list_is_built_from_the_cards(self):
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        card = (kit / "catalog/router.yaml").read_text(encoding="utf-8")
+        (kit / "catalog/extra.yaml").write_text(card.replace("AI Model Router", "Brand New Thing"), encoding="utf-8")
+        (kit / "catalog/gurukul.yaml").unlink()
+        out = self.run_it("list", kit=kit)
+        self.assertIn("Brand New Thing - Turiya version", out)
+        self.assertNotIn("gurukul", out)
+
+    def test_cards_are_complete_and_honest(self):
+        names = {"setup": "Complete AI Work Setup", "skills": "AI Skills Pack", "safety-checks": "AI Safety Checks",
+                 "rigor": "Plan and Proof Checker", "router": "AI Model Router", "assistant": "Executive Assistant",
+                 "manuf": "Idea-to-Product Workflow", "memory": "Personal AI Memory",
+                 "gurukul": "Corporate Training Tracker and Dashboard", "rules": "AI Working Rules"}
+        ids = {p.stem for p in (KIT / "catalog").glob("*.yaml")}
+        self.assertEqual(ids, set(names))
+        for piece in ids:
+            text = (KIT / f"catalog/{piece}.yaml").read_text(encoding="utf-8")
+            card = {k: json.loads(v) for k, _, v in (l.partition(": ") for l in text.splitlines() if not l.startswith("#"))}
+            self.assertEqual(card["name"], names[piece] + " - Turiya version")
+            for field in ("one_line", "for_who", "not_for", "before", "after", "needs", "changes", "level", "source", "licence"):
+                self.assertTrue(card[field], f"{piece}.{field}")
+            self.assertNotRegex(text, r"pip install|promptlab")
+            out = self.run_it("add", piece)
+            self.assertIn(card["name"], out)
+            if piece in ("router", "assistant", "memory", "gurukul", "manuf"):
+                self.assertEqual(card["status"], "coming via turiya add")
+                self.assertEqual(card["install"], [])
+                self.assertIn("Not yet released", out)
+        for name in json.loads(re.search(r"^includes: (.*)$", (KIT / "catalog/skills.yaml").read_text(), re.M).group(1)):
+            self.assertEqual(len(list(KIT.glob(f"skills/*/{name}/SKILL.md"))), 1, name)
+
+    def test_card_mistake_names_the_line(self):
+        kit = self.tmp / "kit"
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns(".git", "dist"))
+        with open(kit / "catalog/router.yaml", "a") as f:
+            f.write("extra: not json\n")
+        self.assertRegex(self.run_it("list", kit=kit, code=1), r"router\.yaml line \d+")
+
+    def test_readme_table_matches_the_cards(self):
+        readme = KIT / "README.md"
+        if not readme.exists():
+            self.skipTest("no README here (Homebrew keeps it elsewhere)")
+        self.assertIn(self.run_it("list", "--markdown").strip(), readme.read_text(encoding="utf-8"))
+
+    def test_unknown_words_change_nothing(self):
+        self.run_it("instal", code=2)
+        self.run_it("add", code=2)
+        self.assertIn("Did you mean router", self.run_it("add", "ruter", code=1))
+        self.assertIn("rigor uninstall", self.run_it("remove", "rigor"))
+        self.assertEqual(snapshot(self.home), {".claude": snapshot(self.home)[".claude"]})
+
+    def test_old_command_still_works(self):
+        env = dict(self.env, PATH=os.environ["PATH"])
+        done = subprocess.run([str(KIT / "install.sh"), "--harness"], env=env, stdout=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("done-check.sh", done.stdout)
+        self.assertFalse((self.home / SETTINGS).exists(), "install.sh prints the wiring and never writes it")
+        self.run_it("--yes")     # and turiya sits on top of it
+        self.run_it("doctor")
+
+
+if __name__ == "__main__":
+    unittest.main()
